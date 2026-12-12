@@ -1,0 +1,532 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Inventium — process-control token layer.
+   Actual traces in probe amber, target bands in envelope teal, threshold
+   crossings in breach red, on a technical-white ground under a slate-teal
+   shell. Hairlines divide; nothing glows.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Tailwind v4 only emits a @theme variable that a generated utility actually
+   references, and this file reaches for the two type faces in plain CSS
+   (`body { font-family: var(--font-sans) }`, `@utility label-cap`). Without
+   these two declarations those `var()`s resolve to nothing and every surface
+   silently renders in the platform sans — DESIGN.md's Chivo / Chivo Mono
+   split never reaches the page. Declared here so the type system is real. */
+:root {
+  --font-sans: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-chivo-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* The theme is a class, not a media query, so the browser has no idea the
+     page went dark. Native controls it paints itself — the date field's
+     calendar button, the select chevron, scrollbars, the date picker popover —
+     keep their light-mode glyphs, which on a dark field means a black icon on
+     near-black. The date button is the only affordance that opens the picker,
+     so this is not cosmetic: unstated, the control is invisible and the
+     storefront's first input cannot be used. */
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@theme {
+  --font-*: initial;
+  --font-sans: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-chivo-mono), ui-monospace, "SFMono-Regular", monospace;
+  /* legacy alias: stray `font-outfit` classes keep resolving */
+  --font-outfit: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
+  --font-chivo-sans: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
+
+  --breakpoint-*: initial;
+  --breakpoint-2xsm: 375px;
+  --breakpoint-xsm: 425px;
+  --breakpoint-3xl: 2000px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  /* Figures are monumental, labels are small and tracked. */
+  --text-title-2xl: 64px;
+  --text-title-2xl--line-height: 1;
+  --text-title-2xl--letter-spacing: -0.035em;
+  --text-title-xl: 54px;
+  --text-title-xl--line-height: 1;
+  --text-title-xl--letter-spacing: -0.032em;
+  --text-title-lg: 44px;
+  --text-title-lg--line-height: 1;
+  --text-title-lg--letter-spacing: -0.03em;
+  --text-title-md: 34px;
+  --text-title-md--line-height: 1.04;
+  --text-title-md--letter-spacing: -0.025em;
+  --text-title-sm: 26px;
+  --text-title-sm--line-height: 1.1;
+  --text-title-sm--letter-spacing: -0.02em;
+  --text-theme-xl: 20px;
+  --text-theme-xl--line-height: 28px;
+  --text-theme-sm: 14px;
+  --text-theme-sm--line-height: 20px;
+  --text-theme-xs: 12px;
+  --text-theme-xs--line-height: 17px;
+
+  --color-current: currentColor;
+  --color-transparent: transparent;
+  --color-white: #ffffff;
+  --color-black: #0b1518;
+
+  /* brand — slate-teal: the shell, primary actions, links */
+  --color-brand-25: #f3f8f9;
+  --color-brand-50: #e7f1f3;
+  --color-brand-100: #cfe2e7;
+  --color-brand-200: #a6c8d1;
+  --color-brand-300: #74a6b4;
+  --color-brand-400: #3f8395;
+  --color-brand-500: #0f6c78;
+  --color-brand-600: #0d5a65;
+  --color-brand-700: #0c4752;
+  --color-brand-800: #0d3741;
+  --color-brand-900: #0e2a33;
+  --color-brand-950: #081c23;
+
+  /* success — envelope teal: inside the band, received, settled */
+  --color-success-25: #f2fafb;
+  --color-success-50: #e4f5f7;
+  --color-success-100: #c6e9ee;
+  --color-success-200: #96d4dd;
+  --color-success-300: #5fb8c6;
+  --color-success-400: #2b9aab;
+  --color-success-500: #0f7f8c;
+  --color-success-600: #0d6b76;
+  --color-success-700: #0b555e;
+  --color-success-800: #0a4348;
+  --color-success-900: #08343a;
+  --color-success-950: #052126;
+
+  /* orange — probe amber: every actual trace, every live reading */
+  --color-orange-25: #fdf8f2;
+  --color-orange-50: #fbf0e3;
+  --color-orange-100: #f6ddc0;
+  --color-orange-200: #eec18c;
+  --color-orange-300: #e2a054;
+  --color-orange-400: #d4832a;
+  --color-orange-500: #c86a12;
+  --color-orange-600: #ab580e;
+  --color-orange-700: #8a470d;
+  --color-orange-800: #6c380c;
+  --color-orange-900: #552c0b;
+  --color-orange-950: #351b06;
+
+  /* warning — band edge: at the bound, needs attention, not yet breached */
+  --color-warning-25: #fdf9ef;
+  --color-warning-50: #faf2dd;
+  --color-warning-100: #f3e2b5;
+  --color-warning-200: #e8ca7c;
+  --color-warning-300: #d7ab42;
+  --color-warning-400: #c0901b;
+  --color-warning-500: #a8750c;
+  --color-warning-600: #8e620a;
+  --color-warning-700: #724e09;
+  --color-warning-800: #5a3e08;
+  --color-warning-900: #463107;
+  --color-warning-950: #2b1e04;
+
+  /* error — breach red: threshold crossed, out of stock, destructive */
+  --color-error-25: #fdf5f4;
+  --color-error-50: #fbeae8;
+  --color-error-100: #f6d2ce;
+  --color-error-200: #eeaaa3;
+  --color-error-300: #e07a70;
+  --color-error-400: #d44f42;
+  --color-error-500: #c8321f;
+  --color-error-600: #aa2a1a;
+  --color-error-700: #882215;
+  --color-error-800: #6b1b11;
+  --color-error-900: #55150d;
+  --color-error-950: #350d08;
+
+  /* gray — cool technical slate: ground, hairlines, ink */
+  --color-gray-25: #fbfcfc;
+  --color-gray-50: #f4f6f7;
+  --color-gray-100: #e9edef;
+  --color-gray-200: #cbd6da;
+  --color-gray-300: #abbcc2;
+  --color-gray-400: #8a979c;
+  --color-gray-500: #6b8089;
+  --color-gray-600: #5e7480;
+  --color-gray-700: #44555e;
+  --color-gray-800: #27353b;
+  --color-gray-900: #101a1e;
+  --color-gray-950: #081012;
+  --color-gray-dark: #0e2a33;
+
+  /* blue-light — secondary data series, informational */
+  --color-blue-light-25: #f3f9fb;
+  --color-blue-light-50: #e6f4f8;
+  --color-blue-light-100: #c8e6ef;
+  --color-blue-light-200: #99d1e0;
+  --color-blue-light-300: #5fb3cb;
+  --color-blue-light-400: #2b93b1;
+  --color-blue-light-500: #1178a0;
+  --color-blue-light-600: #0e6587;
+  --color-blue-light-700: #0c516c;
+  --color-blue-light-800: #0a4056;
+  --color-blue-light-900: #083243;
+  --color-blue-light-950: #05202b;
+
+  /* third data series, used by charts and a few badges */
+  --color-theme-pink-500: #9c4f6a;
+  --color-theme-purple-500: #5c5a8c;
+
+  /* Depth carries an offset and a soft blur. No halos. */
+  --shadow-theme-xs: 0px 1px 1px 0px rgba(14, 42, 51, 0.06);
+  --shadow-theme-sm:
+    0px 1px 2px 0px rgba(14, 42, 51, 0.08),
+    0px 2px 4px -2px rgba(14, 42, 51, 0.05);
+  --shadow-theme-md:
+    0px 2px 4px -1px rgba(14, 42, 51, 0.1),
+    0px 6px 10px -4px rgba(14, 42, 51, 0.07);
+  --shadow-theme-lg:
+    0px 4px 8px -2px rgba(14, 42, 51, 0.1),
+    0px 12px 20px -8px rgba(14, 42, 51, 0.08);
+  --shadow-theme-xl:
+    0px 8px 16px -4px rgba(14, 42, 51, 0.12),
+    0px 24px 36px -12px rgba(14, 42, 51, 0.1);
+  --shadow-datepicker: 0px 4px 8px -2px rgba(14, 42, 51, 0.12);
+  --shadow-focus-ring: 0px 0px 0px 3px rgba(15, 127, 140, 0.32);
+  --shadow-slider-navigation: 0px 1px 2px 0px rgba(14, 42, 51, 0.12);
+  --shadow-tooltip: 0px 4px 10px -2px rgba(14, 42, 51, 0.16);
+
+  --drop-shadow-4xl: 0 8px 16px rgba(14, 42, 51, 0.18), 0 24px 40px rgba(14, 42, 51, 0.12);
+
+  /* Nothing is rounded past 2px; circles stay circles. */
+  --radius-xs: 1px;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+  --radius-4xl: 2px;
+
+  --z-index-1: 1;
+  --z-index-9: 9;
+  --z-index-99: 99;
+  --z-index-999: 999;
+  --z-index-9999: 9999;
+  --z-index-99999: 99999;
+  --z-index-999999: 999999;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  body {
+    @apply relative z-1 bg-gray-50 font-normal text-gray-900 dark:bg-gray-950 dark:text-gray-100;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* The surfaces we did not draw still carry the design. */
+  ::selection {
+    background-color: #c86a12;
+    color: #ffffff;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable] {
+    caret-color: #c86a12;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-success-500);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  /* Measurement reads as measurement: codes, units, axes, tabular figures. */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  * {
+    scrollbar-color: var(--color-gray-300) transparent;
+  }
+  .dark * {
+    scrollbar-color: var(--color-gray-700) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-gray-300);
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gray-400);
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: var(--color-gray-700);
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+/* Figures that must line up, line up. */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Small tracked caps: the only label voice in this world. */
+@utility label-cap {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  @apply text-gray-600 dark:text-gray-400;
+}
+
+@utility label-cap-sm {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* "Out of play": a record that is switched off — a retired machine, a closed
+   station, a cancelled rental. DESIGN.md reserves #8a979c for exactly this and
+   says it never takes a coloured badge.
+
+   It has its own name here because in the dark theme that hex is also
+   `gray-400`, the ordinary secondary-text colour, and a device that looks
+   identical to body text has stopped being a device. So the mark is the pair:
+   the reserved hue AND the whole record desaturated, which is what separates
+   "switched off" from "a quiet line of prose". Never use it for a figure that
+   somebody is supposed to act on — a machine stuck in maintenance the forecast
+   needs is a breach and stays breach red. */
+@utility out-of-play {
+  color: #8a979c;
+  filter: saturate(0.35);
+}
+
+/* A button's label, per DESIGN.md Buttons: "white semibold label" — Chivo, not
+   Chivo Mono. Mono is the measurement voice; when it also sets every button and
+   nav link it stops signalling measurement and becomes decoration, which is the
+   one thing the Measurement-Only Rule forbids. Sized to the 14px body step. */
+@utility btn-label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* The nav rail is one flat slate-teal field in both themes.
+   Active inverts to the work-area ground; the count carries the amber. */
+@utility menu-item {
+  @apply relative flex w-full items-center gap-3 rounded-sm px-3 py-2 text-theme-sm font-medium transition-colors duration-150;
+}
+
+@utility menu-item-active {
+  @apply bg-gray-50 font-semibold text-brand-900;
+}
+
+@utility menu-item-inactive {
+  @apply text-brand-100 hover:bg-white/8 hover:text-white;
+}
+
+@utility menu-item-icon {
+  @apply text-brand-200;
+}
+
+@utility menu-item-icon-active {
+  @apply text-orange-600;
+}
+
+@utility menu-item-icon-inactive {
+  @apply text-brand-300 group-hover:text-brand-100;
+}
+
+@utility menu-item-arrow {
+  @apply relative;
+}
+
+@utility menu-item-arrow-active {
+  @apply rotate-180 text-brand-800;
+}
+
+@utility menu-item-arrow-inactive {
+  @apply text-brand-300 group-hover:text-brand-100;
+}
+
+@utility menu-dropdown-item {
+  @apply relative flex items-center gap-3 rounded-sm px-3 py-2 text-theme-sm font-medium transition-colors duration-150;
+}
+
+@utility menu-dropdown-item-active {
+  @apply bg-white/10 text-white;
+}
+
+@utility menu-dropdown-item-inactive {
+  @apply text-brand-200 hover:bg-white/6 hover:text-white;
+}
+
+@utility menu-dropdown-badge {
+  font-family: var(--font-mono);
+  @apply block rounded-sm px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-orange-300 uppercase;
+}
+
+@utility menu-dropdown-badge-active {
+  @apply bg-white/12 text-orange-200;
+}
+
+@utility menu-dropdown-badge-inactive {
+  @apply bg-white/8 group-hover:bg-white/12;
+}
+
+@utility no-scrollbar {
+  /* Chrome, Safari and Opera */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none;
+}
+
+@utility custom-scrollbar {
+  &::-webkit-scrollbar {
+    @apply size-1.5;
+  }
+
+  &::-webkit-scrollbar-track {
+    @apply rounded-sm;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 rounded-sm border-0;
+  }
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--color-gray-700);
+}
+
+@layer utilities {
+  /* For Remove Date Icon */
+  input[type="date"]::-webkit-inner-spin-button,
+  input[type="time"]::-webkit-inner-spin-button,
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    display: none;
+    -webkit-appearance: none;
+  }
+}
+
+/* third-party libraries CSS */
+.apexcharts-legend-text {
+  @apply !text-gray-700 dark:!text-gray-400;
+}
+
+.apexcharts-text {
+  @apply !fill-gray-700 dark:!fill-gray-400;
+}
+
+.apexcharts-tooltip.apexcharts-theme-light {
+  @apply gap-1 !rounded-lg !border-gray-200 p-3 !shadow-theme-sm dark:!border-gray-800 dark:!bg-gray-900;
+}
+
+.apexcharts-legend-text {
+  @apply pl-5! !text-gray-700 dark:!text-gray-400;
+}
+.apexcharts-tooltip-series-group {
+  @apply !p-0;
+}
+.apexcharts-tooltip-y-group {
+  @apply !p-0;
+}
+.apexcharts-tooltip-title {
+  @apply !mb-0 !border-b-0 !bg-transparent !p-0 !text-[10px] !leading-4 !text-gray-800 dark:!text-white/90;
+}
+.apexcharts-tooltip-text {
+  @apply !text-theme-xs !text-gray-700 dark:!text-white/90;
+}
+.apexcharts-tooltip-text-y-value {
+  @apply !font-medium;
+}
+
+.apexcharts-gridline {
+  @apply !stroke-gray-100 dark:!stroke-gray-800;
+}
+
+
+.input-date-icon::-webkit-inner-spin-button,
+.input-date-icon::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  -webkit-appearance: none;
+}
+
+
+.form-check-input:checked ~ span {
+  @apply border-[6px] border-brand-500 bg-brand-500 dark:border-brand-500;
+}
+
+
+/* The one authored moment on the rate schedule: the capacity reading prints
+   left to right, once, and the crossing arrives after it. fill-mode is
+   `backwards`, never `both`, so the trace is painted at rest whether the
+   animation ran, was skipped, or never started — a reading is never missing
+   because a keyframe did not fire. */
+@keyframes trace-print {
+  from {
+    stroke-dasharray: 1600;
+    stroke-dashoffset: 1600;
+  }
+  to {
+    stroke-dasharray: 1600;
+    stroke-dashoffset: 0;
+  }
+}
+
+.trace-print polyline {
+  animation: trace-print 1100ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.trace-print polyline:nth-of-type(2) {
+  animation-delay: 620ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-print polyline {
+    animation: none;
+  }
+}

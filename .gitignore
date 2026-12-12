@@ -1,14 +1,11 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
+/.idea
 /node_modules
 /.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+.pnp.js
+.yarn/install-state.gz
 
 # testing
 /coverage
@@ -28,11 +25,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
 
 # local env files
 .env*.local
-.env
 
 # vercel
 .vercel
@@ -40,9 +35,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.env
+# .env.example is committed on purpose: it is the config documentation.
+package-lock.json
+# clerk configuration (can include secrets)
+/.clerk/
 
-# cache
-.cache
-.eslintcache
-.turbo
-.swc
+docs/*.env*.local
+
+# agent skills installed by `npx skills add`. Machine-local tooling, not part
+# of the product: each developer installs what their own harness reads.
+/.agents/
+/.claude/
+/skills-lock.json

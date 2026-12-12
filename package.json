@@ -1,0 +1,72 @@
+{
+  "name": "phoenix",
+  "version": "0.0.1",
+  "private": false,
+  "engines": {
+    "node": "24.x",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "next dev -p 8080",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "db:studio": "drizzle-kit studio",
+    "db:reset": "tsx src/db/seed.ts --reset",
+    "db:purge-documents": "tsx scripts/purge-documents.ts",
+    "db:verify": "tsx scripts/verify-data-layer.ts",
+    "db:verify-lifecycle": "tsx scripts/verify-lifecycle.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/credential-provider-web-identity": "^3.972.94",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@clerk/nextjs": "^6.34.5",
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/api-logs": "^0.218.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.76.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.218.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.218.0",
+    "@opentelemetry/resources": "^2.7.1",
+    "@opentelemetry/sdk-logs": "^0.218.0",
+    "@opentelemetry/sdk-node": "^0.218.0",
+    "@opentelemetry/semantic-conventions": "^1.41.1",
+    "@tailwindcss/forms": "^0.5.9",
+    "@tailwindcss/postcss": "^4.0.9",
+    "@types/leaflet": "^1.9.22",
+    "@vercel/functions": "^4.0.0",
+    "autoprefixer": "^10.4.20",
+    "drizzle-orm": "^0.45.4",
+    "launchdarkly-react-client-sdk": "^3.9.4",
+    "leaflet": "^1.9.4",
+    "next": "15.2.8",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-leaflet": "^5.0.0",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^2.6.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@svgr/webpack": "^8.1.0",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "15.1.3",
+    "postcss": "^8",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "publishConfig": {
+    "registry": "https://packages.buildkite.com/inventium/phoenix/npm/"
+  }
+}
