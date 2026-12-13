@@ -25,12 +25,14 @@ import { PLANS, type Plan } from './pricing-data';
 type Period = 'monthly' | 'yearly';
 
 /**
- * These amounts are authored in đồng, the other way round from the app.
+ * Dollars are charged, đồng is quoted. Not the other way round.
  *
- * `rate_plans.daily_cents` and `rentals.price_cents` are stored as US cents because they are
- * recorded money. A published price is not recorded money — it is a number
- * somebody chose, in the currency of the market it is charged in — so it stays
- * in đồng here and the dollar reading is the conversion.
+ * This used to be reversed, on the reasoning that a published price is a number
+ * somebody chose rather than recorded money. Clerk Billing settles in **US
+ * dollars only**, so it is recorded money: the card is debited in dollars and
+ * the đồng figure is a conversion of that at the configured rate. The page
+ * leads in đồng because that is the market it is read in, and names the dollar
+ * amount beside it because that is the one that appears on a statement.
  *
  * The rate is the one configured for the whole product, so the two currencies
  * never disagree between this page and a dashboard.
@@ -38,6 +40,10 @@ type Period = 'monthly' | 'yearly';
 const RATE = configuredRateSync();
 
 const dong = (v: number) => `₫${v.toLocaleString('en-US')}`;
+
+/** The figure Clerk charges, written as it appears on a card statement. */
+const chargedUsd = (cents: number) =>
+  (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
 const dollars = (v: number) =>
   (v / RATE.vndPerUsd).toLocaleString('en-US', {
@@ -176,22 +182,34 @@ function Amount({
             ? `${per} · ${show(Math.round(plan.yearly! / 12), currency)} / month`
             : per}
       </span>
+      {/*
+        The debited amount, named where the reader is looking at đồng. A quote
+        of ₫390,000 that arrives on a statement as $15.16 is a surprise this
+        sheet is built not to spring.
+      */}
+      {plan.monthly !== null && plan.monthly > 0 && currency === 'VND' && (
+        <span className={`mt-1 block font-mono text-[11px] tabular ${unit}`}>
+          {`debited ${chargedUsd(
+            period === 'yearly' ? plan.annualUsdCents : plan.usdCents,
+          )} / month`}
+        </span>
+      )}
     </>
   );
 }
 
 export default function PlanRates() {
   const [period, setPeriod] = useState<Period>('monthly');
-  // đồng first: these are the amounts as authored, and the dollar figure is a
-  // conversion. Note the conversion on USD, which is the inverse of the rest
-  // of the product — there, dollars are stored and đồng is the conversion, so
-  // `rateNote` marks the wrong one and is not reused here.
   const [currency, setCurrency] = useState<Currency>('VND');
+  // The note sits on đồng, which is the converted reading. Dollars need none:
+  // that figure is what Clerk charges, not a conversion of anything.
   const note =
-    currency === 'USD'
-      ? `Converted from đồng at ₫${RATE.vndPerUsd.toLocaleString('en-US', {
+    currency === 'VND'
+      ? `Charged in US dollars. Converted at ₫${RATE.vndPerUsd.toLocaleString('en-US', {
           maximumFractionDigits: 0,
-        })} to $1${RATE.source === 'fallback' ? ' — a placeholder rate' : ''}.`
+        })} to $1${
+          RATE.asOf ? `, the rate on ${RATE.asOf}` : ''
+        }${RATE.source === 'fallback' ? ' — a placeholder rate' : ''}.`
       : null;
 
   return (

@@ -12,9 +12,16 @@ import { billingEnabled } from '@/lib/plans';
  * page. So it is only mounted when this deployment says it charges, and the
  * other case is written out in words.
  *
- * Ascendry uses Clerk's **user** plans, not organization plans: one operator owns
- * one business and is its first admin, so the subscriber is that person's
- * account. Hence no `for="organization"`.
+ * The subscriber is the **organization**, not the owner's personal account, so
+ * this is `for="organization"`. On user plans the subscription belonged to
+ * whoever signed up first and left with them; a business's plan has to outlive
+ * the person who set it up.
+ *
+ * Clerk settles in US dollars and cannot price a plan in đồng, so the amounts
+ * this table prints are the dollar amounts actually charged. The đồng figures
+ * an operator is quoted live on `/pricing`, converted at a stated rate — which
+ * is why the rate sheet, and not this table, is the page that does the
+ * persuading.
  */
 export default function BillingPanel() {
   if (!billingEnabled()) {
@@ -33,5 +40,5 @@ export default function BillingPanel() {
     );
   }
 
-  return <PricingTable />;
+  return <PricingTable for="organization" />;
 }

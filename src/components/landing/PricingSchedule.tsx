@@ -25,7 +25,7 @@ import {
  * the bound it has to stay inside, so its own commercial terms are drawn that
  * way too — four stated limits per plan, and the capacity envelope on RS-03
  * showing what outgrowing one actually looks like before an invoice says it.
- * Every amount here is an authored sample (see ./pricing-data.ts), and NB-01
+ * The amounts come from Clerk Billing (see ./pricing-data.ts), and NB-01
  * says so on the page rather than leaving a visitor to assume otherwise.
  */
 
@@ -139,7 +139,7 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
         <Sheet
           id="rs-01"
           form="Form RS-01 · what it costs"
-          note="Sample amounts · nothing is billed yet"
+          note="Charged in US dollars · ₫ at the rate on this sheet"
         >
           <PlanRates />
           <dl className="grid grid-cols-2 border-t border-gray-200 lg:grid-cols-5 dark:border-gray-800">
@@ -170,7 +170,7 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
         <Sheet
           id="rs-02"
           form="Form RS-02 · what is included"
-          note="Sample lines · nothing is contracted"
+          note="What each plan includes"
         >
           <div className="px-4 py-7 sm:px-5">
             <h2 className="max-w-[32ch] text-[26px] leading-[1.06] font-bold tracking-[-0.025em] text-gray-900 sm:text-[34px] dark:text-white">
@@ -187,7 +187,7 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
               the sheet growing past the screen. */}
           <table className="w-full table-fixed border-collapse">
             <caption className="sr-only">
-              What each plan includes. Sample lines; no plan has been priced or billed.
+              What each plan includes. The bounds are authored here; the amounts are Clerk&rsquo;s.
             </caption>
             <thead>
               <tr>
@@ -315,9 +315,11 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
               What this schedule does not claim.
             </h2>
             <p className="mt-3 max-w-[62ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
-              These amounts are placeholders. Nothing in this product takes a payment yet, and the
-              surface says so in the same tracked caps it uses for a missing par level — because a
-              sheet that invents one figure is not trustworthy about the rest.
+              The amounts are real and Clerk Billing charges them. What this sheet is careful about
+              is which figure is the fact: your card is debited in US dollars, and every đồng amount
+              here is that dollar amount converted at the rate named above — stated in the same
+              tracked caps the surface uses for a missing par level, because a sheet that blurs one
+              figure is not trustworthy about the rest.
             </p>
           </div>
           <table className="w-full border-collapse">
@@ -372,17 +374,24 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+              {/*
+                The slugs are the Clerk plan slugs, not words. These two said
+                `plan=free` and `plan=enterprise`, which name nothing: the plans
+                are starter, growth and fleet, and a sign-up link carrying a
+                plan nobody can buy lands the reader on a choice that is not
+                there.
+              */}
               <Link
-                href="/sign-up?plan=free"
+                href="/sign-up?plan=starter"
                 className="flex h-12 items-center justify-center rounded-sm bg-gray-50 px-7 text-[14px] font-semibold text-brand-900 transition-colors hover:bg-white"
               >
-                Start on Free
+                Start on Starter
               </Link>
               <Link
-                href="/sign-up?plan=enterprise"
+                href="/sign-up?plan=fleet"
                 className="flex h-12 items-center justify-center rounded-sm border border-white/30 px-6 text-[14px] font-semibold text-white transition-colors hover:bg-white/10"
               >
-                Ask for an estimate
+                Start on Fleet
               </Link>
             </div>
           </div>
@@ -391,7 +400,7 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
 
       <PublicFooter
         formIndex="Form index · RS-01 · RS-02 · RS-03 · RS-04 · NB-01 · SO-02"
-        note="Sample amounts; no plan has been priced or billed"
+        note="Charged in US dollars; đồng figures are conversions"
         authed={authed}
       />
     </div>
