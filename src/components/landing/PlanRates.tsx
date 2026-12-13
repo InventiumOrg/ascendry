@@ -13,7 +13,7 @@ import { PLANS, type Plan } from './pricing-data';
  *
  * Not three cards. A rate schedule is one document — the columns are divided
  * by the same hairline that divides every other field strip in this record
- * set, and the chosen plan is the heavy mass, inverted to the slate-teal shell
+ * set, and the chosen plan is the heavy mass, inverted to a filled indigo field
  * exactly as the totals bars are. Nothing is scaled up, badged, or lifted on a
  * shadow to mark it.
  *
@@ -27,7 +27,7 @@ type Period = 'monthly' | 'yearly';
 /**
  * These amounts are authored in đồng, the other way round from the app.
  *
- * `recipes.cost` and `sales.price` are stored as US cents because they are
+ * `rate_plans.daily_cents` and `rentals.price_cents` are stored as US cents because they are
  * recorded money. A published price is not recorded money — it is a number
  * somebody chose, in the currency of the market it is charged in — so it stays
  * in đồng here and the dollar reading is the conversion.
@@ -146,7 +146,7 @@ function Amount({
       <>
         <b
           aria-hidden="true"
-          className={`block text-[44px] leading-none font-extrabold tracking-[-0.035em] ${
+          className={`block text-[44px] leading-none font-bold tracking-[-0.035em] ${
             lead ? 'text-brand-300' : 'text-gray-300 dark:text-gray-700'
           }`}
         >
@@ -160,12 +160,12 @@ function Amount({
   }
 
   const amount = period === 'yearly' ? plan.yearly! : plan.monthly;
-  const per = period === 'yearly' ? '/ outlet / year' : '/ outlet / month';
+  const per = period === 'yearly' ? '/ station / year' : '/ station / month';
 
   return (
     <>
       <b
-        className={`block text-[44px] leading-none font-extrabold tracking-[-0.035em] tabular sm:text-[54px] ${figure}`}
+        className={`block text-[44px] leading-none font-bold tracking-[-0.035em] tabular sm:text-[54px] ${figure}`}
       >
         {show(amount, currency)}
       </b>
@@ -198,7 +198,7 @@ export default function PlanRates() {
     <>
       <div className="flex flex-col gap-8 px-4 py-7 sm:px-5 lg:flex-row lg:items-start lg:gap-12">
         <div className="lg:flex-1">
-          <h1 className="max-w-[22ch] text-[34px] leading-[1.02] font-extrabold tracking-[-0.03em] text-gray-900 sm:text-[44px] dark:text-white">
+          <h1 className="max-w-[22ch] text-[34px] leading-[1.02] font-bold tracking-[-0.03em] text-gray-900 sm:text-[44px] dark:text-white">
             A plan is a band, not a surprise.
           </h1>
           <p className="mt-4 max-w-[52ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
@@ -212,7 +212,7 @@ export default function PlanRates() {
             <CurrencyToggle currency={currency} onChange={setCurrency} />
           </div>
           <p className="mt-3 max-w-[34ch] text-[12px] leading-[17px] text-gray-600 dark:text-gray-400">
-            Yearly is ten months paid for twelve, charged once per outlet.
+            Yearly is ten months paid for twelve, charged once per station.
             {note ? ` ${note}` : ''}
           </p>
         </div>

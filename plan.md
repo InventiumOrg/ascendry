@@ -1,9 +1,9 @@
-# Phoenix — bike rental platform: spec and build plan
+# Ascendry — bike rental platform: spec and build plan
 
 ## Context
 
-`/Users/hoangoanh/Projects/Inventium/phoenix` is an empty repository: a `README.md`
-containing the word "phoenix", a `LICENSE`, and a Next.js-shaped `.gitignore`. The only
+`/Users/hoangoanh/Projects/Inventium/ascendry` is an empty repository: a `README.md`
+containing the word "ascendry", a `LICENSE`, and a Next.js-shaped `.gitignore`. The only
 statement of intent is `.claude/spec.md`, which is four lines long and whose
 `Requirements:` list is empty:
 
@@ -17,7 +17,7 @@ spec plus the build order, and its first deliverable is to put the spec into the
 repository so it outlives this session.
 
 `../genesis` is the sibling to inherit from: a working multi-tenant Next.js 15 monolith
-(Inventium — F&B stock and revenue) with the chassis Phoenix needs already solved —
+(Inventium — F&B stock and revenue) with the chassis Ascendry needs already solved —
 tenancy and role scoping, Clerk auth, Drizzle/Postgres, a Leaflet map, ApexCharts, OTel,
 LaunchDarkly, a currency discipline, and a finished impeccable design system.
 
@@ -56,7 +56,7 @@ genesis's infrastructure and visual identity.
   station) at `fee_cents = 0`, zones beyond it priced — because "free if near the station"
   is a zone-pricing rule, and a delivery that nobody can assign or plan is not operable.
   The free-zone rule is one row, not a code branch.
-- Phoenix is its own repository and its own Clerk application; nothing is shared with
+- Ascendry is its own repository and its own Clerk application; nothing is shared with
   genesis at runtime. Shared code is copied, not packaged (a shared package is a later
   move once both apps have stopped moving).
 - "Everything in the spec" is the scope. The phases below are ordered so each one ends at
@@ -110,7 +110,7 @@ Then three documents, so the rest of the work has something to be checked agains
 `src/lib/{test-auth,debug-token,force-env-token,clear-auth,test-inventory-edit,auth-debug}.ts`,
 the whole F&B domain (`recipes`, `pos`, `sales`, `sale`, `orders`, `inventory`,
 `warehouse` and their `src/server`, `src/lib` and `src/components` modules), `drizzle/*`
-(Phoenix generates its own migration 0000), `.next/`, `node_modules/`, `banner.png`,
+(Ascendry generates its own migration 0000), `.next/`, `node_modules/`, `banner.png`,
 `.env.local`, `.DS_Store`.
 
 Rename through: `warehouse` → `station`, `pos` → *(gone; the till has no analogue)*.
@@ -139,7 +139,7 @@ a filter you have to join for is one somebody eventually forgets, and the cost o
 forgetting is one operator reading another's fleet.
 
 **Tenancy (ported, lightly changed)**
-- `tenants`, `memberships` — as genesis, with Phoenix's roles.
+- `tenants`, `memberships` — as genesis, with Ascendry's roles.
 - `membership_stations` — replaces `membership_warehouses`/`membership_pos`.
 - `membership_partners` — which partner account a `partner` membership speaks for.
 
@@ -318,7 +318,7 @@ bare KPI card):
    scooter whose papers lapse tomorrow is downtime that has not happened yet.
 
 Every figure traces to rows. Nothing is a placeholder — genesis's README calls out its own
-hardcoded TailAdmin dashboard numbers as a defect, and Phoenix must not inherit the habit.
+hardcoded TailAdmin dashboard numbers as a defect, and Ascendry must not inherit the habit.
 
 ---
 

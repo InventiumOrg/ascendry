@@ -11,7 +11,7 @@ import { listStations } from '@/server/stations';
 import { listVehicleTypes, listVehicles } from '@/server/vehicles';
 
 export const metadata: Metadata = {
-  title: 'Vehicles · Phoenix',
+  title: 'Vehicles · Ascendry',
   description: 'Every machine, where it was last seen, and what put it there.',
 };
 
@@ -51,7 +51,7 @@ export default async function FleetPage({
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Vehicles</h1>
+          <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Vehicles</h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
             {vehicles.length} {vehicles.length === 1 ? 'machine' : 'machines'}
             {filter.stationId || filter.typeId || filter.status || filter.search
@@ -161,7 +161,7 @@ export default async function FleetPage({
           <div className="overflow-x-auto">
             <table className="min-w-full tabular">
               <thead className="border-b border-gray-200 dark:border-gray-800">
-                <tr className="label-cap text-left">
+                <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                   <th className="px-5 py-2.5 font-normal">Plate</th>
                   <th className="px-5 py-2.5 font-normal">Type</th>
                   <th className="px-5 py-2.5 font-normal">Home</th>

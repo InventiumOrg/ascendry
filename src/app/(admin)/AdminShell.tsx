@@ -47,7 +47,7 @@ export default function AdminShell({
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-50 px-6 dark:bg-gray-950">
         <div className="max-w-sm text-center">
-          <h2 className="mb-3 text-title-sm font-bold text-gray-900 dark:text-white">
+          <h2 className="mb-3 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
             Sign in to continue
           </h2>
           <p className="mb-6 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
@@ -55,7 +55,7 @@ export default function AdminShell({
           </p>
           <button
             onClick={() => router.push('/sign-in')}
-            className="rounded-sm bg-brand-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800 dark:bg-brand-500 dark:hover:bg-brand-400"
+            className="rounded-md bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-theme-sm transition-colors hover:bg-brand-600"
           >
             Go to Sign In
           </button>

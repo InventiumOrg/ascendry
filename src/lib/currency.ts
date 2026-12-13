@@ -1,7 +1,7 @@
 /**
  * Money: one stored currency, two ways to read it.
  *
- * **Everything is stored as whole US cents.** `recipes.cost`, `sales.price` and
+ * **Everything is stored as whole US cents.** `rate_plans.daily_cents`, `rentals.price_cents` and
  * `orders.price` are integers in cents, so $1.14 is `114`. Cents rather than
  * dollars because the columns are integers: storing dollars would round every
  * price to the nearest dollar, and storing a float would make two sales of the
@@ -27,7 +27,7 @@ export type Currency = 'USD' | 'VND';
 export const CURRENCIES: Currency[] = ['USD', 'VND'];
 
 /** The cookie the reader's choice lives in, so the server renders it directly. */
-export const CURRENCY_COOKIE = 'phoenix-currency';
+export const CURRENCY_COOKIE = 'ascendry-currency';
 
 export const DEFAULT_CURRENCY: Currency = 'USD';
 

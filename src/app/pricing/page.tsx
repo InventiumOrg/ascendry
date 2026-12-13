@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import PricingSchedule from '@/components/landing/PricingSchedule';
 
 export const metadata: Metadata = {
-  title: 'Phoenix — pricing',
+  title: 'Ascendry — pricing',
   description:
     'Starter, Growth and Fleet plans. Four stated limits each, and the chart that shows when you outgrow one. Sample amounts — nothing is billed yet.',
 };

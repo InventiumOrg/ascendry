@@ -1,4 +1,4 @@
-# Phoenix — scooter and e-bike rental platform
+# Ascendry — scooter and e-bike rental platform
 
 Where every vehicle is, what is rentable, what it earned, and an answer for the customer
 who wants to rent one online.
@@ -17,7 +17,7 @@ this application is built on.
 ```bash
 npm install
 cp .env.example .env.local        # then fill in DATABASE_URL and the Clerk keys
-createdb phoenix                  # any Postgres 14+ will do
+createdb ascendry                  # any Postgres 14+ will do
 npm run db:migrate                # create the tables
 npm run db:seed                   # two operators, 4 stations, a month of rentals
 npm run dev                       # http://localhost:8080

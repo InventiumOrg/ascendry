@@ -12,7 +12,7 @@ import { listVehicles } from '@/server/vehicles';
 import StationForm from './StationForm';
 
 export const metadata: Metadata = {
-  title: 'Stations · Phoenix',
+  title: 'Stations · Ascendry',
   description: 'Where machines live, and how far each one delivers.',
 };
 
@@ -32,7 +32,7 @@ export default async function StationsPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Stations</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Stations</h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
           {stations.length} {stations.length === 1 ? 'station' : 'stations'}, {zones.length}{' '}
           delivery {zones.length === 1 ? 'zone' : 'zones'} between them.

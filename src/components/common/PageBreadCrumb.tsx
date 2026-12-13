@@ -26,7 +26,7 @@ const PageBreadcrumb: React.FC<BreadcrumbProps> = ({
           <ol className="label-cap flex flex-wrap items-center gap-1.5">
             <li>
               <Link className="hover:text-gray-900 dark:hover:text-white" href="/">
-                Phoenix
+                Ascendry
               </Link>
             </li>
             {section && (
@@ -48,7 +48,7 @@ const PageBreadcrumb: React.FC<BreadcrumbProps> = ({
             )}
           </ol>
         </nav>
-        <h1 className="mt-2 text-title-sm font-bold text-gray-900 dark:text-white">
+        <h1 className="mt-2 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           {pageTitle}
         </h1>
         {description && (

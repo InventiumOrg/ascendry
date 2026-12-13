@@ -12,7 +12,7 @@ import { canWrite } from '@/lib/roles';
 import { couriers, listJobs } from '@/server/jobs';
 
 export const metadata: Metadata = {
-  title: 'Delivery jobs · Phoenix',
+  title: 'Delivery jobs · Ascendry',
   description: 'Deliveries and collections, and who is riding each one.',
 };
 
@@ -64,7 +64,7 @@ export default async function JobsPage({
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">
+          <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
             Delivery jobs
           </h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">

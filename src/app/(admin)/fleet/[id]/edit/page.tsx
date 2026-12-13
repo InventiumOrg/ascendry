@@ -9,7 +9,7 @@ import { getVehicle, listVehicleTypes } from '@/server/vehicles';
 
 import VehicleForm from '../../VehicleForm';
 
-export const metadata: Metadata = { title: 'Edit machine · Phoenix' };
+export const metadata: Metadata = { title: 'Edit machine · Ascendry' };
 
 export default async function EditVehiclePage({
   params,
@@ -41,7 +41,7 @@ export default async function EditVehiclePage({
             {vehicle.plate ?? `#${vehicle.id}`}
           </Link>
         </nav>
-        <h1 className="mt-1 text-title-sm font-bold text-gray-900 dark:text-white">
+        <h1 className="mt-1 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           Edit {vehicle.plate ?? `${vehicle.typeName} #${vehicle.id}`}
         </h1>
       </header>

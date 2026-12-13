@@ -9,7 +9,7 @@ import { canWrite } from '@/lib/roles';
 import { listVehicleTypes } from '@/server/vehicles';
 
 export const metadata: Metadata = {
-  title: 'Vehicle types · Phoenix',
+  title: 'Vehicle types · Ascendry',
   description: 'What each kind of machine requires of its rider.',
 };
 
@@ -30,7 +30,7 @@ export default async function VehicleTypesPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           Vehicle types
         </h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
@@ -51,7 +51,7 @@ export default async function VehicleTypesPage() {
             <div className="overflow-x-auto">
               <table className="min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
-                  <tr className="label-cap text-left">
+                  <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                     <th className="px-5 py-2.5 font-normal">Name</th>
                     <th className="px-5 py-2.5 font-normal">Class</th>
                     <th className="px-5 py-2.5 font-normal">Power</th>

@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react';
 
 /**
- * A titled field of content, with room for a figure or a control in its header.
+ * The one container this product uses: white paper, 6px, one soft shadow.
+ *
+ * No border. A card that is both outlined and shadowed reads as two boxes
+ * stacked, and the header rule that used to divide this one made every panel
+ * look like a form on a printed sheet. The title is a heading now rather than
+ * a tracked mono eyebrow, which is the single change that stops a dense screen
+ * reading as a document.
  *
  * The one container this interface uses. `ComponentCard` came from the template
  * and takes only a title and a description; nearly every panel here needs
@@ -27,19 +33,17 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section
-      className={`border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] ${className}`}
-    >
+    <section className={`card-surface ${className}`}>
       {(title || aside || note) && (
-        <header className="flex flex-wrap items-start justify-between gap-x-5 gap-y-2 border-b border-gray-200 px-5 py-3.5 dark:border-gray-800">
+        <header className="flex flex-wrap items-start justify-between gap-x-5 gap-y-2 px-5 pt-5 pb-4">
           <div className="min-w-0">
             {title && (
-              <h2 className="label-cap-sm font-medium text-gray-900 dark:text-white">
+              <h2 className="text-theme-xl font-semibold text-gray-900 dark:text-gray-100">
                 {title}
               </h2>
             )}
             {note && (
-              <p className="mt-1 max-w-prose text-theme-xs text-gray-600 dark:text-gray-400">
+              <p className="mt-1 max-w-prose text-theme-sm text-gray-500 dark:text-gray-400">
                 {note}
               </p>
             )}
@@ -47,7 +51,7 @@ export function Panel({
           {aside && <div className="shrink-0">{aside}</div>}
         </header>
       )}
-      <div className={flush ? '' : 'p-4 sm:p-5'}>{children}</div>
+      <div className={flush ? '' : 'px-5 pb-5'}>{children}</div>
     </section>
   );
 }
@@ -62,8 +66,8 @@ export function Panel({
 export function Empty({ what, how }: { what: string; how: string }) {
   return (
     <div className="px-5 py-10 text-center">
-      <p className="text-theme-sm font-semibold text-gray-900 dark:text-white">{what}</p>
-      <p className="mx-auto mt-1.5 max-w-sm text-sm text-gray-600 dark:text-gray-400">
+      <p className="text-theme-sm font-semibold text-gray-900 dark:text-gray-100">{what}</p>
+      <p className="mx-auto mt-1.5 max-w-sm text-theme-sm text-gray-500 dark:text-gray-400">
         {how}
       </p>
     </div>
@@ -91,19 +95,21 @@ export function Readout({
 }) {
   const tone =
     state === 'good'
-      ? 'text-success-600 dark:text-success-300'
+      ? 'text-success-600 dark:text-success-400'
       : state === 'warn'
-        ? 'text-orange-600 dark:text-orange-300'
+        ? 'text-warning-600 dark:text-warning-400'
         : state === 'breach'
-          ? 'text-error-600 dark:text-error-300'
-          : 'text-gray-900 dark:text-white';
+          ? 'text-error-600 dark:text-error-400'
+          : 'text-gray-900 dark:text-gray-100';
 
   return (
     <div className="min-w-0">
-      <div className="label-cap">{label}</div>
-      <div className={`mt-1.5 text-title-sm font-bold tabular ${tone}`}>{value}</div>
+      <div className="text-theme-sm text-gray-500 dark:text-gray-400">{label}</div>
+      <div className={`mt-1 text-title-sm font-bold tabular ${tone}`} data-figure>
+        {value}
+      </div>
       {against && (
-        <div className="mt-0.5 font-mono text-[11px] text-gray-600 tabular dark:text-gray-400">
+        <div className="mt-0.5 text-theme-xs text-gray-500 tabular dark:text-gray-400">
           {against}
         </div>
       )}

@@ -68,8 +68,11 @@ const TableCell: React.FC<TableCellProps> = ({
   rowSpan,
 }) => {
   const CellTag = isHeader ? "th" : "td";
+  // A header is a quiet label in the same face as the rows beneath it. It used
+  // to be 9px tracked uppercase mono, which reads as a printed column heading
+  // rather than part of a working table, and at 9px it was barely legible.
   const voice = isHeader
-    ? "font-mono text-[9px] font-medium tracking-[0.15em] uppercase text-gray-600 dark:text-gray-400"
+    ? "text-[12.5px] font-medium text-gray-500 dark:text-gray-400"
     : "";
   return (
     <CellTag

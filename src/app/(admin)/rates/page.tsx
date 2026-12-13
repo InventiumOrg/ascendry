@@ -12,7 +12,7 @@ import { listStations } from '@/server/stations';
 import { listVehicleTypes } from '@/server/vehicles';
 
 export const metadata: Metadata = {
-  title: 'Rates · Phoenix',
+  title: 'Rates · Ascendry',
   description: 'What each type costs by the hour, the day and the week.',
 };
 
@@ -49,7 +49,7 @@ export default async function RatesPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Rates</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Rates</h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
           A quote takes the cheapest combination the card allows — a six-day
           rental is offered the weekly price if that is less. A rate of nothing
@@ -73,7 +73,7 @@ export default async function RatesPage() {
             <div className="overflow-x-auto">
               <table className="min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
-                  <tr className="label-cap text-left">
+                  <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                     <th className="px-5 py-2.5 font-normal">Type</th>
                     <th className="px-5 py-2.5 font-normal">Applies to</th>
                     <th className="px-5 py-2.5 text-right font-normal">Hour</th>

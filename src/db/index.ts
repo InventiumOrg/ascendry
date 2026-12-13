@@ -20,10 +20,10 @@ if (!connectionString) {
   );
 }
 
-const globalForDb = globalThis as unknown as { __phoenixPool?: Pool };
+const globalForDb = globalThis as unknown as { __ascendryPool?: Pool };
 
 const pool =
-  globalForDb.__phoenixPool ??
+  globalForDb.__ascendryPool ??
   new Pool({
     connectionString,
     // Serverless instances are many and short-lived; keep each one's pool small.
@@ -33,7 +33,7 @@ const pool =
   });
 
 if (process.env.NODE_ENV !== 'production') {
-  globalForDb.__phoenixPool = pool;
+  globalForDb.__ascendryPool = pool;
 }
 
 export const db = drizzle(pool, { schema });

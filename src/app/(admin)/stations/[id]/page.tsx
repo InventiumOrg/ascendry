@@ -18,7 +18,7 @@ import { listVehicles } from '@/server/vehicles';
 
 import StationForm from '../StationForm';
 
-export const metadata: Metadata = { title: 'Station · Phoenix' };
+export const metadata: Metadata = { title: 'Station · Ascendry' };
 
 /**
  * One station: its machines, its delivery zones, its trade.
@@ -79,7 +79,7 @@ export default async function StationPage({
               Stations
             </Link>
           </nav>
-          <h1 className="mt-1 text-title-sm font-bold text-gray-900 dark:text-white">
+          <h1 className="mt-1 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
             {station.name}
           </h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
@@ -271,7 +271,7 @@ export default async function StationPage({
             <div className="overflow-x-auto">
               <table className="min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
-                  <tr className="label-cap text-left">
+                  <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                     <th className="px-5 py-2.5 font-normal">Plate</th>
                     <th className="px-5 py-2.5 font-normal">Type</th>
                     <th className="px-5 py-2.5 font-normal">State</th>

@@ -8,7 +8,7 @@ import { listRentals, type RentalStatus } from '@/server/rentals';
 import RentalTable from './RentalTable';
 
 export const metadata: Metadata = {
-  title: 'Rentals · Phoenix',
+  title: 'Rentals · Ascendry',
   description: 'Every rental, and what is still owed on it.',
 };
 
@@ -41,7 +41,7 @@ export default async function RentalsPage({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Rentals</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Rentals</h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
           {rentals.length} shown, newest first. A rental&rsquo;s state is the fold of
           its event ledger — open one to read the events themselves.

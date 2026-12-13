@@ -84,7 +84,7 @@ export default function SignInForm() {
           className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
         >
           <ChevronLeftIcon />
-          Back to Phoenix
+          Back to Ascendry
         </Link>
       </div>
       <div className="mx-auto flex w-full max-w-md min-w-0 flex-1 flex-col justify-center">
@@ -94,7 +94,7 @@ export default function SignInForm() {
               Sign in
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Stock, sales and revenue for your outlets.
+              Your fleet, your rentals and what they earned.
             </p>
           </div>
           <div>

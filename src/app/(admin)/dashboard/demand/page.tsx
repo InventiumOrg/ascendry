@@ -10,7 +10,7 @@ import { listStations } from '@/server/stations';
 import { DAY_MS } from '@/server/shared';
 
 export const metadata: Metadata = {
-  title: 'Demand · Phoenix',
+  title: 'Demand · Ascendry',
   description: 'Expected demand against the machines actually free to meet it.',
 };
 
@@ -57,7 +57,7 @@ export default async function DemandDashboard({
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Demand</h1>
+          <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Demand</h1>
           <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
             {FORECAST_METHOD.toLowerCase()}. For{' '}
             <When at={target} mode="weekday" className="font-medium" />, over{' '}
@@ -166,7 +166,7 @@ export default async function DemandDashboard({
                   />
                   <table className="mt-4 min-w-full tabular">
                     <thead>
-                      <tr className="label-cap text-left">
+                      <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                         <th className="pb-1.5 font-normal">Part of day</th>
                         <th className="pb-1.5 text-right font-normal">Forecast</th>
                         <th className="pb-1.5 text-right font-normal">Free</th>

@@ -12,7 +12,7 @@ import { rentalByReference } from '@/server/rentals';
 import { tenantOfId } from '@/server/principal';
 
 export const metadata: Metadata = {
-  title: 'Your booking · Phoenix',
+  title: 'Your booking · Ascendry',
   // A booking page must never be indexed: the reference is the credential.
   robots: { index: false, follow: false },
 };
@@ -110,7 +110,7 @@ export default async function BookingPage({
             <RentalStatusChip status={rental.status} />
             <FlowChip flow={rental.flow} />
           </div>
-          <h1 className="mt-3 text-title-sm font-bold text-gray-900 dark:text-white">
+          <h1 className="mt-3 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
             {says.head}
           </h1>
           <p className="mt-2 max-w-prose text-sm text-gray-700 dark:text-gray-300">

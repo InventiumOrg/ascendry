@@ -12,7 +12,7 @@ import { billingEnabled } from '@/lib/plans';
  * page. So it is only mounted when this deployment says it charges, and the
  * other case is written out in words.
  *
- * Phoenix uses Clerk's **user** plans, not organization plans: one operator owns
+ * Ascendry uses Clerk's **user** plans, not organization plans: one operator owns
  * one business and is its first admin, so the subscriber is that person's
  * account. Hence no `for="organization"`.
  */

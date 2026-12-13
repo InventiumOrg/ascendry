@@ -13,7 +13,7 @@ import { ROLE_LABEL } from '@/lib/roles';
  * "whose stock is this?", which is why it sits in the header rather than on a
  * settings page.
  *
- * The role is shown beside it because it explains an absence. A warehouse
+ * The role is shown beside it because it explains an absence. A station
  * member seeing three of their twelve items is correctly scoped, not broken,
  * and the only thing that distinguishes those two readings is knowing which
  * role is looking.

@@ -305,9 +305,9 @@ export const CAPACITY_BAND = { min: 0, max: 6_000 };
 
 export const CAPACITY_READOUT = {
   now: '6,900',
-  unit: 'events',
-  bound: '6,000 events / month',
-  crossing: 'Month 11 · 220 events over',
+  unit: 'readings',
+  bound: '6,000 readings / month',
+  crossing: 'Month 11 · 220 readings over',
   ceiling: 'Included · 6,000 / month',
 };
 
@@ -330,7 +330,7 @@ export const NOT_CLAIMED_PRICING = [
     n: '2',
     subject: 'Operator subscriptions',
     answer: 'Clerk Billing',
-    note: 'checkout and cards are handled by Clerk; Phoenix stores no subscription of its own',
+    note: 'checkout and cards are handled by Clerk; Ascendry stores no subscription of its own',
   },
   {
     n: '3',
@@ -370,8 +370,8 @@ export const QUESTIONS: [string, string][] = [
     'Per station. People are bounded per plan, but the amount follows the number of places you trade from.',
   ],
   [
-    'Do my customers pay through Phoenix?',
-    'Not yet. Phoenix records what you took and what is still owed; no card is processed for a renter anywhere in the product. Your own subscription is a different thing, and that goes through Clerk.',
+    'Do my customers pay through Ascendry?',
+    'Not yet. Ascendry records what you took and what is still owed; no card is processed for a renter anywhere in the product. Your own subscription is a different thing, and that goes through Clerk.',
   ],
   [
     'Can I take my data out?',

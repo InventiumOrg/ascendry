@@ -1,5 +1,5 @@
 /**
- * Phoenix schema — a scooter and e-bike rental fleet.
+ * Ascendry schema — a scooter and e-bike rental fleet.
  *
  * Two rules govern this file, both carried from Inventium because they are what
  * made that schema trustworthy:

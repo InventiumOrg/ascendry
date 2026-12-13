@@ -8,7 +8,7 @@ import 'server-only';
  * Postgres would create two answers to one question and a reconciliation job to
  * keep them agreeing.
  *
- * Phoenix uses Clerk's **user** plans rather than organization plans. One
+ * Ascendry uses Clerk's **user** plans rather than organization plans. One
  * operator owns exactly one tenant and is its first admin, so the subscribing
  * party is that owner's user account; Clerk Organizations would add a layer
  * nobody in this product needs. `<PricingTable />` therefore needs no `for`

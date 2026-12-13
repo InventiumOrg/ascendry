@@ -18,7 +18,7 @@ import { membersOf } from '@/server/principal';
 import { listStations } from '@/server/stations';
 
 export const metadata: Metadata = {
-  title: 'People · Phoenix',
+  title: 'People · Ascendry',
   description: 'Who can see what, and which stations they are assigned to.',
 };
 
@@ -48,7 +48,7 @@ export default async function PeoplePage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">People</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">People</h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
           {manages
             ? 'Scoping is enforced in the queries, not in the screens: a station member cannot reach another station’s rentals through the API either.'
@@ -109,7 +109,7 @@ export default async function PeoplePage() {
                       <p className="mt-1 text-theme-xs text-gray-600 dark:text-gray-400">
                         {member.role === null ? (
                           <span className="text-error-600 dark:text-error-300">
-                            This row&rsquo;s role is not one Phoenix knows, so this person
+                            This row&rsquo;s role is not one Ascendry knows, so this person
                             cannot sign in at all. Set a role to repair it.
                           </span>
                         ) : member.role === 'admin' ? (
@@ -242,7 +242,7 @@ export default async function PeoplePage() {
 
       <Panel title="How somebody joins">
         <p className="max-w-prose text-theme-sm text-gray-700 dark:text-gray-300">
-          Phoenix does not send invitations. A person signs up with their own
+          Ascendry does not send invitations. A person signs up with their own
           account, and the first time they reach a signed-in screen a membership
           is created for them. Set their role here afterwards — until you do,
           they are a station member with no station, which means they see nothing.

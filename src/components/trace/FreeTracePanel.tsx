@@ -43,7 +43,7 @@ export function FreeTracePanel({ traces, days }: { traces: FreeTrace[]; days: nu
         <div>
           <p className="label-cap">{lead.stationName}</p>
           <p
-            className={`mt-0.5 text-title-md font-extrabold leading-none tracking-tight tabular ${
+            className={`mt-0.5 text-title-md font-bold leading-none tracking-tight tabular ${
               belowPar ? 'text-error-600 dark:text-error-400' : 'text-gray-900 dark:text-white'
             }`}
           >
@@ -82,7 +82,7 @@ export function FreeTracePanel({ traces, days }: { traces: FreeTrace[]; days: nu
       {rest.length > 0 && (
         <table className="mt-5 min-w-full tabular">
           <thead className="border-b border-gray-200 dark:border-gray-800">
-            <tr className="label-cap text-left">
+            <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
               <th className="pb-2 font-normal">Station</th>
               <th className="pb-2 text-right font-normal">Free</th>
               <th className="pb-2 text-right font-normal">Fleet</th>

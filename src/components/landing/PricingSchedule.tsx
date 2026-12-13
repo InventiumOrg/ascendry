@@ -69,7 +69,7 @@ function Inclusion({ cell }: { cell: Cell }) {
 
 /**
  * The signature mark earning its place on a commercial page: twelve months of
- * recorded events against the allowance Business includes. The band is the
+ * recorded position readings against the allowance Growth includes. The band is the
  * plan; the crossing is the month you outgrew it. Lettering is HTML laid over
  * the plot so a label never stretches with the viewBox.
  */
@@ -77,15 +77,15 @@ function CapacityRegion() {
   return (
     <div className="mx-4 mb-7 border border-gray-200 sm:mx-5 dark:border-gray-800">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-gray-200 px-4 py-2.5 dark:border-gray-800">
-        <span className="label-cap">Sample outlet group · events recorded · 12 months</span>
+        <span className="label-cap">Sample operator · position readings recorded · 12 months</span>
         <span className="label-cap hidden sm:inline">
-          Recorded in amber · plan allowance in teal · crossing in red
+          Recorded in orange · plan allowance in green · crossing in red
         </span>
       </div>
       <div className="flex flex-col gap-5 px-4 py-5 lg:flex-row lg:items-start lg:gap-8">
         <div className="lg:w-[250px] lg:shrink-0">
           <span className="label-cap">Month 12</span>
-          <b className="mt-1.5 block text-[44px] leading-none font-extrabold tracking-[-0.035em] tabular text-gray-900 sm:text-[54px] dark:text-white">
+          <b className="mt-1.5 block text-[44px] leading-none font-bold tracking-[-0.035em] tabular text-gray-900 sm:text-[54px] dark:text-white">
             {CAPACITY_READOUT.now}
             <i className="ml-2 font-mono text-[16px] not-italic tracking-normal text-gray-600 dark:text-gray-400">
               {CAPACITY_READOUT.unit}
@@ -95,7 +95,7 @@ function CapacityRegion() {
             <StateMark label="Above plan" tone="breach" />
           </span>
           <span className="mt-2.5 block font-mono text-[11px] tabular text-gray-600 dark:text-gray-400">
-            Business includes {CAPACITY_READOUT.bound}
+            Growth includes {CAPACITY_READOUT.bound}
           </span>
         </div>
         <div className="min-w-0 flex-1">
@@ -108,7 +108,7 @@ function CapacityRegion() {
               width={760}
               height={160}
               showBreach
-              title="A sample outlet group's recorded events per month over twelve months against the 6,000 events a month included on Business. The reading crossed the allowance in month eleven at 6,220 events and stands at 6,900 in month twelve, 900 over."
+              title="A sample operator's recorded position readings per month over twelve months against the 6,000 a month included on Growth. The reading crossed the allowance in month eleven at 6,220 and stands at 6,900 in month twelve, 900 over."
             />
             <span className="label-cap-sm absolute top-0 right-0 text-error-600 dark:text-error-300">
               {CAPACITY_READOUT.crossing}
@@ -173,7 +173,7 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
           note="Sample lines · nothing is contracted"
         >
           <div className="px-4 py-7 sm:px-5">
-            <h2 className="max-w-[32ch] text-[26px] leading-[1.06] font-extrabold tracking-[-0.025em] text-gray-900 sm:text-[34px] dark:text-white">
+            <h2 className="max-w-[32ch] text-[26px] leading-[1.06] font-bold tracking-[-0.025em] text-gray-900 sm:text-[34px] dark:text-white">
               Line by line, in one table.
             </h2>
             <p className="mt-3 max-w-[62ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
@@ -196,9 +196,13 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
                     the viewport: at 390px the schedule stays whole. */}
                 {(
                   [
-                    ['Free', ''],
-                    ['Business', 'bg-brand-25 dark:bg-white/4'],
-                    ['Enterprise', ''],
+                    // The plan names come from src/lib/plans.ts, which is what
+                    // Clerk Billing is keyed on. This table used to carry the
+                    // sibling product's names — Free, Business, Enterprise —
+                    // against cards that said Starter, Growth and Fleet.
+                    ['Starter', ''],
+                    ['Growth', 'bg-brand-25 dark:bg-white/4'],
+                    ['Fleet', ''],
                   ] as [string, string][]
                 ).map(([name, tint], i) => (
                   <th
@@ -256,15 +260,15 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
         <Sheet
           id="rs-03"
           form="Form RS-03 · capacity envelope"
-          note="12 months · sample outlet group"
+          note="12 months · sample operator"
         >
           <div className="px-4 py-7 sm:px-5">
-            <h2 className="max-w-[32ch] text-[26px] leading-[1.06] font-extrabold tracking-[-0.025em] text-gray-900 sm:text-[34px] dark:text-white">
+            <h2 className="max-w-[32ch] text-[26px] leading-[1.06] font-bold tracking-[-0.025em] text-gray-900 sm:text-[34px] dark:text-white">
               You can see the bound before you cross it.
             </h2>
             <p className="mt-3 max-w-[62ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
-              The same mark the product draws stock with, drawn against a plan: teal is what the
-              plan includes, amber is what you actually recorded, red is the month you went past.
+              The same mark the product draws availability with, drawn against a plan: green is what the
+              plan includes, orange is what you actually recorded, red is the month you went past.
               Growing out of a plan is a reading you watch arrive, not a line on a bill you did not
               expect.
             </p>
@@ -274,7 +278,7 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
             {CAPACITY_TOTALS.map(([k, v]) => (
               <div key={k}>
                 <span className="label-cap !text-brand-300">{k}</span>
-                <span className="mt-1 block text-[26px] font-extrabold tabular tracking-[-0.02em] text-white">
+                <span className="mt-1 block text-[26px] font-bold tabular tracking-[-0.02em] text-white">
                   {v}
                 </span>
               </div>
@@ -307,7 +311,7 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
 
         <Sheet id="nb-01" form="Form NB-01 · not claimed" note="Read this one before you compare">
           <div className="px-4 py-7 sm:px-5">
-            <h2 className="max-w-[32ch] text-[26px] leading-[1.06] font-extrabold tracking-[-0.025em] text-gray-900 sm:text-[34px] dark:text-white">
+            <h2 className="max-w-[32ch] text-[26px] leading-[1.06] font-bold tracking-[-0.025em] text-gray-900 sm:text-[34px] dark:text-white">
               What this schedule does not claim.
             </h2>
             <p className="mt-3 max-w-[62ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
@@ -354,16 +358,16 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
 
         <section className="border border-gray-200 bg-brand-900 dark:border-gray-800">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-white/15 px-4 py-2.5 sm:px-5">
-            <span className="label-cap !text-brand-300">Form SO-02 · sign-off</span>
+            <span className="text-theme-sm text-brand-200">Ready when you are</span>
             <span className="label-cap !text-brand-300">Free needs no card</span>
           </div>
           <div className="flex flex-col gap-8 px-4 py-8 sm:px-5 lg:flex-row lg:items-end lg:gap-12">
             <div className="lg:flex-1">
-              <h2 className="max-w-[22ch] text-[26px] leading-[1.04] font-extrabold tracking-[-0.03em] text-white sm:text-[34px]">
+              <h2 className="max-w-[22ch] text-[26px] leading-[1.04] font-bold tracking-[-0.03em] text-white sm:text-[34px]">
                 Start inside the band.
               </h2>
               <p className="mt-3 max-w-[58ch] text-[14px] leading-5 text-brand-100">
-                One outlet, one counter, and the full ledger underneath it. When a second outlet
+                One station, one counter, and the full ledger underneath it. When a second station
                 arrives you will see it on the trace first, and you can decide then.
               </p>
             </div>
