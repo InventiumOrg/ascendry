@@ -12,6 +12,11 @@ import {
   setMemberRole,
   setMemberStations,
 } from '@/server/principal';
+import {
+  inviteToTenant,
+  revokeInvitation,
+  syncMembersFromClerk,
+} from '@/server/organizations';
 import { createRatePlan } from '@/server/pricing';
 import { assign, advance } from '@/server/jobs';
 import { reject as rejectDocument, verify as verifyDocument } from '@/server/documents';
@@ -395,6 +400,80 @@ export async function saveMember(form: FormData): Promise<ActionResult> {
 
   revalidatePath('/people');
   return { ok: true, message: 'Saved' };
+}
+
+/**
+ * Invite somebody to work here.
+ *
+ * The screen's missing half. Until now a membership row could only come from
+ * `db:seed` or the first-sign-in bootstrap, which meant a real operator had no
+ * way to bring in a single counter clerk. Clerk owns the token, the email, the
+ * expiry and the accept flow; this adds the role the person is being invited
+ * *as*, pinned to the invitation so it survives until they click the link.
+ */
+export async function invitePerson(form: FormData): Promise<ActionResult> {
+  const p = await requireScreenPrincipal();
+  const emailAddress = text(form, 'email');
+  const role = text(form, 'role');
+  const displayName = text(form, 'displayName');
+
+  if (!emailAddress) return { ok: false, message: 'An email address is needed to send it to' };
+  if (!isRole(role)) return { ok: false, message: `"${role}" is not a role` };
+
+  try {
+    const invitation = await inviteToTenant(p, { emailAddress, role, displayName });
+    revalidatePath('/people');
+    return { ok: true, message: `Invitation sent to ${invitation.emailAddress}` };
+  } catch (error) {
+    // Clerk's refusals are the useful half of this message — a seat limit, an
+    // address already invited, an address already a member — so they are shown
+    // rather than flattened into "something went wrong".
+    return { ok: false, message: error instanceof Error ? error.message : 'Could not invite' };
+  }
+}
+
+/** Withdraw an invitation nobody has accepted yet. */
+export async function withdrawInvitation(form: FormData): Promise<ActionResult> {
+  const p = await requireScreenPrincipal();
+  const invitationId = text(form, 'invitationId');
+  if (!invitationId) return { ok: false, message: 'No invitation named' };
+
+  try {
+    await revokeInvitation(p, invitationId);
+    revalidatePath('/people');
+    return { ok: true, message: 'Invitation withdrawn' };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : 'Could not withdraw' };
+  }
+}
+
+/**
+ * Re-read the roster from Clerk and make this tenant match.
+ *
+ * Here because webhook delivery is not a guarantee, and a missed
+ * `organizationMembership.created` is a real employee who cannot start their
+ * shift. An admin who can see the problem can fix it from the same screen
+ * rather than waiting for somebody to replay an event.
+ */
+export async function syncPeople(): Promise<ActionResult> {
+  const p = await requireScreenPrincipal();
+
+  try {
+    const report = await syncMembersFromClerk(p);
+    revalidatePath('/people');
+    if (report.skipped) {
+      return { ok: true, message: 'This business has no Clerk organization to compare against' };
+    }
+    if (report.added === 0 && report.updated === 0 && report.removed === 0) {
+      return { ok: true, message: 'Already in step with Clerk' };
+    }
+    return {
+      ok: true,
+      message: `${report.added} added, ${report.updated} relinked, ${report.removed} removed`,
+    };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : 'Could not sync' };
+  }
 }
 
 export async function dropMember(form: FormData): Promise<ActionResult> {

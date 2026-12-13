@@ -71,9 +71,27 @@ export const tenants = pgTable(
     slug: text('slug').notNull(),
     /** Clerk user id of the owner. The first admin, and never removable. */
     ownerUserId: text('owner_user_id').notNull(),
+    /**
+     * The Clerk organization this tenant is, when it has one.
+     *
+     * Nullable, and that is load-bearing rather than lazy: the seeded tenants'
+     * members are invented user ids (`seed-owner`, `staff-*`) that exist in no
+     * Clerk instance, so a seeded tenant can never have a real organization.
+     * `principalFor` therefore keeps a path that does not need this column.
+     *
+     * The organization is identity and billing. It is never what a query
+     * scopes by — that is `tenant_id`, an integer this row owns.
+     */
+    clerkOrgId: text('clerk_org_id'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex('tenants_slug_idx').on(t.slug)],
+  (t) => [
+    uniqueIndex('tenants_slug_idx').on(t.slug),
+    // Unique where present. Postgres allows many NULLs in a unique index, which
+    // is exactly the behaviour wanted: one organization maps to one tenant, and
+    // any number of tenants have no organization at all.
+    uniqueIndex('tenants_clerk_org_idx').on(t.clerkOrgId),
+  ],
 );
 
 /**
@@ -100,11 +118,21 @@ export const memberships = pgTable(
     role: text('role').notNull(),
     /** How this person is addressed on a jobs board or an audit line. */
     displayName: text('display_name').notNull().default(''),
+    /**
+     * The Clerk organization membership this row mirrors, when it has one.
+     *
+     * Kept so a webhook can find its row by the id Clerk sent rather than by
+     * reconstructing the `(organization, user)` pair. Clerk delivers at least
+     * once and out of order, so handling has to be idempotent on something
+     * stable, and this is it.
+     */
+    clerkOrgMembershipId: text('clerk_org_membership_id'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex('memberships_tenant_user_idx').on(t.tenantId, t.userId),
     index('memberships_user_idx').on(t.userId),
+    uniqueIndex('memberships_clerk_org_membership_idx').on(t.clerkOrgMembershipId),
   ],
 );
 

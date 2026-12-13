@@ -7,6 +7,7 @@
  */
 
 import { auth } from '@clerk/nextjs/server';
+import { cache } from 'react';
 
 import { createTenantForOwner, principalFor } from './principal';
 import type { Principal } from '@/lib/roles';
@@ -26,12 +27,21 @@ export class NotAuthorizedError extends Error {
  * are different to a screen — one redirects to sign-in, the other to a
  * create-your-business step — so `currentUserId` is exported alongside for a
  * caller that has to tell them apart.
+ *
+ * Memoised per request with `cache`. Every screen asks for the principal from
+ * several places — the shell, the header, the page — and each one used to be its
+ * own round trip to `memberships`. On a signed-in dashboard that was the query
+ * that exhausted the connection pool, and on a brand-new account it was four
+ * concurrent attempts to create the same tenant. One request now asks once.
+ *
+ * `orgId` is the active Clerk organization, passed through so a person who
+ * belongs to two tenants is read as the one their session says they are in.
  */
-export async function currentPrincipal(): Promise<Principal | null> {
-  const { userId } = await auth();
+export const currentPrincipal = cache(async (): Promise<Principal | null> => {
+  const { userId, orgId } = await auth();
   if (!userId) return null;
-  return principalFor(userId);
-}
+  return principalFor(userId, orgId);
+});
 
 export async function currentUserId(): Promise<string | null> {
   const { userId } = await auth();
