@@ -55,8 +55,8 @@ const navGroups: { key: GroupKey; label: string; items: NavItem[] }[] = [
         icon: <BoltIcon />,
         name: "Vehicles",
         subItems: [
+          { name: "Fleet console", path: "/fleet/map" },
           { name: "All vehicles", path: "/fleet" },
-          { name: "Map", path: "/fleet/map" },
           { name: "Types", path: "/fleet/types" },
           { name: "Maintenance", path: "/fleet/maintenance" },
         ],
@@ -143,6 +143,26 @@ async function readCounts(): Promise<Counts> {
   );
 
   return out;
+}
+
+/**
+ * The product mark: a wheel with a tracked position on its rim.
+ *
+ * Drawn rather than set, because a letterform in a box is a placeholder and an
+ * emoji is not an icon system. One stroke weight, matching the nav icons.
+ */
+function AscendryMark() {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-500 text-white shadow-[0_2px_6px_0_rgba(90,95,224,0.35)]">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="12" cy="12" r="1.9" fill="currentColor" />
+        <path d="M12 4.5V7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M18.5 15.5 16.2 14.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M5.5 15.5 7.8 14.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
 }
 
 const AppSidebar: React.FC = () => {
@@ -234,7 +254,7 @@ const AppSidebar: React.FC = () => {
                 {open && typeof counts[nav.name] === "number" && (
                   <span
                     className={`ml-auto mr-1 font-mono text-[11px] tabular ${
-                      subActive ? "text-brand-700" : "text-brand-300"
+                      subActive ? "text-white" : "text-gray-400"
                     }`}
                   >
                     {counts[nav.name]}
@@ -246,7 +266,7 @@ const AppSidebar: React.FC = () => {
                       typeof counts[nav.name] === "number" ? "" : "ml-auto"
                     } h-4 w-4 shrink-0 transition-transform duration-200 ${
                       submenuOpen ? "rotate-180" : ""
-                    } ${subActive ? "text-brand-700" : "text-brand-300"}`}
+                    } ${subActive ? "text-white" : "text-gray-400"}`}
                   />
                 )}
               </button>
@@ -272,7 +292,7 @@ const AppSidebar: React.FC = () => {
                   {open && typeof counts[nav.name] === "number" && (
                     <span
                       className={`ml-auto font-mono text-[11px] tabular ${
-                        isActive(nav.path) ? "text-brand-700" : "text-brand-300"
+                        isActive(nav.path) ? "text-white" : "text-gray-400"
                       }`}
                     >
                       {counts[nav.name]}
@@ -311,7 +331,7 @@ const AppSidebar: React.FC = () => {
                             className={`ml-auto font-mono text-[11px] tabular ${
                               isActive(subItem.path)
                                 ? "text-orange-200"
-                                : "text-brand-300"
+                                : "text-gray-400"
                             }`}
                           >
                             {counts[subItem.name]}
@@ -331,7 +351,7 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-50 mt-16 flex h-screen flex-col bg-brand-900 px-4 text-brand-100 transition-all duration-300 ease-in-out lg:mt-0
+      className={`fixed top-0 left-0 z-50 mt-16 flex h-screen flex-col border-r border-gray-200 bg-white px-4 text-gray-600 transition-all duration-300 ease-in-out lg:mt-0 dark:border-gray-800 dark:bg-gray-dark dark:text-gray-400
         ${isExpanded || isMobileOpen ? "w-[272px]" : isHovered ? "w-[272px]" : "w-[84px]"}
         ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0`}
@@ -341,18 +361,16 @@ const AppSidebar: React.FC = () => {
       <div className={`py-6 ${open ? "" : "lg:flex lg:justify-center"}`}>
         <Link href="/" className="block">
           {open ? (
-            <>
-              <div className="text-[20px] leading-none font-extrabold tracking-tight text-white">
-                PHOEN<span className="text-orange-400">IX</span>
-              </div>
-              <div className="label-cap mt-1.5 !text-brand-300">
-                Fleet · Rentals · Capacity
-              </div>
-            </>
+            <span className="flex items-center gap-2.5">
+              <AscendryMark />
+              <span className="text-[20px] leading-none font-bold tracking-tight text-gray-900 dark:text-gray-100">
+                Ascendry
+              </span>
+            </span>
           ) : (
-            <div className="text-[20px] leading-none font-extrabold tracking-tight text-white">
-              P<span className="text-orange-400">X</span>
-            </div>
+            <span className="flex justify-center">
+              <AscendryMark />
+            </span>
           )}
         </Link>
       </div>
@@ -360,7 +378,7 @@ const AppSidebar: React.FC = () => {
         {navGroups.map((group) => (
           <div key={group.key}>
             <h2
-              className={`label-cap mb-2 flex !text-brand-400 ${
+              className={`mb-1.5 flex px-3 text-[12.5px] font-medium text-gray-400 dark:text-gray-500 ${
                 open ? "justify-start" : "lg:justify-center"
               }`}
             >

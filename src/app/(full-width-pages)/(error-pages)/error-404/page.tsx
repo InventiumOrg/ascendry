@@ -3,8 +3,8 @@ import Link from "next/link";
 import React from "react";
 
 export const metadata: Metadata = {
-  title: "Page not found | Phoenix",
-  description: "The page you asked for is not part of Phoenix.",
+  title: "Page not found | Ascendry",
+  description: "The page you asked for is not part of Ascendry.",
 };
 
 export default function Error404() {
@@ -12,7 +12,7 @@ export default function Error404() {
     <div className="relative z-1 flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gray-50 p-6 dark:bg-gray-950">
       <div className="mx-auto w-full max-w-lg">
         <p className="label-cap">Error 404</p>
-        <h1 className="mt-3 text-title-lg font-extrabold tabular text-gray-900 dark:text-white">
+        <h1 className="mt-3 text-title-lg font-bold tabular text-gray-900 dark:text-white">
           404
         </h1>
         <p className="mt-4 text-base leading-relaxed text-gray-700 dark:text-gray-400">
@@ -35,7 +35,7 @@ export default function Error404() {
         </div>
       </div>
       <p className="label-cap absolute bottom-6 left-1/2 -translate-x-1/2">
-        Phoenix · Fleet &amp; Rentals
+        Ascendry · Fleet &amp; Rentals
       </p>
     </div>
   );

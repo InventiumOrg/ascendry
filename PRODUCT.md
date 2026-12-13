@@ -30,7 +30,7 @@ they are tied to and place a rental for their guest.
 
 ## Product Purpose
 
-Phoenix keeps a rental fleet and the money it makes in agreement. Every vehicle has a
+Ascendry keeps a rental fleet and the money it makes in agreement. Every vehicle has a
 recorded position, every rental is a chain of recorded events, and every figure the
 operator reads traces to the rows that produced it. Success is the owner trusting the
 fleet and revenue numbers without walking the yard to count, and the renter getting a
@@ -42,7 +42,7 @@ straight answer about what is free and what it costs.
 row of an append-only ledger, and a rental's state is the fold of its own events — so
 "where was this scooter on Tuesday" and "who handed it out with a quarter tank" are
 queries rather than recollections. A plain booking calendar does not know where the machine
-is; a plain tracker does not know what it earned. Phoenix joins the two through the rental.
+is; a plain tracker does not know what it earned. Ascendry joins the two through the rental.
 
 It also refuses a choice the category forces: a rental is either fully online, pre-paid
 with documents verified from uploads, or traditional, on demand with the physical ID held
@@ -98,15 +98,35 @@ Vietnam.
 
 ## Brand Commitments
 
-The name is **Phoenix**. The visual identity is **inherited from Inventium**, its sibling
-product: the slate-teal nav field, technical white work area, probe amber, Chivo and Chivo
-Mono, and the house rule that a quantity is drawn against the envelope it was meant to stay
-inside rather than as a bare number on a card. `DESIGN.md` is the binding document and was
-not written for this product — where a bike-rental surface has no instrumentation analogue,
-the tokens still hold and the arrangement adapts.
+The name is **Ascendry**. The visual identity is **its own**, and `DESIGN.md` is the
+binding document.
 
-The two products are meant to read as siblings. No logo, voice guide or identity constraint
-beyond `DESIGN.md` has been established.
+It began inherited from Inventium, the F&B sibling: a slate-teal nav field, technical
+white work area, probe amber, Chivo and Chivo Mono, and the house rule that a quantity is
+drawn against the envelope it was meant to stay inside. That world was **replaced**. Read
+back on a rental fleet it looked like a printed record of a system rather than the system
+— the owner's verdict was that it "doesn't feel the tech in it, more like a newspaper than
+a platform." The replacement direction was **pinned by the owner to a working admin
+console**, not chosen by taste or by a roll, and the commitment is to that: the modern
+console canon built at full craft.
+
+**The standing commitments:**
+
+- **Fleet Console is the world.** White paper on a cool grey ground, one shadow and no
+  borders; console indigo `#5A5FE0` carries every action; four semantics each meaning
+  exactly one thing (green free, amber due soon, red overdue, grey out of play).
+- **One typeface, Public Sans**, self-hosted, carrying real tabular figures. There is no
+  mono face, and mono is never used to signify "technical".
+- **Light is primary.** These screens are read at a counter in tropical daylight and
+  outdoors on a phone. Dark is supported, never the default.
+- **The console pairing is the signature:** a board ranked by what is due soonest beside
+  the map it is plotted on, in one card.
+- **The reference's structure, not its brand.** The pinned console's layout and density
+  were taken; its palette was not — its success green fails contrast as a text colour, so
+  the role was kept and the value replaced.
+
+The two products are no longer meant to read as siblings. No logo, voice guide or identity
+constraint beyond `DESIGN.md` has been established.
 
 ## Evidence on Hand
 

@@ -11,7 +11,7 @@ import { listPartners } from '@/server/partners';
 import { listStations } from '@/server/stations';
 
 export const metadata: Metadata = {
-  title: 'Partners · Phoenix',
+  title: 'Partners · Ascendry',
   description: 'Hotels and homestays that book for their guests.',
 };
 
@@ -39,7 +39,7 @@ export default async function PartnersPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Partners</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Partners</h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
           A partner sees availability at the stations you link them to, and can
           place a rental for a guest. They see their own referrals and nothing

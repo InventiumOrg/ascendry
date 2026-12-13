@@ -1,28 +1,40 @@
 /**
  * ============================================================================
- * SAMPLE RATE SCHEDULE — every amount and included limit in this file is a placeholder
+ * THE RATE SCHEDULE — the amounts are real and Clerk Billing charges them
  * ============================================================================
  *
- * No plan has been priced and nothing here has been charged to anyone. The
- * amounts and the included limits are authored samples, written so the surface
- * could be built and read at its real sizes. Replace them here; the page reads
- * nothing else.
+ * The amounts are no longer authored here. They are derived from
+ * `src/lib/plans.ts`, whose `monthlyCents` are the figures Clerk Billing
+ * actually charges, so this page cannot drift from the checkout drawer. A
+ * number on a rate sheet that differs from the one on the card statement is the
+ * single worst defect a pricing page can carry.
  *
- * The page states this on its own NB-01 sheet rather than hiding it, which is
- * the same rule the landing record follows: an absence is labelled, never
- * filled in with a plausible figure. If you replace these samples with real
- * commercial terms, update that sheet in the same commit.
+ * **The direction of the conversion changed, and that is the point.** These
+ * amounts used to be authored in đồng with dollars derived, on the reasoning
+ * that a published price is a number somebody chose rather than recorded money.
+ * It is recorded money now: Clerk settles in **US dollars only** and cannot
+ * price a plan in đồng. So dollars are the charged fact and every ₫ figure here
+ * is a conversion of one, rounded to the nearest thousand đồng the way a quoted
+ * price is, and shown with the rate and the date that rate was true — the rule
+ * `src/lib/currency.ts` already applies everywhere else in the product.
+ *
+ * The included **limits** are still authored, and still the thing to check
+ * against what the application enforces.
  *
  * **The plan keys are not samples.** They are the slugs in
- * `src/lib/entitlements.ts`, which are the slugs Clerk Billing is configured
- * with. A plan named here that does not exist there is a page offering
- * something nobody can buy, so the three names move together or not at all.
+ * `src/lib/plans.ts`, which are the slugs Clerk Billing is configured with — as
+ * organization plans, so a check asks `org:<slug>`. A plan named here that does
+ * not exist there is a page offering something nobody can buy, so the three
+ * names move together or not at all.
  *
  * What is also NOT a sample: the capacity-envelope idea. A plan is a par band —
  * the included allowance is the envelope, and crossing it is a breach you can
  * see coming. That is the product's own encoding applied to its commercial
  * terms, and it should survive any repricing.
  */
+
+import { configuredRateSync } from '@/lib/exchange-rate';
+import { PLANS as BILLING_PLANS } from '@/lib/plans';
 
 /** State words on this surface. The fills come from the same four signals. */
 export type PlanState = 'included' | 'at-bound' | 'above-plan' | 'not-built';
@@ -50,13 +62,17 @@ const m = (v: string): Cell => ({ kind: 'measure', v });
 const absent = (v: string): Cell => ({ kind: 'absent', v });
 
 export type Plan = {
-  /** Must match a slug in `src/lib/entitlements.ts`. */
+  /** Must match a slug in `src/lib/plans.ts`. */
   key: 'starter' | 'growth' | 'fleet';
   name: string;
-  /** Monthly amount in đồng, or null where the plan carries no published price. */
+  /** Monthly amount in đồng: a conversion of `usdCents`, not a price of its own. */
   monthly: number | null;
-  /** Amount per station per year when billed yearly, or null. */
+  /** Amount per station per year when billed yearly, in đồng. */
   yearly: number | null;
+  /** What Clerk charges each month, in US cents. The contractual figure. */
+  usdCents: number;
+  /** What Clerk charges each month when billed yearly, in US cents. */
+  annualUsdCents: number;
   /** One line: who this plan is for. Not a slogan. */
   who: string;
   /** The four governing limits, read as a strip of measures. */
@@ -66,13 +82,36 @@ export type Plan = {
   aside: string;
 };
 
-/** Sample amounts, in đồng, charged per station. */
+/**
+ * The đồng a plan is quoted in, converted from the dollars it is charged in.
+ *
+ * Rounded to the nearest thousand đồng, because that is how a price is quoted
+ * in this market — nobody advertises ₫389,999. The cents in `plans.ts` were
+ * picked so this rounding lands on the intended figure rather than near it:
+ * 1516¢ reads ₫390,000 and 2293¢ reads ₫590,000 at the configured rate.
+ */
+const RATE = configuredRateSync();
+
+function quotedDong(cents: number): number {
+  return Math.round((cents / 100) * RATE.vndPerUsd / 1_000) * 1_000;
+}
+
+/** Ten months' money for twelve months' service, which is the yearly discount. */
+const YEARLY_MONTHS = 10;
+
+const starter = BILLING_PLANS[0];
+const growth = BILLING_PLANS[1];
+const fleet = BILLING_PLANS[2];
+
+/** The amounts charged per station. Dollars are the fact; đồng is the reading. */
 export const PLANS: Plan[] = [
   {
     key: 'starter',
     name: 'Starter',
     monthly: 0,
     yearly: 0,
+    usdCents: starter.monthlyCents,
+    annualUsdCents: starter.annualMonthlyCents,
     who: 'One station, one person, the whole ledger. No card, no trial clock.',
     limits: [
       ['Stations', '1'],
@@ -86,8 +125,10 @@ export const PLANS: Plan[] = [
   {
     key: 'growth',
     name: 'Growth',
-    monthly: 390_000,
-    yearly: 3_900_000,
+    monthly: quotedDong(growth.monthlyCents),
+    yearly: quotedDong(growth.monthlyCents) * YEARLY_MONTHS,
+    usdCents: growth.monthlyCents,
+    annualUsdCents: growth.annualMonthlyCents,
     who: 'Several stations, staff on a counter, and riders delivering to customers.',
     limits: [
       ['Stations', 'Up to 10'],
@@ -101,8 +142,10 @@ export const PLANS: Plan[] = [
   {
     key: 'fleet',
     name: 'Fleet',
-    monthly: null,
-    yearly: null,
+    monthly: quotedDong(fleet.monthlyCents),
+    yearly: quotedDong(fleet.monthlyCents) * YEARLY_MONTHS,
+    usdCents: fleet.monthlyCents,
+    annualUsdCents: fleet.annualMonthlyCents,
     who: 'Operators running the partner channel, capacity planning and a live tag feed.',
     limits: [
       ['Stations', 'Unlimited'],
@@ -110,17 +153,21 @@ export const PLANS: Plan[] = [
       ['People', 'Unlimited'],
       ['History kept', 'Full + archive'],
     ],
-    cta: { label: 'Ask for an estimate', href: '/sign-up?plan=fleet' },
-    aside: 'Priced against your station count and your fleet, not off this sheet.',
+    cta: { label: 'Create account', href: '/sign-up?plan=fleet' },
+    aside: 'Charged per station, the same as Growth. Everything in the schedule is included.',
   },
 ];
 
 export const RATE_FIELDS: [string, string][] = [
-  ['Currency', '₫ VND'],
+  // Both currencies are named, in the order they are true in: the card is
+  // debited in dollars and the đồng figure is the reading of that. Printing
+  // only ₫ would be the page quietly promising a settlement currency Clerk
+  // does not support.
+  ['Charged in', 'US$ — ₫ shown at rate'],
   ['Charged per', 'Station'],
-  ['Effective', 'Sample — not in force'],
+  ['Effective', 'In force'],
   ['Trial', 'None — Starter is the trial'],
-  ['Card required', 'No'],
+  ['Card required', 'Only above Starter'],
 ];
 
 /** Groups of the inclusion schedule. Order is the reading order. */
@@ -305,9 +352,9 @@ export const CAPACITY_BAND = { min: 0, max: 6_000 };
 
 export const CAPACITY_READOUT = {
   now: '6,900',
-  unit: 'events',
-  bound: '6,000 events / month',
-  crossing: 'Month 11 · 220 events over',
+  unit: 'readings',
+  bound: '6,000 readings / month',
+  crossing: 'Month 11 · 220 readings over',
   ceiling: 'Included · 6,000 / month',
 };
 
@@ -322,15 +369,21 @@ export const CAPACITY_TOTALS: [string, string][] = [
 export const NOT_CLAIMED_PRICING = [
   {
     n: '1',
-    subject: 'Amounts and included limits',
-    answer: 'Sample',
-    note: 'the figures on this schedule are placeholders; the plan names are real',
+    subject: 'The đồng figures',
+    answer: 'A conversion',
+    note: 'Clerk settles in US dollars only; ₫ is the dollar amount at the rate named above',
+  },
+  {
+    n: '1b',
+    subject: 'The included limits',
+    answer: 'Authored',
+    note: 'the amounts come from Clerk; the four bounds per plan are still written by hand here',
   },
   {
     n: '2',
     subject: 'Operator subscriptions',
     answer: 'Clerk Billing',
-    note: 'checkout and cards are handled by Clerk; Phoenix stores no subscription of its own',
+    note: 'checkout and cards are handled by Clerk; Ascendry stores no subscription of its own',
   },
   {
     n: '3',
@@ -362,16 +415,16 @@ export const QUESTIONS: [string, string][] = [
     'No. It has no clock on it. It is bounded instead: one station, fifteen machines, two people, ninety days of history.',
   ],
   [
-    'Why is Fleet not priced here?',
-    'Because a figure nobody earned does not go on a sheet in this product. An estimate is written against your station count and your fleet.',
+    'Why does the dollar amount look uneven?',
+    'Because the đồng amount is the round one. Clerk settles in US dollars only, so ₫390,000 is charged as $15.16 at the rate printed on this sheet — the quote is round in the currency you read it in, not in the one the card is debited in.',
   ],
   [
     'Do I pay per person or per station?',
     'Per station. People are bounded per plan, but the amount follows the number of places you trade from.',
   ],
   [
-    'Do my customers pay through Phoenix?',
-    'Not yet. Phoenix records what you took and what is still owed; no card is processed for a renter anywhere in the product. Your own subscription is a different thing, and that goes through Clerk.',
+    'Do my customers pay through Ascendry?',
+    'Not yet. Ascendry records what you took and what is still owed; no card is processed for a renter anywhere in the product. Your own subscription is a different thing, and that goes through Clerk.',
   ],
   [
     'Can I take my data out?',

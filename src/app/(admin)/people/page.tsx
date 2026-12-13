@@ -3,7 +3,13 @@ import type { Metadata } from 'next';
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import { Empty, Panel } from '@/components/common/Panel';
 import { When } from '@/components/common/When';
-import { dropMember, saveMember } from '@/app/actions/fleet';
+import {
+  dropMember,
+  invitePerson,
+  saveMember,
+  syncPeople,
+  withdrawInvitation,
+} from '@/app/actions/fleet';
 import { requireScreenPrincipal } from '@/lib/data-server';
 import {
   ROLE_LABEL,
@@ -14,11 +20,12 @@ import {
   isStationRole,
 } from '@/lib/roles';
 import { listPartners } from '@/server/partners';
+import { hasOrganization, pendingInvitations } from '@/server/organizations';
 import { membersOf } from '@/server/principal';
 import { listStations } from '@/server/stations';
 
 export const metadata: Metadata = {
-  title: 'People · Phoenix',
+  title: 'People · Ascendry',
   description: 'Who can see what, and which stations they are assigned to.',
 };
 
@@ -36,19 +43,24 @@ export const metadata: Metadata = {
  */
 export default async function PeoplePage() {
   const principal = await requireScreenPrincipal();
-  const [members, stations, partners] = await Promise.all([
+  const [members, stations, partners, invitations, organised] = await Promise.all([
     membersOf(principal),
     listStations(principal),
     listPartners(principal),
+    pendingInvitations(principal),
+    hasOrganization(principal),
   ]);
 
   const manages = canManageUsers(principal);
   const allowed = assignableRoles(principal);
+  // A partner is not staff of the rental business, so they are not invited into
+  // its organization. They are added under Partners, with their own contact.
+  const invitable = allowed.filter((role) => role !== 'partner');
 
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">People</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">People</h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
           {manages
             ? 'Scoping is enforced in the queries, not in the screens: a station member cannot reach another station’s rentals through the API either.'
@@ -70,6 +82,95 @@ export default async function PeoplePage() {
           ))}
         </dl>
       </Panel>
+
+      {manages && (
+        <Panel
+          title="Add someone"
+          note={
+            organised
+              ? 'They get an email with a link. The role you pick here is the role they arrive as.'
+              : 'Not available for this business.'
+          }
+        >
+          {organised ? (
+            <ActionForm action={invitePerson} className="max-w-xl">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Email" className="sm:col-span-2">
+                  <input
+                    type="email"
+                    name="email"
+                    required
+                    autoComplete="off"
+                    placeholder="name@example.com"
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Name" hint="How they are addressed on a jobs board.">
+                  <input type="text" name="displayName" className={inputClass} />
+                </Field>
+                <Field label="Role" hint="Assignments are set once they accept.">
+                  <select name="role" defaultValue="station_member" className={inputClass}>
+                    {invitable.map((role) => (
+                      <option key={role} value={role}>
+                        {ROLE_LABEL[role]}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <div className="mt-4">
+                <Submit>Send invitation</Submit>
+              </div>
+            </ActionForm>
+          ) : (
+            <Empty
+              what="This business has no organization to invite anybody into."
+              how="Seeded demonstration businesses are deliberately in that state: their people are invented ids that exist in no sign-in system. A business created by signing up gets one on first arrival."
+            />
+          )}
+        </Panel>
+      )}
+
+      {manages && organised && (
+        <Panel
+          title="Invited, not yet here"
+          note="Sent and unaccepted. Nothing is scoped to them until they accept."
+          flush
+        >
+          {invitations.length === 0 ? (
+            <Empty
+              what="No invitation is outstanding."
+              how="Everybody who was sent one has either accepted it or had it withdrawn."
+            />
+          ) : (
+            <ul className="divide-y divide-gray-200 dark:divide-gray-800">
+              {invitations.map((invitation) => (
+                <li
+                  key={invitation.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-theme-sm font-medium text-gray-900 dark:text-gray-100">
+                      {invitation.emailAddress}
+                    </p>
+                    <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+                      {ROLE_LABEL[invitation.role]}
+                      {invitation.displayName ? ` · ${invitation.displayName}` : ''} · sent{' '}
+                      <When at={invitation.createdAt} />
+                    </p>
+                  </div>
+                  <ActionForm action={withdrawInvitation}>
+                    <input type="hidden" name="invitationId" value={invitation.id} />
+                    <Submit tone="quiet" confirm={`Withdraw the invitation to ${invitation.emailAddress}?`}>
+                      Withdraw
+                    </Submit>
+                  </ActionForm>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      )}
 
       <Panel title="Who is here" flush>
         {members.length === 0 ? (
@@ -109,7 +210,7 @@ export default async function PeoplePage() {
                       <p className="mt-1 text-theme-xs text-gray-600 dark:text-gray-400">
                         {member.role === null ? (
                           <span className="text-error-600 dark:text-error-300">
-                            This row&rsquo;s role is not one Phoenix knows, so this person
+                            This row&rsquo;s role is not one Ascendry knows, so this person
                             cannot sign in at all. Set a role to repair it.
                           </span>
                         ) : member.role === 'admin' ? (
@@ -242,11 +343,29 @@ export default async function PeoplePage() {
 
       <Panel title="How somebody joins">
         <p className="max-w-prose text-theme-sm text-gray-700 dark:text-gray-300">
-          Phoenix does not send invitations. A person signs up with their own
-          account, and the first time they reach a signed-in screen a membership
-          is created for them. Set their role here afterwards — until you do,
-          they are a station member with no station, which means they see nothing.
+          You invite them by email above and they accept with their own account.
+          They arrive as the role you chose, with nothing assigned — which for a
+          station role means they see nothing until you assign a station here.
         </p>
+        <p className="mt-3 max-w-prose text-theme-sm text-gray-700 dark:text-gray-300">
+          The person who created this business is its owner and cannot be removed
+          or demoted, because a business with no admin is one nobody can get back
+          into.
+        </p>
+        {manages && organised && (
+          <div className="mt-4 border-t border-gray-200 pt-4 dark:border-gray-800">
+            <p className="max-w-prose text-theme-xs text-gray-500 dark:text-gray-400">
+              This roster is kept in step with sign-in automatically. If somebody
+              accepted an invitation but is not listed, that message was lost in
+              transit — re-read it from Clerk and this list will match.
+            </p>
+            <ActionForm action={syncPeople} className="mt-3">
+              <Submit tone="quiet" busy="Re-reading…">
+                Re-read the roster
+              </Submit>
+            </ActionForm>
+          </div>
+        )}
       </Panel>
     </div>
   );

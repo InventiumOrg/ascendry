@@ -48,3 +48,7 @@ docs/*.env*.local
 /.agents/
 /.claude/
 /skills-lock.json
+# Added by the Vercel CLI. Kept, but .env.example is documentation,
+# not a secret, and must stay tracked.
+.env*
+!.env.example

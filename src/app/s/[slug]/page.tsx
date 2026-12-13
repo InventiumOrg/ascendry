@@ -135,7 +135,7 @@ export default async function StorefrontPage({
     <StorefrontChrome tenantName={tenant.name} slug={slug}>
       <div className="space-y-5">
         <header>
-          <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">
+          <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
             What&rsquo;s free
           </h1>
           <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
@@ -217,7 +217,16 @@ export default async function StorefrontPage({
               <Panel
                 key={row.vehicleTypeId}
                 title={row.vehicleTypeName}
-                note={`${row.class.replace('escooter', 'electric scooter')}, ${row.power}`}
+                // "ebike, electric" and "electric scooter, electric" said it
+                // twice. The power is only worth printing when the class does
+                // not already carry it — which is to say, for a motorbike.
+                note={
+                  row.class === 'motorbike'
+                    ? `motorbike, ${row.power}`
+                    : row.class === 'escooter'
+                      ? 'electric scooter'
+                      : 'e-bike'
+                }
               >
                 <div className="flex items-baseline justify-between gap-3">
                   <div>

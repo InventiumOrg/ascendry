@@ -26,11 +26,11 @@ const AppHeader: React.FC = () => {
     setApplicationMenuOpen(!isApplicationMenuOpen);
   };
   return (
-    <header className="sticky top-0 z-99999 flex w-full border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+    <header className="sticky top-0 z-99999 flex w-full border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-dark">
       <div className="flex flex-col items-center justify-between grow lg:flex-row lg:px-6">
         <div className="flex items-center justify-between w-full gap-2 px-3 py-3 border-b border-gray-200 dark:border-gray-800 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4">
           <button
-            className="z-99999 h-10 w-10 items-center justify-center rounded-sm border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-white/5 lg:flex lg:h-10 lg:w-10 lg:border"
+            className="z-99999 h-10 w-10 items-center justify-center rounded-md border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-white/5 lg:flex lg:h-10 lg:w-10 lg:border"
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
           >
@@ -73,14 +73,14 @@ const AppHeader: React.FC = () => {
           <TenantBadge />
 
           <Link href="/" className="lg:hidden">
-            <div className="text-[16px] leading-none font-extrabold tracking-tight text-brand-900 dark:text-white">
-              PHOEN<span className="text-orange-600 dark:text-orange-400">IX</span>
+            <div className="text-[17px] leading-none font-bold tracking-tight text-gray-900 dark:text-gray-100">
+              Ascendry
             </div>
           </Link>
 
           <button
             onClick={toggleApplicationMenu}
-            className="z-99999 flex h-10 w-10 items-center justify-center rounded-sm text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5 lg:hidden"
+            className="z-99999 flex h-10 w-10 items-center justify-center rounded-md text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5 lg:hidden"
           >
             <svg
               width="24"

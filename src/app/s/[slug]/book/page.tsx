@@ -15,7 +15,7 @@ import { DAY_MS } from '@/server/shared';
 import StorefrontChrome from '../StorefrontChrome';
 import BookingForm from './BookingForm';
 
-export const metadata: Metadata = { title: 'Book · Phoenix' };
+export const metadata: Metadata = { title: 'Book · Ascendry' };
 
 /**
  * The booking form, with a real quote in it.
@@ -109,7 +109,7 @@ export default async function BookPage({
               What&rsquo;s free
             </Link>
           </nav>
-          <h1 className="mt-1 text-title-sm font-bold text-gray-900 dark:text-white">
+          <h1 className="mt-1 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
             Book at {station.name}
           </h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">

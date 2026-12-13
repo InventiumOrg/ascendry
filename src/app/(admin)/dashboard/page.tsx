@@ -15,7 +15,7 @@ import { listVehicles } from '@/server/vehicles';
 import { DAY_MS, WEEK_MS } from '@/server/shared';
 
 export const metadata: Metadata = {
-  title: 'Fleet · Phoenix',
+  title: 'Fleet · Ascendry',
   description: 'What the fleet is doing right now, and what it did this week.',
 };
 
@@ -63,7 +63,7 @@ export default async function FleetDashboard() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Fleet</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Fleet</h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
           Everything below is a count of rows, read at{' '}
           <When at={now} className="font-mono" />.
@@ -144,7 +144,7 @@ export default async function FleetDashboard() {
 
               <table className="mt-5 min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
-                  <tr className="label-cap text-left">
+                  <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                     <th className="pb-2 font-normal">Machine</th>
                     <th className="pb-2 font-normal">Station</th>
                     <th className="pb-2 font-normal">Rented</th>
@@ -269,7 +269,7 @@ export default async function FleetDashboard() {
             aside={
               <Link
                 href="/fleet/maintenance"
-                className="label-cap text-brand-600 hover:underline dark:text-brand-300"
+                className="text-theme-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
               >
                 Maintenance
               </Link>
@@ -331,7 +331,7 @@ export default async function FleetDashboard() {
         aside={
           <Link
             href="/rentals/out"
-            className="label-cap text-brand-600 hover:underline dark:text-brand-300"
+            className="text-theme-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
           >
             All of them
           </Link>
@@ -347,7 +347,7 @@ export default async function FleetDashboard() {
           <div className="overflow-x-auto">
             <table className="min-w-full tabular">
               <thead className="border-b border-gray-200 dark:border-gray-800">
-                <tr className="label-cap text-left">
+                <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                   <th className="px-5 py-2.5 font-normal">Reference</th>
                   <th className="px-5 py-2.5 font-normal">Machine</th>
                   <th className="px-5 py-2.5 font-normal">Customer</th>

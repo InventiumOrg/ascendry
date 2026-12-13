@@ -3,29 +3,35 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ───────────────────────────────────────────────────────────────────────────
-   Inventium — process-control token layer.
-   Actual traces in probe amber, target bands in envelope teal, threshold
-   crossings in breach red, on a technical-white ground under a slate-teal
-   shell. Hairlines divide; nothing glows.
+   Ascendry — fleet console token layer.
+
+   The console this category ships, built properly: a white menu and white
+   cards on a cool grey ground, one indigo carrying every primary action, and
+   a semantic set that says what a machine is doing. Depth is a single soft
+   shadow; nothing is outlined and shadowed at once.
+
+   Replaces the inherited Inventium process-control world, whose hairlines,
+   mono labels and 64px figures read as a printed record rather than a live
+   platform. Density and craft come from the admin-console canon; what makes a
+   figure trustworthy — a position naming its source and age, a đồng figure
+   printing its rate — is product truth and survived the change untouched.
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Tailwind v4 only emits a @theme variable that a generated utility actually
-   references, and this file reaches for the two type faces in plain CSS
-   (`body { font-family: var(--font-sans) }`, `@utility label-cap`). Without
-   these two declarations those `var()`s resolve to nothing and every surface
-   silently renders in the platform sans — DESIGN.md's Chivo / Chivo Mono
-   split never reaches the page. Declared here so the type system is real. */
 :root {
-  --font-sans: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-chivo-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  /* One face does every job. Public Sans carries real tabular figures
+     (`tnum`), so a column of money or odometers aligns without a second
+     family — and a mono face kept only to look technical is the costume that
+     made the old screens read as print. `--font-mono` stays mapped here so a
+     stray `font-mono` class renders in the page's own face instead of
+     dropping to Courier. */
+  --font-mono: var(--font-public-sans), ui-monospace, "SFMono-Regular", monospace;
 
-  /* The theme is a class, not a media query, so the browser has no idea the
-     page went dark. Native controls it paints itself — the date field's
-     calendar button, the select chevron, scrollbars, the date picker popover —
-     keep their light-mode glyphs, which on a dark field means a black icon on
-     near-black. The date button is the only affordance that opens the picker,
-     so this is not cosmetic: unstated, the control is invisible and the
-     storefront's first input cannot be used. */
+  /* The theme is a class, not a media query, so the browser cannot know the
+     page went dark and keeps painting native controls — the date field's
+     calendar button, select chevrons, scrollbars — with light-mode glyphs.
+     On a dark field that is a black icon on near-black, and the date button
+     is the only affordance that opens the picker. */
   color-scheme: light;
 }
 
@@ -35,11 +41,11 @@
 
 @theme {
   --font-*: initial;
-  --font-sans: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-chivo-mono), ui-monospace, "SFMono-Regular", monospace;
-  /* legacy alias: stray `font-outfit` classes keep resolving */
-  --font-outfit: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
-  --font-chivo-sans: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-public-sans), ui-monospace, "SFMono-Regular", monospace;
+  /* legacy aliases: stray classes keep resolving to the real face */
+  --font-outfit: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-legacy-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
 
   --breakpoint-*: initial;
   --breakpoint-2xsm: 375px;
@@ -51,167 +57,166 @@
   --breakpoint-xl: 1280px;
   --breakpoint-2xl: 1536px;
 
-  /* Figures are monumental, labels are small and tracked. */
-  --text-title-2xl: 64px;
-  --text-title-2xl--line-height: 1;
-  --text-title-2xl--letter-spacing: -0.035em;
-  --text-title-xl: 54px;
-  --text-title-xl--line-height: 1;
-  --text-title-xl--letter-spacing: -0.032em;
-  --text-title-lg: 44px;
-  --text-title-lg--line-height: 1;
-  --text-title-lg--letter-spacing: -0.03em;
-  --text-title-md: 34px;
-  --text-title-md--line-height: 1.04;
-  --text-title-md--letter-spacing: -0.025em;
-  --text-title-sm: 26px;
-  --text-title-sm--line-height: 1.1;
-  --text-title-sm--letter-spacing: -0.02em;
-  --text-theme-xl: 20px;
-  --text-theme-xl--line-height: 28px;
+  /* A console scale, not a poster scale. The largest figure on a working
+     screen is a stat tile's count, not a headline. */
+  --text-title-2xl: 40px;
+  --text-title-2xl--line-height: 1.1;
+  --text-title-2xl--letter-spacing: -0.022em;
+  --text-title-xl: 34px;
+  --text-title-xl--line-height: 1.12;
+  --text-title-xl--letter-spacing: -0.02em;
+  --text-title-lg: 28px;
+  --text-title-lg--line-height: 1.16;
+  --text-title-lg--letter-spacing: -0.018em;
+  --text-title-md: 24px;
+  --text-title-md--line-height: 1.2;
+  --text-title-md--letter-spacing: -0.015em;
+  --text-title-sm: 20px;
+  --text-title-sm--line-height: 1.25;
+  --text-title-sm--letter-spacing: -0.012em;
+  --text-theme-xl: 18px;
+  --text-theme-xl--line-height: 26px;
   --text-theme-sm: 14px;
-  --text-theme-sm--line-height: 20px;
-  --text-theme-xs: 12px;
-  --text-theme-xs--line-height: 17px;
+  --text-theme-sm--line-height: 21px;
+  --text-theme-xs: 12.5px;
+  --text-theme-xs--line-height: 18px;
 
   --color-current: currentColor;
   --color-transparent: transparent;
   --color-white: #ffffff;
-  --color-black: #0b1518;
+  --color-black: #232333;
 
-  /* brand — slate-teal: the shell, primary actions, links */
-  --color-brand-25: #f3f8f9;
-  --color-brand-50: #e7f1f3;
-  --color-brand-100: #cfe2e7;
-  --color-brand-200: #a6c8d1;
-  --color-brand-300: #74a6b4;
-  --color-brand-400: #3f8395;
-  --color-brand-500: #0f6c78;
-  --color-brand-600: #0d5a65;
-  --color-brand-700: #0c4752;
-  --color-brand-800: #0d3741;
-  --color-brand-900: #0e2a33;
-  --color-brand-950: #081c23;
+  /* brand — indigo: the active menu item, primary buttons, links, and the
+     step a rental is standing on right now. */
+  --color-brand-25: #f7f7fe;
+  --color-brand-50: #eeeefc;
+  --color-brand-100: #dcddf9;
+  --color-brand-200: #bfc1f4;
+  --color-brand-300: #9b9eec;
+  --color-brand-400: #787ce6;
+  --color-brand-500: #5a5fe0;
+  --color-brand-600: #4a4fd0;
+  --color-brand-700: #3d41b0;
+  --color-brand-800: #33368e;
+  --color-brand-900: #2d2f72;
+  --color-brand-950: #1c1d47;
 
-  /* success — envelope teal: inside the band, received, settled */
-  --color-success-25: #f2fafb;
-  --color-success-50: #e4f5f7;
-  --color-success-100: #c6e9ee;
-  --color-success-200: #96d4dd;
-  --color-success-300: #5fb8c6;
-  --color-success-400: #2b9aab;
-  --color-success-500: #0f7f8c;
-  --color-success-600: #0d6b76;
-  --color-success-700: #0b555e;
-  --color-success-800: #0a4348;
-  --color-success-900: #08343a;
-  --color-success-950: #052126;
+  /* success — free to rent, returned, settled. The reference's green is
+     #71dd37, which lands near 1.8:1 on white and cannot carry a text label;
+     same role and brightness character, a value that can. */
+  --color-success-25: #f4fbf7;
+  --color-success-50: #e7f7ed;
+  --color-success-100: #c8ecd6;
+  --color-success-200: #96dbb2;
+  --color-success-300: #5cc487;
+  --color-success-400: #2fae64;
+  --color-success-500: #16a34a;
+  --color-success-600: #12883d;
+  --color-success-700: #106c32;
+  --color-success-800: #0e5529;
+  --color-success-900: #0c4522;
+  --color-success-950: #052a14;
 
-  /* orange — probe amber: every actual trace, every live reading */
-  --color-orange-25: #fdf8f2;
-  --color-orange-50: #fbf0e3;
-  --color-orange-100: #f6ddc0;
-  --color-orange-200: #eec18c;
-  --color-orange-300: #e2a054;
-  --color-orange-400: #d4832a;
-  --color-orange-500: #c86a12;
-  --color-orange-600: #ab580e;
-  --color-orange-700: #8a470d;
-  --color-orange-800: #6c380c;
-  --color-orange-900: #552c0b;
-  --color-orange-950: #351b06;
+  /* orange — a live reading: the fix just in, the machine moving now. */
+  --color-orange-25: #fff8f3;
+  --color-orange-50: #ffefe4;
+  --color-orange-100: #ffd9bf;
+  --color-orange-200: #ffb98a;
+  --color-orange-300: #fb9350;
+  --color-orange-400: #f17524;
+  --color-orange-500: #e35d0c;
+  --color-orange-600: #c24c09;
+  --color-orange-700: #9c3c08;
+  --color-orange-800: #7c3007;
+  --color-orange-900: #642706;
+  --color-orange-950: #3c1703;
 
-  /* warning — band edge: at the bound, needs attention, not yet breached */
-  --color-warning-25: #fdf9ef;
-  --color-warning-50: #faf2dd;
-  --color-warning-100: #f3e2b5;
-  --color-warning-200: #e8ca7c;
-  --color-warning-300: #d7ab42;
-  --color-warning-400: #c0901b;
-  --color-warning-500: #a8750c;
-  --color-warning-600: #8e620a;
-  --color-warning-700: #724e09;
-  --color-warning-800: #5a3e08;
-  --color-warning-900: #463107;
-  --color-warning-950: #2b1e04;
+  /* warning — due soon, expiring, needs a look before it becomes a problem. */
+  --color-warning-25: #fdf9f0;
+  --color-warning-50: #fcf3e0;
+  --color-warning-100: #f8e3b8;
+  --color-warning-200: #f2cb80;
+  --color-warning-300: #eaae45;
+  --color-warning-400: #e2921c;
+  --color-warning-500: #d97706;
+  --color-warning-600: #b86305;
+  --color-warning-700: #934f04;
+  --color-warning-800: #743f04;
+  --color-warning-900: #5e3304;
+  --color-warning-950: #391f02;
 
-  /* error — breach red: threshold crossed, out of stock, destructive */
-  --color-error-25: #fdf5f4;
-  --color-error-50: #fbeae8;
-  --color-error-100: #f6d2ce;
-  --color-error-200: #eeaaa3;
-  --color-error-300: #e07a70;
-  --color-error-400: #d44f42;
-  --color-error-500: #c8321f;
-  --color-error-600: #aa2a1a;
-  --color-error-700: #882215;
-  --color-error-800: #6b1b11;
-  --color-error-900: #55150d;
-  --color-error-950: #350d08;
+  /* error — overdue, declined, destructive. */
+  --color-error-25: #fef6f6;
+  --color-error-50: #fdeaea;
+  --color-error-100: #fbd0d0;
+  --color-error-200: #f6a8a8;
+  --color-error-300: #ef7676;
+  --color-error-400: #e64a4a;
+  --color-error-500: #dc2626;
+  --color-error-600: #bd1f1f;
+  --color-error-700: #991a1a;
+  --color-error-800: #7a1616;
+  --color-error-900: #631414;
+  --color-error-950: #3b0b0b;
 
-  /* gray — cool technical slate: ground, hairlines, ink */
-  --color-gray-25: #fbfcfc;
-  --color-gray-50: #f4f6f7;
-  --color-gray-100: #e9edef;
-  --color-gray-200: #cbd6da;
-  --color-gray-300: #abbcc2;
-  --color-gray-400: #8a979c;
-  --color-gray-500: #6b8089;
-  --color-gray-600: #5e7480;
-  --color-gray-700: #44555e;
-  --color-gray-800: #27353b;
-  --color-gray-900: #101a1e;
-  --color-gray-950: #081012;
-  --color-gray-dark: #0e2a33;
+  /* gray — the ground, the rules and the ink. 50 is the page, white is paper,
+     200 is the only divider, 900 is a heading and 600 is body text. */
+  --color-gray-25: #fcfcfd;
+  --color-gray-50: #f5f5f9;
+  --color-gray-100: #eceef1;
+  --color-gray-200: #e4e6e8;
+  --color-gray-300: #d3d6da;
+  --color-gray-400: #a7acb2;
+  --color-gray-500: #8592a3;
+  --color-gray-600: #646e78;
+  --color-gray-700: #566069;
+  --color-gray-800: #45505a;
+  --color-gray-900: #384551;
+  --color-gray-950: #232333;
+  --color-gray-dark: #2b2c40;
 
-  /* blue-light — secondary data series, informational */
-  --color-blue-light-25: #f3f9fb;
-  --color-blue-light-50: #e6f4f8;
-  --color-blue-light-100: #c8e6ef;
-  --color-blue-light-200: #99d1e0;
-  --color-blue-light-300: #5fb3cb;
-  --color-blue-light-400: #2b93b1;
-  --color-blue-light-500: #1178a0;
-  --color-blue-light-600: #0e6587;
-  --color-blue-light-700: #0c516c;
-  --color-blue-light-800: #0a4056;
-  --color-blue-light-900: #083243;
-  --color-blue-light-950: #05202b;
+  /* blue-light — informational, and the second series on a chart. */
+  --color-blue-light-25: #f2fbfd;
+  --color-blue-light-50: #e3f6fa;
+  --color-blue-light-100: #bfe9f2;
+  --color-blue-light-200: #8ad6e6;
+  --color-blue-light-300: #4cbcd4;
+  --color-blue-light-400: #1aa0bd;
+  --color-blue-light-500: #0891b2;
+  --color-blue-light-600: #077a96;
+  --color-blue-light-700: #066178;
+  --color-blue-light-800: #054d5f;
+  --color-blue-light-900: #043e4d;
+  --color-blue-light-950: #02262f;
 
-  /* third data series, used by charts and a few badges */
-  --color-theme-pink-500: #9c4f6a;
-  --color-theme-purple-500: #5c5a8c;
+  /* third and fourth data series */
+  --color-theme-pink-500: #c0398a;
+  --color-theme-purple-500: #7c4dd6;
 
-  /* Depth carries an offset and a soft blur. No halos. */
-  --shadow-theme-xs: 0px 1px 1px 0px rgba(14, 42, 51, 0.06);
-  --shadow-theme-sm:
-    0px 1px 2px 0px rgba(14, 42, 51, 0.08),
-    0px 2px 4px -2px rgba(14, 42, 51, 0.05);
-  --shadow-theme-md:
-    0px 2px 4px -1px rgba(14, 42, 51, 0.1),
-    0px 6px 10px -4px rgba(14, 42, 51, 0.07);
-  --shadow-theme-lg:
-    0px 4px 8px -2px rgba(14, 42, 51, 0.1),
-    0px 12px 20px -8px rgba(14, 42, 51, 0.08);
-  --shadow-theme-xl:
-    0px 8px 16px -4px rgba(14, 42, 51, 0.12),
-    0px 24px 36px -12px rgba(14, 42, 51, 0.1);
-  --shadow-datepicker: 0px 4px 8px -2px rgba(14, 42, 51, 0.12);
-  --shadow-focus-ring: 0px 0px 0px 3px rgba(15, 127, 140, 0.32);
-  --shadow-slider-navigation: 0px 1px 2px 0px rgba(14, 42, 51, 0.12);
-  --shadow-tooltip: 0px 4px 10px -2px rgba(14, 42, 51, 0.16);
+  /* Depth is one soft shadow with a real offset. Nothing is bordered and
+     shadowed at the same time: a card is paper lifted off the ground, and an
+     outline on top of that reads as two containers. */
+  --shadow-theme-xs: 0 1px 2px 0 rgba(34, 48, 62, 0.06);
+  --shadow-theme-sm: 0 2px 6px 0 rgba(34, 48, 62, 0.08);
+  --shadow-theme-md: 0 3px 8px 0 rgba(34, 48, 62, 0.1);
+  --shadow-theme-lg: 0 4px 12px 0 rgba(34, 48, 62, 0.14);
+  --shadow-theme-xl: 0 5px 22px 0 rgba(34, 48, 62, 0.18);
+  --shadow-datepicker: 0 4px 12px 0 rgba(34, 48, 62, 0.14);
+  --shadow-focus-ring: 0 0 0 3px rgba(90, 95, 224, 0.25);
+  --shadow-slider-navigation: 0 1px 2px 0 rgba(34, 48, 62, 0.12);
+  --shadow-tooltip: 0 4px 10px -2px rgba(34, 48, 62, 0.16);
 
-  --drop-shadow-4xl: 0 8px 16px rgba(14, 42, 51, 0.18), 0 24px 40px rgba(14, 42, 51, 0.12);
+  --drop-shadow-4xl: 0 4px 12px rgba(34, 48, 62, 0.14), 0 16px 32px rgba(34, 48, 62, 0.1);
 
-  /* Nothing is rounded past 2px; circles stay circles. */
-  --radius-xs: 1px;
-  --radius-sm: 1px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
-  --radius-xl: 2px;
-  --radius-2xl: 2px;
-  --radius-3xl: 2px;
-  --radius-4xl: 2px;
+  /* 6px on a card, 4px on a control, pill on a badge. */
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 14px;
+  --radius-4xl: 18px;
 
   --z-index-1: 1;
   --z-index-9: 9;
@@ -235,29 +240,60 @@
     cursor: pointer;
   }
   body {
-    @apply relative z-1 bg-gray-50 font-normal text-gray-900 dark:bg-gray-950 dark:text-gray-100;
+    @apply relative z-1 bg-gray-50 font-normal text-gray-600 dark:bg-gray-950 dark:text-gray-400;
     font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.47;
     -webkit-font-smoothing: antialiased;
+  }
+  /* Headings are ink; body text is a step back from it. Keeping the two apart
+     is what lets a dense screen be scanned instead of read. */
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-gray-900 dark:text-gray-100;
+    font-weight: 600;
   }
 
   /* The surfaces we did not draw still carry the design. */
   ::selection {
-    background-color: #c86a12;
+    background-color: #5a5fe0;
     color: #ffffff;
   }
   input,
   textarea,
   select,
   [contenteditable] {
-    caret-color: #c86a12;
+    caret-color: #5a5fe0;
   }
   :focus-visible {
-    outline: 2px solid var(--color-success-500);
+    outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
+    border-radius: 3px;
   }
   a {
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
+  }
+  /* Every control gets the world's radius from here, so a field that only
+     says `border px-3 py-2` still belongs to the system. */
+  input,
+  select,
+  textarea,
+  button {
+    border-radius: 6px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    border-radius: 3px;
+  }
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-brand-400);
+    box-shadow: var(--shadow-focus-ring);
   }
   /* Measurement reads as measurement: codes, units, axes, tabular figures. */
   code,
@@ -266,7 +302,10 @@
   pre {
     font-family: var(--font-mono);
   }
-  table {
+  table,
+  output,
+  time,
+  [data-figure] {
     font-variant-numeric: tabular-nums;
   }
   * {
@@ -299,32 +338,59 @@
   }
 }
 
+/* `font-mono` now resolves to the page's own face, because one family sets
+   everything here. Roughly seventy call sites reached for it to get figures
+   that line up in a column, so it keeps doing that job: the costume is gone,
+   the alignment it was standing in for is not. */
+@layer utilities {
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+}
+
 /* Figures that must line up, line up. */
 @utility tabular {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
 
-/* Small tracked caps: the only label voice in this world. */
+/* The field label voice.
+   This was an uppercase tracked mono eyebrow, which is the single most
+   reliable way to make a working screen read as a printed page: it turns
+   every heading into a caption and sets ordinary words in a face reserved
+   for measurement. Same name so the call sites keep resolving, ordinary
+   sentence-case small text instead — a label beside its value, not a kicker
+   above a headline. */
 @utility label-cap {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  line-height: 1.2;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-  @apply text-gray-600 dark:text-gray-400;
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 400;
+  @apply text-gray-500 dark:text-gray-400;
 }
 
 @utility label-cap-sm {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.3;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-weight: 600;
+  @apply text-gray-900 dark:text-gray-100;
+}
+
+@layer utilities {
+  th.label-cap,
+  td.label-cap,
+  th.label-cap-sm,
+  td.label-cap-sm {
+    display: table-cell;
+  }
+  caption.label-cap {
+    display: table-caption;
+  }
 }
 
 /* "Out of play": a record that is switched off — a retired machine, a closed
-   station, a cancelled rental. DESIGN.md reserves #8a979c for exactly this and
+   station, a cancelled rental. DESIGN.md reserves #8592a3 for exactly this and
    says it never takes a coloured badge.
 
    It has its own name here because in the dark theme that hex is also
@@ -335,46 +401,47 @@
    somebody is supposed to act on — a machine stuck in maintenance the forecast
    needs is a breach and stays breach red. */
 @utility out-of-play {
-  color: #8a979c;
+  color: #8592a3;
   filter: saturate(0.35);
 }
 
-/* A button's label, per DESIGN.md Buttons: "white semibold label" — Chivo, not
-   Chivo Mono. Mono is the measurement voice; when it also sets every button and
-   nav link it stops signalling measurement and becomes decoration, which is the
-   one thing the Measurement-Only Rule forbids. Sized to the 14px body step. */
+/* A button's label. One face sets it, like everything else here. */
 @utility btn-label {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.2;
   font-weight: 600;
   letter-spacing: -0.005em;
+  border-radius: 6px;
 }
 
-/* The nav rail is one flat slate-teal field in both themes.
-   Active inverts to the work-area ground; the count carries the amber. */
+/* The menu is white paper, like the cards it sits beside. The item you are on
+   is a filled indigo pill with a soft shadow of its own colour — the one place
+   the brand hue appears at full strength in the chrome, so "where am I" is
+   answered before anything is read. Everything else is quiet grey, because a
+   rail of competing colour is a rail nobody can scan. */
 @utility menu-item {
-  @apply relative flex w-full items-center gap-3 rounded-sm px-3 py-2 text-theme-sm font-medium transition-colors duration-150;
+  @apply relative flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-theme-sm font-medium transition-colors duration-150;
 }
 
 @utility menu-item-active {
-  @apply bg-gray-50 font-semibold text-brand-900;
+  @apply bg-brand-500 font-semibold text-white shadow-[0_2px_6px_0_rgba(90,95,224,0.35)];
 }
 
 @utility menu-item-inactive {
-  @apply text-brand-100 hover:bg-white/8 hover:text-white;
+  @apply text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-100;
 }
 
 @utility menu-item-icon {
-  @apply text-brand-200;
+  @apply shrink-0;
 }
 
 @utility menu-item-icon-active {
-  @apply text-orange-600;
+  @apply text-white;
 }
 
 @utility menu-item-icon-inactive {
-  @apply text-brand-300 group-hover:text-brand-100;
+  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-500 dark:group-hover:text-gray-300;
 }
 
 @utility menu-item-arrow {
@@ -382,36 +449,43 @@
 }
 
 @utility menu-item-arrow-active {
-  @apply rotate-180 text-brand-800;
+  @apply rotate-180 text-white;
 }
 
 @utility menu-item-arrow-inactive {
-  @apply text-brand-300 group-hover:text-brand-100;
+  @apply text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300;
 }
 
 @utility menu-dropdown-item {
-  @apply relative flex items-center gap-3 rounded-sm px-3 py-2 text-theme-sm font-medium transition-colors duration-150;
+  @apply relative flex items-center gap-3 rounded-md px-3 py-2 text-theme-sm font-medium transition-colors duration-150;
 }
 
 @utility menu-dropdown-item-active {
-  @apply bg-white/10 text-white;
+  @apply bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200;
 }
 
 @utility menu-dropdown-item-inactive {
-  @apply text-brand-200 hover:bg-white/6 hover:text-white;
+  @apply text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-100;
 }
 
 @utility menu-dropdown-badge {
-  font-family: var(--font-mono);
-  @apply block rounded-sm px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-orange-300 uppercase;
+  @apply block rounded-full px-2 py-0.5 text-xs font-semibold tabular;
 }
 
 @utility menu-dropdown-badge-active {
-  @apply bg-white/12 text-orange-200;
+  @apply bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200;
 }
 
 @utility menu-dropdown-badge-inactive {
-  @apply bg-white/8 group-hover:bg-white/12;
+  @apply bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-400;
+}
+
+/* The card. One rule for the whole product, because the reference's great
+   virtue is that every container is the same container: white paper, 6px,
+   one soft shadow, and no border — an outline under a shadow reads as two
+   boxes stacked. */
+@utility card-surface {
+  @apply rounded-md bg-white shadow-theme-md dark:bg-gray-dark;
 }
 
 @utility no-scrollbar {

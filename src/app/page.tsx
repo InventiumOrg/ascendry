@@ -5,9 +5,9 @@ import { redirect } from 'next/navigation';
 import LandingRecord from '@/components/landing/LandingRecord';
 
 export const metadata: Metadata = {
-  title: 'Phoenix — hand out a scooter, availability follows by itself',
+  title: 'Ascendry — hand out a scooter, availability follows by itself',
   description:
-    'Phoenix tracks where every machine is, what is free to rent and what it earned. Positions come from an append-only ledger, so every pin on the map leads back to the reading that put it there.',
+    'Ascendry tracks where every machine is, what is free to rent and what it earned. Positions come from an append-only ledger, so every pin on the map leads back to the reading that put it there.',
 };
 
 /**

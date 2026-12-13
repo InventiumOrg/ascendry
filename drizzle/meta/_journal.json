@@ -8,6 +8,13 @@
       "when": 1797071548519,
       "tag": "0000_dear_power_pack",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797163697923,
+      "tag": "0001_striped_the_liberteens",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Create account | Phoenix",
+  title: "Create account | Ascendry",
   description: "Create your inventory management account",
 };
 
@@ -15,13 +15,16 @@ export default function SignUp() {
       <ThemeProvider>
         <div className="relative flex h-screen w-full flex-col justify-center lg:flex-row dark:bg-gray-950 sm:p-0">
           <SignUpForm />
-          <div className="hidden h-full w-full items-center bg-brand-900 lg:grid lg:w-1/2">
+          <div className="hidden h-full w-full items-center bg-brand-700 lg:grid lg:w-1/2">
             <div className="relative z-1 mx-auto max-w-sm px-10">
               <Link href="/" className="block">
-                <div className="text-[26px] leading-none font-extrabold tracking-tight text-white">
-                  PHOEN<span className="text-orange-400">IX</span>
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-500 text-white"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><path d="M12 4.5V7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="M18.5 15.5 16.2 14.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="M5.5 15.5 7.8 14.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></span>
+                  <span className="text-[26px] leading-none font-bold tracking-tight text-white">
+                    Ascendry
+                  </span>
                 </div>
-                <div className="label-cap mt-2 !text-brand-300">
+                <div className="mt-2.5 text-theme-sm text-brand-200">
                   Fleet · Rentals · Capacity
                 </div>
               </Link>

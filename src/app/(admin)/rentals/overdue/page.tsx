@@ -9,7 +9,7 @@ import { listRentals } from '@/server/rentals';
 import { HOUR_MS } from '@/server/shared';
 
 export const metadata: Metadata = {
-  title: 'Overdue · Phoenix',
+  title: 'Overdue · Ascendry',
   description: 'Machines past their return time, longest first.',
 };
 
@@ -40,7 +40,7 @@ export default async function OverduePage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Overdue</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Overdue</h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
           Longest overdue first. The late fee shown is what it would be if the
           machine came back now — it is charged at return, from the rate in force

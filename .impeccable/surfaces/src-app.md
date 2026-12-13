@@ -5,7 +5,7 @@ primary_target: "src/app"
 related_targets: ["src/components","src/layout","src/app/globals.css","DESIGN.md"]
 ---
 
-# Surface brief — Phoenix (operator shell, capacity screens, public booking)
+# Surface brief — Ascendry (operator shell, capacity screens, public booking)
 
 ## Scope
 
@@ -26,11 +26,11 @@ to `/sign-in`. An unauthenticated stranger who mistypes a URL is redirected to s
 rather than shown a 404. That is current behaviour, recorded here rather than designed
 around, because this pass changes no route.
 
-**Chassis, inherited** — `AdminShell`, `AppSidebar`, `AppHeader`, the `Money` /
+**Chassis, re-dressed** — `AdminShell`, `AppSidebar`, `AppHeader`, the `Money` /
 `CurrencyToggleButton` pair, `LocationMap` / `LocationPanel`, `EnvelopeTrace` / `RowTrace`
-/ `LevelBar`, and everything under `src/components/ui`. These already carry the direction
-and must keep working; they get attention only where a Phoenix screen uses them in a way
-genesis did not.
+/ `LevelBar`, and everything under `src/components/ui`. These came from genesis carrying
+genesis's world. Their behaviour is unchanged and must keep working; their surface was
+replaced along with the rest.
 
 Visitor mode: **Operate**.
 
@@ -63,67 +63,73 @@ Two product constraints that are design constraints here:
 
 ## Direction contract
 
-**THESIS:** Every quantity that moves is drawn as its actual trace against the envelope it
-was supposed to stay inside, so a fleet reads as a process under control or getting away —
-never as a snapshot. Inherited from Inventium and unchanged: see the note at the head of
-`DESIGN.md`. Here the tracked quantity is **machines free to rent at a station**, against
-the par that station needs to keep in order to say yes to the next walk-up.
+**THESIS:** Ascendry is a console, and a console answers three questions before it is
+read: what is out, what is late, and where is it. The arrangement is the one this
+category already uses — a white menu, a row of counts, a list beside a map — built at a
+level the category usually does not reach. Expression lives in precision, not in novelty.
 
-**OWN-WORLD:** Process-control instrumentation. Slate-teal `#0E2A33` owns the nav rail as
-one flat field; the work area is technical white `#F4F6F7`. Probe amber `#C86A12` draws
-every actual trace, envelope teal `#0F7F8C` every target band at 13% fill with hairline
-bounds, breach red `#C8321F` every crossing — a station with nothing free, an overdue
-rental, a lapsed registration. Device-pixel hairlines `#CBD6DA` divide; nothing rounded
-past 2px; no gradient, no glass, no glow. Chivo carries UI and monumental tabular figures,
-Chivo Mono carries plates, tag ids, booking references, units, axis labels and state words
-— measurement only. A retired machine or a closed station desaturates to `#8A979C`
-instead of taking a badge; a machine stuck in maintenance the forecast needs stays breach
-red, because somebody is supposed to act on it.
+**OWN-WORLD:** Fleet Console. White paper floating on a cool grey ground `#F5F5F9`, one
+shadow and no borders. Console indigo `#5A5FE0` carries every action: the active menu
+pill, primary buttons, links, and the step a rental is standing on now. Four semantics,
+each meaning exactly one thing — green `#16A34A` free or settled, amber `#D97706` due
+soon, red `#DC2626` overdue or destructive, grey `#8592A3` out of play. Live orange
+`#E35D0C` is a reading that just landed. Public Sans does every job, including figures,
+which are tabular; there is no mono face, because mono-as-costume is what made the
+previous world read as a printed page. 6px on a card, 4px on a control, a pill on a badge.
+Light is primary and not negotiable: these screens are read at a counter in tropical
+daylight and outdoors on a courier's phone.
 
-**STORY:** The operator lands and sees, in one mark, how many machines are free across
-their stations and whether that level has been holding inside its par envelope through the
-day; a breach is already labelled with which station and when. They scan down to the
-stations table where each row repeats the same trace at row scale, and act on the rows
-outside the band. Counter staff open one rental and see only the moves it can legally
-make. The renter opens a storefront on a phone, sees what is actually free for their dates
-with a real price, and books — then holds one link that is the whole of their access to it.
+**Replacement, not refinement.** The world this brief used to carry — slate-teal rail,
+probe amber, envelope teal, Chivo and Chivo Mono, hairlines, nothing rounded past 2px —
+is retired. The owner's verdict on it was that it "doesn't feel the tech in it, more like
+a newspaper than a platform", and the replacement direction was pinned to a working admin
+console rather than rolled. Product truth carried across intact: the position ledger, the
+event ledger, the cents-and-đồng rule, the provenance rule, the role scoping.
 
-**FIRST VIEWPORT (operator):** Slate-teal rail left (232px, grouped Reading / Fleet /
-Rentals / Service / Admin, work-waiting counts right-aligned in mono, active item inverted
-to white with an amber inset edge). Work area: breadcrumb, page heading. Below it one
-full-width trace region that owns its band — machines free over the last 14 days in amber
-against the teal par envelope, the monumental figure and its denominator set to its left,
-the breach dotted and timed in place — and under it the per-station table repeating the
-same encoding at row scale: station in Chivo, right-aligned free / fleet / par in tabular
-figures, a 128px row trace. Below that panel, "Right now": five readouts in one row, each
-printing what it is measured against (free of the fleet, promised but not collected,
-overdue against the return time, off the road as a share of the fleet, revenue per machine
-against how many earned at all). No readout stands without its denominator.
+**STORY:** The operator lands on the fleet console. Four tiles say how many machines are
+free, out, overdue and in the shop, each one a link to the list behind it. Under them, one
+card: down the left, every machine on the road ranked by when it is due back, each row
+carrying its own progress bar coloured by state and the age and source of its last fix;
+filling the rest, the map those rows are plotted on. They work from the top of the list
+down. Counter staff open one rental and see only the moves it can legally make. The renter
+opens a storefront on a phone, sees what is actually free for their dates with a real
+price, and books — then holds one link that is the whole of their access to it.
+
+**FIRST VIEWPORT (operator):** A 260px white menu, grouped Reading / Fleet / Rentals /
+Service / Admin, the active item a filled indigo pill lit by a shadow of its own colour,
+everything else quiet grey. A floating top bar. Work area on `#F5F5F9`: page heading, then
+four stat tiles, then the console card split 344px / rest — the ranked board of what is
+out on the left, the live map on the right, inside one container. Below it, the panel that
+says what the map does not know: machines that never reported, machines quiet over a day,
+the share of readings that came from a tag rather than a person, stations without
+coordinates. Every count prints what it is counted against.
 
 **FIRST VIEWPORT (public, 390px):** Operator name and station, then the date window as the
 first control because nothing can be priced without it. Below, one card per machine type:
-name, licence class in mono, count free for those dates against the count at that station,
-and the price for the window with its lines (3 days × ₫180,000) rather than a single
-total. No carousel, no hero image, no machine the operator cannot actually rent out.
+name, licence class, count free for those dates against the count at that station, and the
+price for the window with its lines (3 days × ₫180,000 each) rather than a single total.
+No carousel, no hero image, no machine the operator cannot actually rent out.
 
-**FORM:** Inherited process-control trace-against-envelope. Not re-rolled: the chassis,
-the tokens and the marks come from Inventium, and re-rolling a form would make one product
-read as two.
+**FORM:** The modern admin console, pinned by the owner to a working reference and built
+at full craft — its structure and density, not its brand. The reference's own palette was
+not copied: its success green fails contrast as a text colour, so the role was kept and
+the value replaced.
 
 **FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish
-review, the verdict, DESIGN.md updated from the shipped artifact, and every shipping
+review, the verdict, DESIGN.md rewritten from the shipped artifact, and every shipping
 raster carrying its provenance.
 
 ## Signature move
 
-The par envelope trace, one encoding everywhere a quantity changes over time: actual in
-amber, target band in teal, crossing marked and timed. Full width on the dashboards,
-128px per row in tables, inline on a rental's price. Length is time, height is quantity,
-fill is state; nothing in the mark is decorative.
+**The console pairing.** A list ranked by what is due soonest set beside the map it is
+plotted on, inside one card — so comparing a row against a pin never crosses a gap between
+containers. The ranking is the point: a board ordered by name buries the row that needs
+somebody. Each row carries a progress bar whose fill colour is its state, so one mark says
+both how far through the hire it is and whether that is a problem.
 
-Its second form is the **provenance line** under every position: source word in mono, age
-in words, accuracy where a device gave one. It is the same honesty rule as the envelope —
-a figure appears beside what qualifies it, or not at all.
+Its second form is the **provenance line** under every position: the source, the age in
+words, the accuracy where a device gave one. A figure appears beside what qualifies it, or
+not at all. That rule is older than this world and outlived it.
 
 ## Unresolved
 

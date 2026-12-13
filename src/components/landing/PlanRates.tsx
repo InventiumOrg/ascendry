@@ -13,7 +13,7 @@ import { PLANS, type Plan } from './pricing-data';
  *
  * Not three cards. A rate schedule is one document — the columns are divided
  * by the same hairline that divides every other field strip in this record
- * set, and the chosen plan is the heavy mass, inverted to the slate-teal shell
+ * set, and the chosen plan is the heavy mass, inverted to a filled indigo field
  * exactly as the totals bars are. Nothing is scaled up, badged, or lifted on a
  * shadow to mark it.
  *
@@ -25,12 +25,14 @@ import { PLANS, type Plan } from './pricing-data';
 type Period = 'monthly' | 'yearly';
 
 /**
- * These amounts are authored in đồng, the other way round from the app.
+ * Dollars are charged, đồng is quoted. Not the other way round.
  *
- * `recipes.cost` and `sales.price` are stored as US cents because they are
- * recorded money. A published price is not recorded money — it is a number
- * somebody chose, in the currency of the market it is charged in — so it stays
- * in đồng here and the dollar reading is the conversion.
+ * This used to be reversed, on the reasoning that a published price is a number
+ * somebody chose rather than recorded money. Clerk Billing settles in **US
+ * dollars only**, so it is recorded money: the card is debited in dollars and
+ * the đồng figure is a conversion of that at the configured rate. The page
+ * leads in đồng because that is the market it is read in, and names the dollar
+ * amount beside it because that is the one that appears on a statement.
  *
  * The rate is the one configured for the whole product, so the two currencies
  * never disagree between this page and a dashboard.
@@ -38,6 +40,10 @@ type Period = 'monthly' | 'yearly';
 const RATE = configuredRateSync();
 
 const dong = (v: number) => `₫${v.toLocaleString('en-US')}`;
+
+/** The figure Clerk charges, written as it appears on a card statement. */
+const chargedUsd = (cents: number) =>
+  (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
 const dollars = (v: number) =>
   (v / RATE.vndPerUsd).toLocaleString('en-US', {
@@ -146,7 +152,7 @@ function Amount({
       <>
         <b
           aria-hidden="true"
-          className={`block text-[44px] leading-none font-extrabold tracking-[-0.035em] ${
+          className={`block text-[44px] leading-none font-bold tracking-[-0.035em] ${
             lead ? 'text-brand-300' : 'text-gray-300 dark:text-gray-700'
           }`}
         >
@@ -160,12 +166,12 @@ function Amount({
   }
 
   const amount = period === 'yearly' ? plan.yearly! : plan.monthly;
-  const per = period === 'yearly' ? '/ outlet / year' : '/ outlet / month';
+  const per = period === 'yearly' ? '/ station / year' : '/ station / month';
 
   return (
     <>
       <b
-        className={`block text-[44px] leading-none font-extrabold tracking-[-0.035em] tabular sm:text-[54px] ${figure}`}
+        className={`block text-[44px] leading-none font-bold tracking-[-0.035em] tabular sm:text-[54px] ${figure}`}
       >
         {show(amount, currency)}
       </b>
@@ -176,29 +182,41 @@ function Amount({
             ? `${per} · ${show(Math.round(plan.yearly! / 12), currency)} / month`
             : per}
       </span>
+      {/*
+        The debited amount, named where the reader is looking at đồng. A quote
+        of ₫390,000 that arrives on a statement as $15.16 is a surprise this
+        sheet is built not to spring.
+      */}
+      {plan.monthly !== null && plan.monthly > 0 && currency === 'VND' && (
+        <span className={`mt-1 block font-mono text-[11px] tabular ${unit}`}>
+          {`debited ${chargedUsd(
+            period === 'yearly' ? plan.annualUsdCents : plan.usdCents,
+          )} / month`}
+        </span>
+      )}
     </>
   );
 }
 
 export default function PlanRates() {
   const [period, setPeriod] = useState<Period>('monthly');
-  // đồng first: these are the amounts as authored, and the dollar figure is a
-  // conversion. Note the conversion on USD, which is the inverse of the rest
-  // of the product — there, dollars are stored and đồng is the conversion, so
-  // `rateNote` marks the wrong one and is not reused here.
   const [currency, setCurrency] = useState<Currency>('VND');
+  // The note sits on đồng, which is the converted reading. Dollars need none:
+  // that figure is what Clerk charges, not a conversion of anything.
   const note =
-    currency === 'USD'
-      ? `Converted from đồng at ₫${RATE.vndPerUsd.toLocaleString('en-US', {
+    currency === 'VND'
+      ? `Charged in US dollars. Converted at ₫${RATE.vndPerUsd.toLocaleString('en-US', {
           maximumFractionDigits: 0,
-        })} to $1${RATE.source === 'fallback' ? ' — a placeholder rate' : ''}.`
+        })} to $1${
+          RATE.asOf ? `, the rate on ${RATE.asOf}` : ''
+        }${RATE.source === 'fallback' ? ' — a placeholder rate' : ''}.`
       : null;
 
   return (
     <>
       <div className="flex flex-col gap-8 px-4 py-7 sm:px-5 lg:flex-row lg:items-start lg:gap-12">
         <div className="lg:flex-1">
-          <h1 className="max-w-[22ch] text-[34px] leading-[1.02] font-extrabold tracking-[-0.03em] text-gray-900 sm:text-[44px] dark:text-white">
+          <h1 className="max-w-[22ch] text-[34px] leading-[1.02] font-bold tracking-[-0.03em] text-gray-900 sm:text-[44px] dark:text-white">
             A plan is a band, not a surprise.
           </h1>
           <p className="mt-4 max-w-[52ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
@@ -212,7 +230,7 @@ export default function PlanRates() {
             <CurrencyToggle currency={currency} onChange={setCurrency} />
           </div>
           <p className="mt-3 max-w-[34ch] text-[12px] leading-[17px] text-gray-600 dark:text-gray-400">
-            Yearly is ten months paid for twelve, charged once per outlet.
+            Yearly is ten months paid for twelve, charged once per station.
             {note ? ` ${note}` : ''}
           </p>
         </div>

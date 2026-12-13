@@ -33,7 +33,7 @@ export function RentalTable({
     <div className="overflow-x-auto">
       <table className="min-w-full tabular">
         <thead className="border-b border-gray-200 dark:border-gray-800">
-          <tr className="label-cap text-left">
+          <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
             <th className="px-5 py-2.5 font-normal">Reference</th>
             <th className="px-5 py-2.5 font-normal">Customer</th>
             <th className="px-5 py-2.5 font-normal">Machine</th>

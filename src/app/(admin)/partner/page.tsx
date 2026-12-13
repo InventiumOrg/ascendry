@@ -15,7 +15,7 @@ import { DAY_MS, WEEK_MS } from '@/server/shared';
 import GuestBooking from './GuestBooking';
 
 export const metadata: Metadata = {
-  title: 'Partner · Phoenix',
+  title: 'Partner · Ascendry',
   description: 'Availability at your linked stations, and the rentals you referred.',
 };
 
@@ -73,7 +73,7 @@ export default async function PartnerPage({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           {mine.name}
         </h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
@@ -152,7 +152,7 @@ export default async function PartnerPage({
         ) : (
           <table className="min-w-full tabular">
             <thead className="border-b border-gray-200 dark:border-gray-800">
-              <tr className="label-cap text-left">
+              <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                 <th className="px-5 py-2.5 font-normal">Machine</th>
                 <th className="px-5 py-2.5 font-normal">Station</th>
                 <th className="px-5 py-2.5 font-normal">Licence</th>
@@ -205,7 +205,7 @@ export default async function PartnerPage({
             <div className="overflow-x-auto">
               <table className="min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
-                  <tr className="label-cap text-left">
+                  <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                     <th className="px-5 py-2.5 font-normal">Reference</th>
                     <th className="px-5 py-2.5 font-normal">Guest</th>
                     <th className="px-5 py-2.5 font-normal">Machine</th>

@@ -25,22 +25,14 @@ import { ClerkProvider } from '@clerk/nextjs';
  *
  * `src/fonts/OFL.txt` is the licence these fonts ship under.
  */
-const chivo = localFont({
-  src: './../fonts/chivo-variable.woff2',
+const publicSans = localFont({
+  src: './../fonts/public-sans-variable.woff2',
   weight: '100 900',
   style: 'normal',
-  variable: '--font-chivo',
+  variable: '--font-public-sans',
   display: 'swap',
   // Kept so a face swapping in does not shift the line it sits on.
   adjustFontFallback: 'Arial',
-});
-
-const chivoMono = localFont({
-  src: './../fonts/chivo-mono-variable.woff2',
-  weight: '100 900',
-  style: 'normal',
-  variable: '--font-chivo-mono',
-  display: 'swap',
 });
 
 /**
@@ -50,24 +42,24 @@ const chivoMono = localFont({
  */
 const clerkAppearance = {
   variables: {
-    colorPrimary: '#0e2a33',
-    colorText: '#101a1e',
-    colorTextSecondary: '#5e7480',
+    colorPrimary: '#5a5fe0',
+    colorText: '#384551',
+    colorTextSecondary: '#646e78',
     colorBackground: '#ffffff',
     colorInputBackground: '#ffffff',
-    colorInputText: '#101a1e',
-    colorDanger: '#c8321f',
-    colorSuccess: '#0f7f8c',
-    colorWarning: '#a8750c',
-    borderRadius: '2px',
-    fontFamily: 'var(--font-chivo), ui-sans-serif, system-ui, sans-serif',
+    colorInputText: '#384551',
+    colorDanger: '#dc2626',
+    colorSuccess: '#16a34a',
+    colorWarning: '#d97706',
+    borderRadius: '6px',
+    fontFamily: 'var(--font-public-sans), ui-sans-serif, system-ui, sans-serif',
   },
   elements: {
-    card: 'border border-gray-200 shadow-theme-sm',
-    headerTitle: 'font-bold tracking-tight',
+    card: 'rounded-md shadow-theme-md',
+    headerTitle: 'font-semibold tracking-tight',
     formButtonPrimary:
-      'bg-brand-900 hover:bg-brand-800 text-white font-semibold normal-case',
-    footerActionLink: 'text-success-700 hover:text-success-600',
+      'bg-brand-500 hover:bg-brand-600 text-white font-semibold normal-case rounded-md',
+    footerActionLink: 'text-brand-600 hover:text-brand-700',
   },
 };
 
@@ -81,7 +73,7 @@ export default function RootLayout({
       {/* The face variables live on <html>, not <body>: globals.css composes
           --font-sans / --font-mono from them at :root, and a custom property
           referenced where it is not yet defined resolves to nothing. */}
-      <html lang="en" className={`${chivo.variable} ${chivoMono.variable}`}>
+      <html lang="en" className={publicSans.variable}>
         <body className="dark:bg-gray-950">
           <ThemeProvider>
             <SidebarProvider>

@@ -13,7 +13,7 @@
  * would simply claim a better one.
  */
 
-import { and, eq, inArray, like } from 'drizzle-orm';
+import { and, eq, inArray, like, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import {
@@ -24,6 +24,7 @@ import {
   tenants,
 } from '@/db/schema';
 import { isRole, isStationRole, type Principal, type Role } from '@/lib/roles';
+import { attachOrganization, removeFromOrganization, tenantIdForOrg } from './organizations';
 
 /** Thrown when a signed-in user belongs to no tenant yet. */
 export class NoMembershipError extends Error {
@@ -39,8 +40,26 @@ export class NoMembershipError extends Error {
  * `null` and not a throw, because "signed in but not a member" is an ordinary
  * state — the moment between registering and the tenant being created — and
  * the caller decides whether that is an error or a redirect.
+ *
+ * ## Which tenant, when a person has more than one
+ *
+ * `orgId` is the active Clerk organization from the session, and it is the
+ * answer whenever there is one: a courier who drives for two operators, or a
+ * hotel contact who deals with two businesses, has two memberships and only the
+ * session knows which hat they are wearing right now.
+ *
+ * Without an organization this falls back to "their membership", ordered by id
+ * so the answer is at least the same on every request. It used to be a bare
+ * `limit(1)` with no ordering, which handed back whichever row Postgres felt
+ * like and made a two-tenant person quietly unstable. The fallback is not
+ * legacy: seeded tenants have no organization at all, by design.
  */
-export async function principalFor(userId: string): Promise<Principal | null> {
+export async function principalFor(
+  userId: string,
+  orgId?: string | null,
+): Promise<Principal | null> {
+  const tenantId = orgId ? await tenantIdForOrg(orgId) : null;
+
   const [row] = await db
     .select({
       id: memberships.id,
@@ -48,9 +67,18 @@ export async function principalFor(userId: string): Promise<Principal | null> {
       role: memberships.role,
     })
     .from(memberships)
-    .where(eq(memberships.userId, userId))
+    .where(
+      tenantId === null
+        ? eq(memberships.userId, userId)
+        : and(eq(memberships.userId, userId), eq(memberships.tenantId, tenantId)),
+    )
+    .orderBy(memberships.id)
     .limit(1);
 
+  // An active organization that resolves to no membership is a real refusal,
+  // not a reason to fall back to another tenant: answering with a different
+  // business than the one the session names is how one operator ends up
+  // reading another's fleet.
   if (!row) return null;
 
   // A role that is not one of the five is a corrupt row, not a lesser role.
@@ -121,6 +149,23 @@ export async function principalFor(userId: string): Promise<Principal | null> {
  *
  * The membership check comes first: calling this twice for the same user would
  * otherwise leave them owning two tenants and seeing neither properly.
+ *
+ * ## Why there is a lock
+ *
+ * Checking and then inserting is not enough, and production proved it. On the
+ * first sign-in of 2026-12-13 the admin layout and the dashboard page each
+ * called `requireScreenPrincipal`, nothing memoised it, and four renders raced:
+ * all four found no membership, all four inserted the same tenant, one
+ * committed and the rest logged
+ * `duplicate key value violates unique constraint "tenants_slug_idx"`.
+ *
+ * `pg_advisory_xact_lock` makes the window a queue instead. The lock is keyed on
+ * the user id and released when the transaction ends, so the second caller waits,
+ * re-reads, and finds the tenant the first one made.
+ *
+ * The Clerk organization is created **after** the commit, never inside the
+ * transaction: a network round trip while holding a pool connection is the shape
+ * of the `max: 1` deadlock already fixed in `src/db/index.ts`.
  */
 export async function createTenantForOwner(
   userId: string,
@@ -131,7 +176,38 @@ export async function createTenantForOwner(
 
   const businessName = name.trim() || 'My rental business';
 
-  return db.transaction(async (tx) => {
+  const { principal, created } = await db.transaction(async (tx) => {
+    // Serialise every concurrent first-arrival for this one user. hashtext is
+    // stable for a given string, which is all an advisory lock key needs.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+
+    // Re-read inside the lock. Whoever lost the race finds the winner's rows
+    // here and returns them instead of inserting a second tenant.
+    const [already] = await tx
+      .select({
+        id: memberships.id,
+        tenantId: memberships.tenantId,
+        role: memberships.role,
+      })
+      .from(memberships)
+      .where(eq(memberships.userId, userId))
+      .orderBy(memberships.id)
+      .limit(1);
+
+    if (already && isRole(already.role)) {
+      return {
+        created: false,
+        principal: {
+          userId,
+          tenantId: already.tenantId,
+          membershipId: already.id,
+          role: already.role,
+          assignedStationIds: [],
+          assignedPartnerIds: [],
+        } satisfies Principal,
+      };
+    }
+
     const [tenant] = await tx
       .insert(tenants)
       .values({
@@ -151,14 +227,28 @@ export async function createTenantForOwner(
     }
 
     return {
-      userId,
-      tenantId: tenant.id,
-      membershipId: membership.id,
-      role: 'admin' as const,
-      assignedStationIds: [],
-      assignedPartnerIds: [],
+      created: true,
+      principal: {
+        userId,
+        tenantId: tenant.id,
+        membershipId: membership.id,
+        role: 'admin' as const,
+        assignedStationIds: [],
+        assignedPartnerIds: [],
+      } satisfies Principal,
     };
   });
+
+  // Outside the transaction, and only for the caller that actually created the
+  // tenant. `attachOrganization` reports its own failures and returns null: a
+  // tenant without an organization is still readable through `principalFor`'s
+  // user-id path, so a Clerk outage during sign-up costs the organization
+  // rather than the account.
+  if (created) {
+    await attachOrganization(principal.tenantId, businessName, userId);
+  }
+
+  return principal;
 }
 
 /**
@@ -366,6 +456,13 @@ export async function setMemberPartners(
  * The owner is refused: a tenant whose only admin has been removed is a tenant
  * nobody can administer, and "are you sure" is not a guard the database can
  * enforce afterwards.
+ *
+ * The Clerk organization seat goes with the row. Deleting the membership alone
+ * would leave a former employee still holding an organization they can switch
+ * into — fruitlessly, since every query scopes by `tenant_id`, but an identity
+ * that outlives the job is the kind of leftover that eventually becomes a way
+ * in. It happens after the delete, so a Clerk outage cannot block a removal
+ * somebody has decided on.
  */
 export async function removeMember(p: Principal, membershipId: number): Promise<boolean> {
   const [target] = await db
@@ -383,7 +480,10 @@ export async function removeMember(p: Principal, membershipId: number): Promise<
     .where(and(eq(memberships.id, membershipId), eq(memberships.tenantId, p.tenantId)))
     .returning({ id: memberships.id });
 
-  return deleted.length > 0;
+  if (deleted.length === 0) return false;
+
+  await removeFromOrganization(p, target.userId);
+  return true;
 }
 
 /**

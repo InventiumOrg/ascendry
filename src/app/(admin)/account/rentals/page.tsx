@@ -12,7 +12,7 @@ import { customerForUser, getCustomer } from '@/server/customers';
 import { listRentals } from '@/server/rentals';
 
 export const metadata: Metadata = {
-  title: 'My rentals · Phoenix',
+  title: 'My rentals · Ascendry',
   robots: { index: false, follow: false },
 };
 
@@ -44,7 +44,7 @@ export default async function MyRentalsPage() {
   return (
     <div className="max-w-4xl space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           My rentals
         </h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
@@ -122,7 +122,7 @@ export default async function MyRentalsPage() {
           <div className="overflow-x-auto">
             <table className="min-w-full tabular">
               <thead className="border-b border-gray-200 dark:border-gray-800">
-                <tr className="label-cap text-left">
+                <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                   <th className="px-5 py-2.5 font-normal">Reference</th>
                   <th className="px-5 py-2.5 font-normal">Machine</th>
                   <th className="px-5 py-2.5 font-normal">When</th>

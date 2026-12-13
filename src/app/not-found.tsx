@@ -5,7 +5,7 @@ export default function NotFound() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-6 dark:bg-gray-950">
       <div className="w-full max-w-lg">
         <p className="label-cap">Error 404</p>
-        <h1 className="mt-3 text-title-lg font-extrabold tabular text-gray-900 dark:text-white">
+        <h1 className="mt-3 text-title-lg font-bold tabular text-gray-900 dark:text-white">
           404
         </h1>
         <p className="mt-4 text-base leading-relaxed text-gray-700 dark:text-gray-400">

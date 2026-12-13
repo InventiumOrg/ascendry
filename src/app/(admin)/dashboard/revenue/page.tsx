@@ -12,7 +12,7 @@ import { listRentals } from '@/server/rentals';
 import { DAY_MS } from '@/server/shared';
 
 export const metadata: Metadata = {
-  title: 'Revenue · Phoenix',
+  title: 'Revenue · Ascendry',
   description: 'What each machine earned, and what is still to be collected.',
 };
 
@@ -80,7 +80,7 @@ export default async function RevenueDashboard({
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Revenue</h1>
+          <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Revenue</h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
             Rentals that started between <When at={from} mode="date" /> and{' '}
             <When at={now} mode="date" />. Deposits are the customer&rsquo;s money and
@@ -192,7 +192,7 @@ export default async function RevenueDashboard({
             <div className="max-h-[32rem] overflow-y-auto">
               <table className="min-w-full tabular">
                 <thead className="sticky top-0 border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-                  <tr className="label-cap text-left">
+                  <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                     <th className="px-5 py-2.5 font-normal">Machine</th>
                     <th className="px-5 py-2.5 font-normal">Station</th>
                     <th className="px-5 py-2.5 text-right font-normal">Rentals</th>

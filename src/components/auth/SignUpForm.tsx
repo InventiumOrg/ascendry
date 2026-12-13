@@ -48,14 +48,32 @@ export default function SignUpForm() {
         password: password,
       });
 
-      if (result.status === "missing_requirements") {
-        // Need email verification
-        await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
-        setVerificationStep(true);
-      } else if (result.status === "complete") {
+      if (result.status === "complete") {
         await setActive({ session: result.createdSessionId });
         router.push('/dashboard');
+        return;
       }
+
+      // "missing_requirements" means *something* Clerk wants is absent — it
+      // does not mean "send an email code". Treating the two as the same thing
+      // produced a verification prompt that no dashboard setting could turn
+      // off: with "verify at sign-up" disabled but a username still required,
+      // this branch mailed a code to work around a missing username.
+      if (result.unverifiedFields?.includes("email_address")) {
+        await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
+        setVerificationStep(true);
+        return;
+      }
+
+      if (result.missingFields?.length) {
+        // Say which field, rather than failing silently or papering over it.
+        setError(
+          `This account needs ${result.missingFields.join(", ")}, which this form does not ask for. Turn the requirement off in Clerk, or add the field here.`,
+        );
+        return;
+      }
+
+      setError(`Sign up stopped at an unexpected step (${result.status}).`);
     } catch (err: any) {
       console.error("Sign up error:", err);
       setError(err.errors?.[0]?.message || "Sign up failed. Please try again.");
@@ -119,7 +137,7 @@ export default function SignUpForm() {
           className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
         >
           <ChevronLeftIcon />
-          Back to Phoenix
+          Back to Ascendry
         </Link>
       </div>
       <div className="mx-auto flex w-full max-w-md min-w-0 flex-1 flex-col justify-center">
@@ -129,7 +147,7 @@ export default function SignUpForm() {
               Sign Up
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Set up an account to track stock and revenue across your outlets.
+              Set up an account to track your machines, rentals and revenue across your stations.
             </p>
           </div>
           <div>

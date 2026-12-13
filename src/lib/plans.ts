@@ -9,14 +9,64 @@
  * can buy.
  */
 
-/** The plans, cheapest first. Slugs must match Clerk Dashboard → Billing → Plans. */
+/**
+ * The plans, cheapest first. Slugs match Clerk → Billing → **Organization** plans.
+ *
+ * ## The amounts are in US cents, and that is not a formatting choice
+ *
+ * Clerk Billing settles in **US dollars only** — a plan cannot be priced in
+ * đồng. So the charged amount is `monthlyCents`, and every ₫ figure on the
+ * pricing page is a conversion of it at the rate in
+ * `NEXT_PUBLIC_USD_VND_RATE`, printed with the date that rate was true. That is
+ * the same rule the rest of the product already follows for rental prices (see
+ * `src/lib/currency.ts`): one stored currency, the other shown with its
+ * provenance. Pricing is simply the first place a customer reads it.
+ *
+ * The cents were chosen so the đồng headline lands on a round number rather
+ * than the other way round: ₫390,000 and ₫590,000 are what an operator is
+ * quoted, $15.16 and $22.93 are what their card is debited.
+ *
+ * `annualMonthlyCents` is the monthly equivalent when billed yearly — ten
+ * months' money for twelve months' service, which is the discount the rate
+ * sheet has always described.
+ */
 export const PLANS = [
-  { slug: 'starter', name: 'Starter', note: 'One station, one person.' },
-  { slug: 'growth', name: 'Growth', note: 'Several stations, staff and couriers.' },
-  { slug: 'fleet', name: 'Fleet', note: 'Partners, planning and the ingest feed.' },
+  {
+    slug: 'starter',
+    name: 'Starter',
+    note: 'One station, one person.',
+    monthlyCents: 0,
+    annualMonthlyCents: 0,
+  },
+  {
+    slug: 'growth',
+    name: 'Growth',
+    note: 'Several stations, staff and couriers.',
+    monthlyCents: 1516,
+    annualMonthlyCents: 1263,
+  },
+  {
+    slug: 'fleet',
+    name: 'Fleet',
+    note: 'Partners, planning and the ingest feed.',
+    monthlyCents: 2293,
+    annualMonthlyCents: 1911,
+  },
 ] as const;
 
 export type PlanSlug = (typeof PLANS)[number]['slug'];
+
+/**
+ * What `has()` is asked, which is not the slug.
+ *
+ * These are organization plans, and Clerk namespaces an organization-side plan
+ * check with `org:`. Writing it here once means a screen cannot ask
+ * `has({ plan: 'growth' })` — which answers `false` on every plan, forever, and
+ * looks exactly like an operator who has not paid.
+ */
+export function planCheck(slug: PlanSlug): `org:${PlanSlug}` {
+  return `org:${slug}`;
+}
 
 /**
  * Features gated by plan, as slugs defined in the Clerk dashboard.

@@ -10,7 +10,7 @@ import { listVehicleTypes } from '@/server/vehicles';
 
 import VehicleForm from '../VehicleForm';
 
-export const metadata: Metadata = { title: 'Add a machine · Phoenix' };
+export const metadata: Metadata = { title: 'Add a machine · Ascendry' };
 
 export default async function NewVehiclePage() {
   const principal = await requireScreenPrincipal();
@@ -26,7 +26,7 @@ export default async function NewVehiclePage() {
   if (types.length === 0 || stations.length === 0) {
     return (
       <div className="max-w-2xl space-y-5">
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           Add a machine
         </h1>
         <Panel>
@@ -71,7 +71,7 @@ export default async function NewVehiclePage() {
             Vehicles
           </Link>
         </nav>
-        <h1 className="mt-1 text-title-sm font-bold text-gray-900 dark:text-white">
+        <h1 className="mt-1 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           Add a machine
         </h1>
       </header>

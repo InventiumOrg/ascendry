@@ -2,7 +2,7 @@
  * The par envelope trace — the one signature mark of this interface.
  *
  * Every quantity that moves over time is drawn the same way: the actual
- * reading as a probe-amber polyline, the target range as an envelope-teal
+ * reading as a live-orange polyline, the target range as a green
  * band with hairline bounds, and the moment the reading left the band as a
  * breach dot. Length is time, height is quantity, fill is state. Nothing in
  * the mark is decorative, and a series with no par set still draws its trace.
@@ -37,10 +37,14 @@ export type EnvelopeTraceProps = {
   breachWhen?: 'below' | 'outside';
 };
 
-const AMBER = '#c86a12';
-const TEAL = '#0f7f8c';
-const BREACH = '#c8321f';
-const HAIRLINE = '#cbd6da';
+// The mark survived the world change; its colours did not. Actual is the live
+// orange a reading that just landed carries everywhere else, the allowed band
+// is the green that means "free / settled / fine", and a crossing is the same
+// red an overdue rental takes. Same three roles, console values.
+const ACTUAL = '#e35d0c';
+const BAND = '#16a34a';
+const BREACH = '#dc2626';
+const HAIRLINE = '#e4e6e8';
 
 export function EnvelopeTrace({
   points,
@@ -150,7 +154,7 @@ export function EnvelopeTrace({
             y={y(reference.hi)}
             width={width}
             height={Math.max(y(reference.lo) - y(reference.hi), 1)}
-            fill={TEAL}
+            fill={BAND}
             opacity="0.12"
           />
           <line
@@ -158,7 +162,7 @@ export function EnvelopeTrace({
             y1={y(reference.hi)}
             x2={width}
             y2={y(reference.hi)}
-            stroke={TEAL}
+            stroke={BAND}
             strokeWidth="1"
             strokeDasharray="4 3"
             vectorEffect="non-scaling-stroke"
@@ -168,7 +172,7 @@ export function EnvelopeTrace({
             y1={y(reference.lo)}
             x2={width}
             y2={y(reference.lo)}
-            stroke={TEAL}
+            stroke={BAND}
             strokeWidth="1"
             strokeDasharray="4 3"
             vectorEffect="non-scaling-stroke"
@@ -177,8 +181,8 @@ export function EnvelopeTrace({
       ) : null}
       {par ? (
         <>
-          <rect x="0" y={bandTop} width={width} height={bandHeight} fill={TEAL} opacity="0.13" />
-          <line x1="0" y1={bandTop} x2={width} y2={bandTop} stroke={TEAL} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <rect x="0" y={bandTop} width={width} height={bandHeight} fill={BAND} opacity="0.13" />
+          <line x1="0" y1={bandTop} x2={width} y2={bandTop} stroke={BAND} strokeWidth="1" vectorEffect="non-scaling-stroke" />
           {/* A floor of zero is not a bound a reading can breach, so it is
               not drawn as one: an allowance band gets a ceiling only. */}
           {par.min > 0 ? (
@@ -187,7 +191,7 @@ export function EnvelopeTrace({
               y1={bandTop + bandHeight}
               x2={width}
               y2={bandTop + bandHeight}
-              stroke={TEAL}
+              stroke={BAND}
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
             />
@@ -210,7 +214,7 @@ export function EnvelopeTrace({
           key={i}
           points={run.points.map((q) => `${q.x},${q.y}`).join(' ')}
           fill="none"
-          stroke={run.breached ? BREACH : AMBER}
+          stroke={run.breached ? BREACH : ACTUAL}
           strokeWidth="2"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
@@ -272,9 +276,9 @@ export default EnvelopeTrace;
 /**
  * Point-in-time variant of the same encoding, for rows that carry a level but
  * no history. The band is the real limit the stock service derives state from
- * (STOCK_OK_AT / STOCK_LOW_AT), drawn in envelope teal with a hairline bound,
+ * (STOCK_OK_AT / STOCK_LOW_AT), drawn in green with a hairline bound,
  * so the same quantity reads identically on every page and every surface. The
- * actual reading fills in probe amber, or breach red once it drops below the
+ * actual reading fills in live orange, or breach red once it drops below the
  * lower bound. No threshold is invented and no scale is page-relative.
  */
 export function LevelBar({
@@ -314,7 +318,7 @@ export function LevelBar({
         style={{
           left: `${okPct}%`,
           right: 0,
-          backgroundColor: TEAL,
+          backgroundColor: BAND,
           opacity: 0.13,
         }}
       />
@@ -322,7 +326,7 @@ export function LevelBar({
       {over ? (
         <span
           className="absolute inset-y-0 right-0 block w-[3px]"
-          style={{ backgroundColor: AMBER }}
+          style={{ backgroundColor: ACTUAL }}
           aria-hidden="true"
         />
       ) : null}
@@ -331,7 +335,7 @@ export function LevelBar({
           className="absolute inset-y-0 left-0 block"
           style={{
             width: `${fillPct}%`,
-            backgroundColor: breached ? BREACH : below ? AMBER : AMBER,
+            backgroundColor: breached ? BREACH : below ? ACTUAL : ACTUAL,
           }}
         />
       ) : (
@@ -348,7 +352,7 @@ export function LevelBar({
       {/* in-stock bound */}
       <span
         className="absolute inset-y-[-2px] block w-px"
-        style={{ left: `${okPct}%`, backgroundColor: TEAL }}
+        style={{ left: `${okPct}%`, backgroundColor: BAND }}
       />
     </span>
   );

@@ -89,11 +89,16 @@ function toggleDropdown(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
           <span className="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">
             {user.emailAddresses[0]?.emailAddress || "No email"}
           </span>
-          {user.organizationMemberships?.[0] && (
-            <span className="mt-0.5 block text-theme-xs text-brand-600 dark:text-brand-400">
-              {user.organizationMemberships[0].organization.name}
-            </span>
-          )}
+          {/*
+            The business deliberately does not appear here. `TenantBadge` in the
+            header already names it, from `TenantContext` — which comes from
+            `memberships`, the row every query scopes by. This used to print
+            `organizationMemberships[0]`, which was inert while organizations
+            were switched off and became a liability the moment they were
+            switched on: for somebody who works for two operators, position zero
+            is not the business they are currently looking at, so the header
+            would have named one and the figures beneath it another.
+          */}
         </div>
 
         <ul className="flex flex-col gap-1 pt-4 pb-3 border-b border-gray-200 dark:border-gray-800">

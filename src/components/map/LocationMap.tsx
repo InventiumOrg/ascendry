@@ -49,12 +49,17 @@ export type Pin = {
 };
 
 const STYLE = {
-  station: { radius: 9, color: '#0f6c78', fillColor: '#0f6c78', fillOpacity: 0.85 },
-  rented: { radius: 6, color: '#a8750c', fillColor: '#d4832a', fillOpacity: 0.9 },
-  available: { radius: 5, color: '#0f7f8c', fillColor: '#ffffff', fillOpacity: 0.95 },
-  reserved: { radius: 5, color: '#0b555e', fillColor: '#cfe2e7', fillOpacity: 0.95 },
-  maintenance: { radius: 6, color: '#c8321f', fillColor: '#c8321f', fillOpacity: 0.55 },
-  other: { radius: 5, color: '#8a979c', fillColor: '#ffffff', fillOpacity: 0.9 },
+  // A pin takes the colour its state carries on every other surface: a machine
+  // free to rent is the same green as a "free" badge, one that is out is the
+  // indigo of a rental in progress, one in the shop is the red of a problem
+  // somebody is supposed to act on. A station is darker and larger because it
+  // is infrastructure, not a machine with a state.
+  station: { radius: 9, color: '#3d41b0', fillColor: '#3d41b0', fillOpacity: 0.85 },
+  rented: { radius: 6, color: '#4a4fd0', fillColor: '#5a5fe0', fillOpacity: 0.9 },
+  available: { radius: 5, color: '#16a34a', fillColor: '#ffffff', fillOpacity: 0.95 },
+  reserved: { radius: 5, color: '#d97706', fillColor: '#fcf3e0', fillOpacity: 0.95 },
+  maintenance: { radius: 6, color: '#dc2626', fillColor: '#dc2626', fillOpacity: 0.55 },
+  other: { radius: 5, color: '#8592a3', fillColor: '#ffffff', fillOpacity: 0.9 },
 } as const;
 
 function styleFor(pin: Pin) {
@@ -112,7 +117,7 @@ export default function LocationMap({
         {trail && trail.length > 1 && (
           <Polyline
             positions={trail}
-            pathOptions={{ color: '#c86a12', weight: 2, opacity: 0.75, dashArray: '4 4' }}
+            pathOptions={{ color: '#5a5fe0', weight: 2, opacity: 0.75, dashArray: '4 4' }}
           />
         )}
 

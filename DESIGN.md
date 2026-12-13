@@ -1,515 +1,380 @@
 ---
-name: Phoenix
-description: Process-control instrumentation for a rental fleet — every quantity drawn as its actual trace against the envelope it was meant to stay inside.
+name: Ascendry
+description: A fleet console. White paper on a cool grey ground, one indigo carrying every action, and a semantic set that says what a machine is doing right now.
 colors:
-  slate-teal-shell: "#0e2a33"
-  slate-teal-mid: "#0f6c78"
-  slate-teal-pale: "#cfe2e7"
-  probe-amber: "#c86a12"
-  probe-amber-deep: "#ab580e"
-  envelope-teal: "#0f7f8c"
-  envelope-teal-deep: "#0b555e"
-  breach-red: "#c8321f"
-  breach-red-deep: "#aa2a1a"
-  band-edge: "#a8750c"
-  technical-white: "#f4f6f7"
-  panel-white: "#ffffff"
-  hairline: "#cbd6da"
-  hairline-faint: "#e9edef"
-  ink: "#101a1e"
-  ink-muted: "#5e7480"
-  out-of-play: "#8a979c"
-  night-ground: "#081012"
-  night-ink: "#0b1518"
+  indigo-500: "#5a5fe0"
+  indigo-600: "#4a4fd0"
+  indigo-700: "#3d41b0"
+  indigo-50: "#eeeefc"
+  free-green: "#16a34a"
+  free-green-50: "#e7f7ed"
+  due-amber: "#d97706"
+  due-amber-50: "#fcf3e0"
+  overdue-red: "#dc2626"
+  overdue-red-50: "#fdeaea"
+  live-orange: "#e35d0c"
+  info-cyan: "#0891b2"
+  ground: "#f5f5f9"
+  paper: "#ffffff"
+  divider: "#e4e6e8"
+  muted: "#8592a3"
+  body: "#646e78"
+  heading: "#384551"
+  night-ground: "#232333"
+  night-paper: "#2b2c40"
+  night-divider: "#4e4f6c"
 typography:
   display:
-    fontFamily: "Chivo, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "64px"
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: "-0.035em"
-    fontFeature: "tnum 1"
-  headline:
-    fontFamily: "Chivo, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "34px"
-    fontWeight: 800
-    lineHeight: 1.04
-    letterSpacing: "-0.025em"
-    fontFeature: "tnum 1"
-  title:
-    fontFamily: "Chivo, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "26px"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "40px"
     fontWeight: 700
     lineHeight: 1.1
-    letterSpacing: "-0.02em"
-  body:
-    fontFamily: "Chivo, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: "20px"
-    letterSpacing: "0em"
-  label:
-    fontFamily: "Chivo Mono, ui-monospace, SFMono-Regular, monospace"
-    fontSize: "9px"
-    fontWeight: 400
+    letterSpacing: "-0.022em"
+  headline:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "24px"
+    fontWeight: 600
     lineHeight: 1.2
-    letterSpacing: "0.17em"
-  measure:
-    fontFamily: "Chivo Mono, ui-monospace, SFMono-Regular, monospace"
+    letterSpacing: "-0.015em"
+  section:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "34px"
+    fontWeight: 700
+    lineHeight: 1.06
+    letterSpacing: "-0.025em"
+  section-compact:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "26px"
+    fontWeight: 700
+    lineHeight: 1.06
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "20px"
+    fontWeight: 600
+    lineHeight: 1.25
+  control:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+    lineHeight: 1
+  wordmark:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+  figure:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "21px"
+    fontWeight: 700
+    lineHeight: 1
+    fontFeature: "tnum 1"
+  body:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.47
+  label:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "13px"
     fontWeight: 400
-    lineHeight: "18px"
-    letterSpacing: "0em"
-    fontFeature: "tnum 1"
+    lineHeight: 1.4
+  badge-sm:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "11.5px"
+    fontWeight: 500
+    lineHeight: 1
+  small:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "12.5px"
+    fontWeight: 400
+    lineHeight: 1.44
 rounded:
-  hair: "1px"
-  edge: "2px"
+  check: "3px"
+  control: "4px"
+  card: "6px"
+  panel: "8px"
+  pill: "9999px"
 spacing:
-  hair: "2px"
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "20px"
-  "2xl": "24px"
+  cardPadding: "20px"
+  cardGap: "20px"
+  rowPadding: "14px 20px"
+  sectionGap: "56px"
 components:
   button-primary:
-    backgroundColor: "{colors.slate-teal-shell}"
-    textColor: "{colors.panel-white}"
-    rounded: "{rounded.hair}"
-    padding: "0 16px"
-    height: "40px"
-    typography: "{typography.body}"
-  button-primary-hover:
-    backgroundColor: "#0d3741"
-    textColor: "{colors.panel-white}"
-  button-outline:
-    backgroundColor: "{colors.panel-white}"
-    textColor: "#27353b"
-    rounded: "{rounded.hair}"
-    padding: "0 16px"
-    height: "40px"
-  button-outline-hover:
-    backgroundColor: "{colors.hairline-faint}"
-  action-chip:
-    backgroundColor: "{colors.panel-white}"
-    textColor: "#44555e"
-    rounded: "{rounded.hair}"
-    padding: "0 8px"
-    height: "28px"
-  state-word-breach:
-    backgroundColor: "#fbeae8"
-    textColor: "#882215"
-    rounded: "{rounded.hair}"
-    padding: "2px 8px"
-    typography: "{typography.label}"
-  state-word-in-band:
-    backgroundColor: "#e4f5f7"
-    textColor: "{colors.envelope-teal-deep}"
-    rounded: "{rounded.hair}"
-    padding: "2px 8px"
-    typography: "{typography.label}"
-  state-word-out-of-play:
-    backgroundColor: "transparent"
-    textColor: "{colors.out-of-play}"
-    rounded: "{rounded.hair}"
-    padding: "2px 8px"
-    typography: "{typography.label}"
-  input-text:
-    backgroundColor: "transparent"
-    textColor: "#27353b"
-    rounded: "{rounded.edge}"
-    padding: "10px 16px"
+    backgroundColor: "{colors.indigo-500}"
+    textColor: "#ffffff"
+    rounded: "{rounded.card}"
+    padding: "0 24px"
     height: "44px"
+    typography: "{typography.label}"
+    boxShadow: "0 2px 6px 0 rgba(34, 48, 62, 0.08)"
+  button-secondary:
+    backgroundColor: "{colors.paper}"
+    textColor: "#566069"
+    borderColor: "#d3d6da"
+    rounded: "{rounded.card}"
+    padding: "0 24px"
+    height: "44px"
+  card:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.cardPadding}"
+    boxShadow: "0 3px 8px 0 rgba(34, 48, 62, 0.1)"
+    borderWidth: "0"
+  badge-free:
+    backgroundColor: "{colors.free-green-50}"
+    textColor: "#106c32"
+    rounded: "{rounded.pill}"
+    padding: "4px 10px"
+    typography: "{typography.small}"
+  badge-due:
+    backgroundColor: "{colors.due-amber-50}"
+    textColor: "#934f04"
+    rounded: "{rounded.pill}"
+    padding: "4px 10px"
+  badge-overdue:
+    backgroundColor: "{colors.overdue-red-50}"
+    textColor: "#991a1a"
+    rounded: "{rounded.pill}"
+    padding: "4px 10px"
+  badge-out-of-play:
+    backgroundColor: "transparent"
+    textColor: "{colors.muted}"
+    rounded: "{rounded.pill}"
+    padding: "4px 10px"
+  input-text:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.heading}"
+    borderColor: "#d3d6da"
+    rounded: "{rounded.card}"
+    padding: "8px 12px"
+    height: "40px"
     typography: "{typography.body}"
-  panel:
-    backgroundColor: "{colors.panel-white}"
-    rounded: "{rounded.hair}"
-    padding: "20px"
   nav-item-inactive:
     backgroundColor: "transparent"
-    textColor: "{colors.slate-teal-pale}"
-    rounded: "{rounded.hair}"
-    padding: "8px 12px"
-  nav-item-active:
-    backgroundColor: "{colors.technical-white}"
-    textColor: "{colors.slate-teal-shell}"
-    rounded: "{rounded.hair}"
-    padding: "8px 12px"
-  table-header-cell:
-    textColor: "#5e7480"
-    typography: "{typography.label}"
+    textColor: "{colors.body}"
+    rounded: "{rounded.card}"
     padding: "10px 12px"
+  nav-item-active:
+    backgroundColor: "{colors.indigo-500}"
+    textColor: "#ffffff"
+    rounded: "{rounded.card}"
+    padding: "10px 12px"
+    boxShadow: "0 2px 6px 0 rgba(90, 95, 224, 0.35)"
+  stat-tile:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.card}"
+    padding: "16px 20px"
+    boxShadow: "0 3px 8px 0 rgba(34, 48, 62, 0.1)"
+  progress-bar:
+    backgroundColor: "#e4e6e8"
+    height: "6px"
+    rounded: "{rounded.pill}"
+  table-header-cell:
+    textColor: "{colors.muted}"
+    typography: "{typography.small}"
+    padding: "10px 16px"
 ---
 
-# Design System: Phoenix
+# Design System: Ascendry
 
-> **Inherited, not invented.** This direction comes from Inventium, the F&B
-> chassis Phoenix was built on, and the tokens below are unchanged from it. The
-> encoding was chosen there for stock against par; it is kept here because a
-> rental fleet poses the same question — a quantity moving against a level it is
-> supposed to hold — and answering it twice in two visual languages would make
-> one product read as two. What changed is the subject, not the instrument.
+> **Replaced, not inherited.** Ascendry was built on Inventium, an F&B stock
+> chassis, and for a while it wore Inventium's clothes: hairline rules, tracked
+> mono eyebrows, 64px figures, and every screen framed as a numbered form.
+> Read back, it looked like a printed record of a system rather than the
+> system — "more like a newspaper than a platform", in the owner's words. This
+> document describes what replaced it. The product truth did not change: the
+> position ledger, the event ledger, the cents-and-đồng rule and the
+> provenance rules below are the same ones, carried across intact.
 
 ## Overview
 
-**Creative North Star: "The Reading Against Its Envelope"**
+Ascendry is a console. The reader is a rental operator in a Vietnamese city who
+wants to know, in one glance, what is out, what is late, and where it is. That
+is a working screen, so the design is judged on scanability before expression:
+the arrangement is the one this category already uses — a white menu, a row of
+counts, and a card where a list sits beside a map — executed at a level the
+category usually does not reach.
 
-Phoenix is drawn as process-control instrumentation. A dispatcher does not read a
-number card; they read the actual trace against the envelope the fleet was meant
-to stay inside, and they can see in one mark whether the day is under control or
-getting away from them. Every quantity that moves in this product is drawn the
-same way: the actual reading in probe amber, the target or reference band in
-envelope teal, the moment the reading left the band in breach red. The interface
-refuses the category's arrangement of same-size KPI cards over a generic line
-chart, where the figure and its limit never appear in the same mark.
+The world contributes four things and nothing else: **type, palette, density,
+and one signature move.** It never supplies the layout, the navigation model,
+or the controls. Buttons are buttons, tables sort by their headers, and the
+menu reads as a menu.
 
-What is being read here is availability. Machines free to rent at a station is a
-level that drains through the morning and refills as bikes come back, against a
-par the station needs to keep in order to say yes to the next walk-up. A fleet
-fully rented out is not a good reading — it is a station that has nothing left
-to sell.
+**The signature move is the console pairing:** a ranked list of what is out,
+each row carrying its own progress against its due time and the age of its last
+fix, set directly beside the map those rows are plotted on — inside one card,
+so comparing a row against a pin never crosses a gap between containers.
 
-The surface is instrument-flat. A slate-teal rail holds the left edge as one
-unbroken field; the work area is technical white, never cream. Hairlines
-divide, nothing is rounded past 2px, and there is no gradient, no glass, no
-glow. Depth exists only as a faint offset shadow on genuinely floating things
-(dropdowns, tooltips, datepickers); the panels themselves sit on the ground and
-are bounded by a single hairline. Density is high and deliberately so: the
-reader is checking many lines at once, at a desk, on a counter tablet under
-bright overhead light, and outdoors at a station forecourt in direct sun with a
-phone. Light is the primary theme for that reason, chosen from the use scene
-rather than from category habit; dark is fully designed and grounded on
-near-black `#081012`.
-
-Type does two jobs and never confuses them. Chivo carries the interface and the
-monumental tabular figures; Chivo Mono carries measurement only — plates, tag
-ids, booking references, units, axis labels, counts, timestamps, state words.
-Mono is never decoration. The
-honesty of the figures is part of the visual system, not a copy concern: where a
-value does not exist in the backend, the surface says so in the same small
-tracked caps it uses for every other label rather than drawing a plausible band
-or a currency figure nobody earned. A position carries the same obligation: a
-pin names the source that produced it and how old it is, because a seeded
-reading and a tag's reading are not the same kind of fact.
-
-**Key Characteristics:**
-- One encoding for every changing quantity: amber actual, teal band, red crossing.
-- Instrument-flat surfaces, device-pixel hairlines, nothing rounded past 2px.
-- Chivo for interface and monumental figures, Chivo Mono for measurement only.
-- Technical-white ground under a flat slate-teal rail; light theme primary.
-- Honest absence: no par, no price, no count unless the service answered.
-- Every position names its source and its age; a pin never implies a fix it lacks.
+**The physical scene decides light before anything else does.** These screens
+are read at a shop counter in tropical daylight, and on a courier's phone
+outdoors. A dark ground in that light is a mirror. Light is the default and
+dark is a supported theme, never the reverse.
 
 ## Colors
 
-A process-control palette: one shell colour, one colour for the reading, one for
-the target, one for the breach, and a cool technical slate for everything that
-is neither.
-
 ### Primary
-- **Slate Teal Shell** (`#0e2a33`): The nav rail as one flat unbroken field in
-  both themes, the filled primary button, and the darkest ink in headings. It is
-  structure, never data. A full ramp exists (`brand-25` … `brand-950`) for rail
-  states and link text.
 
-### Secondary
-- **Probe Amber** (`#c86a12`): Always the actual reading. Every trace polyline,
-  every level fill, the active rail icon, the selection highlight and the caret.
-  Amber appearing anywhere means "this is a measured value", so it is never used
-  to decorate a heading or a border.
-- **Envelope Teal** (`#0f7f8c`): Always the target band or the bound. Drawn as a
-  13% fill with hairline bounds (dashed when the band is derived from the series
-  itself rather than from a set par), as the focus-visible outline, and as the
-  in-band state word.
+`#5a5fe0` indigo. It carries the active menu item, primary buttons, links, and
+the step a rental is standing on right now. It is the only hue that appears at
+full strength in the chrome, which is what makes "where am I" answerable before
+anything is read.
 
-### Tertiary
-- **Breach Red** (`#c8321f`): Always a threshold crossing. The trace turns red
-  past the bound, the breach dot and its timed label, a station with nothing
-  free to rent, an overdue rental, a lapsed registration, and destructive
-  actions. Nothing is breach red for emphasis.
-- **Band Edge** (`#a8750c`): At the bound but not yet past it — the warning
-  state word. Used sparingly; it is the only amber-adjacent colour that is not a
-  reading.
+### Semantic
+
+Four states, and they mean the same thing on every surface:
+
+| Colour | Hex | Means |
+|---|---|---|
+| Green | `#16a34a` | Free to rent, returned, settled |
+| Amber | `#d97706` | Due soon, expiring, look before it bites |
+| Red | `#dc2626` | Overdue, declined, destructive |
+| Grey | `#8592a3` | Out of play — retired, closed, cancelled |
+
+Orange `#e35d0c` is a live reading: the fix that just landed, the machine
+moving now. Cyan `#0891b2` is informational and the second series on a chart.
 
 ### Neutral
-- **Technical White** (`#f4f6f7`): The work-area ground under every page. Never
-  cream, never tinted warm.
-- **Panel White** (`#ffffff`): Panels, tables, and the header bar, raised off the
-  ground by hairline and value, not by shadow.
-- **Hairline** (`#cbd6da`): The default border on every element, plus the
-  dividing rules between panels and the axis baseline. `#e9edef` is the lighter
-  rule used inside dense tables.
-- **Ink** (`#101a1e`) and **Muted Ink** (`#5e7480`): Primary text and secondary
-  or label text.
-- **Out of Play** (`#8a979c`): Desaturated grey for a record that is switched off
-  — a retired machine, a closed station, a cancelled rental — drawn on a
-  transparent field with no fill.
-- **Night Ground** (`#081012`): The dark theme ground; panels sit on it as white
-  at 3% rather than as a lighter grey.
+
+`#f5f5f9` is the page. `#ffffff` is paper. `#e4e6e8` is the only divider.
+`#384551` is a heading, `#646e78` is body text, `#8592a3` is a label. In dark,
+the page is `#232333`, paper is `#2b2c40`, the divider is `#4e4f6c`.
 
 ### Named Rules
-**The Three Signals Rule.** Amber is the reading, teal is the target, red is the
-crossing. A colour never changes job between surfaces, and no fourth signal
-colour is introduced for emphasis.
 
-**The Off, Not Alarmed Rule.** A record that is out of play desaturates to
-`#8a979c` on a transparent field. It never takes a coloured badge. A retired
-machine is out of play; a machine stuck in maintenance when the forecast needs
-it is a breach and stays breach red — never desaturated. The distinction is
-whether somebody is supposed to act.
+**The Contrast Rule.** Semantic colours are chosen to carry text, not only
+fills. The template this console's craft level came from uses `#71dd37` for
+success, which lands near 1.8:1 on white and cannot be read as a status label.
+Same role, same brightness character, a value that works.
 
-In the dark theme `#8a979c` is also `gray-400`, the ordinary secondary-text
-colour, so hue alone cannot carry this. The mark is the pair — the reserved hue
-*and* the whole record desaturated, applied by the `out-of-play` utility rather
-than by a text colour. A single grey word is prose; a desaturated record is
-switched off.
+**The Ring-Fence Rule.** In a palette this saturated, colour stops meaning
+anything the moment it is decorative. Indigo means *you can act on this*; a
+disabled control loses it entirely. The four semantic hues mean state and are
+never borrowed for emphasis.
 
-**The No Glow Rule.** No gradient, no glass, no coloured halo, no glow. A tint is
-a flat fill at a stated opacity (13% for a band, 3–6% for a dark-theme surface)
-or it is not drawn.
+**The Off, Not Alarmed Rule.** A retired machine or a closed station is grey
+**and** desaturated — the pair, not the hue alone, because in dark mode that
+grey is also ordinary secondary text. A machine stuck in maintenance that the
+forecast is counting on is not "off": it is a problem, and it stays red.
 
 ## Typography
 
-**Display Font:** Chivo (with `ui-sans-serif`, `system-ui`, sans-serif)
-**Body Font:** Chivo
-**Label/Mono Font:** Chivo Mono (with `ui-monospace`, `SFMono-Regular`, monospace)
+**One face does every job.** Public Sans, self-hosted as a variable woff2,
+weights 100–900. It carries real tabular figures (`tnum`), so a column of money
+or odometers aligns without a second family.
 
-**Character:** One grotesque family in two cuts. Chivo's sans is square-shouldered
-and industrial, which lets figures run very large without looking promotional;
-Chivo Mono is its instrument voice, used at small sizes with heavy tracking so a
-unit, a plate or a state word reads as a reading off a device rather than as prose.
+There is no mono face. The previous system set every label, button and nav link
+in Chivo Mono, which is the single most reliable way to make a working screen
+read as a printed page: it turns headings into captions and sets ordinary words
+in a voice reserved for measurement. `font-mono` still resolves — about seventy
+call sites used it to line figures up — but it now maps to Public Sans and
+carries `tnum`, so the alignment survived and the costume did not.
 
 ### Hierarchy
-- **Display** (800, 64px, 1.0, -0.035em, tabular): The monumental figure set
-  inside or beside its trace. Reserved for a single number that the whole region
-  is about. A 54px and 44px step exist above and below it for narrower columns.
-- **Headline** (800, 34px, 1.04, -0.025em, tabular): Readout figures in a
-  readout band — counts, totals, outside-state figures.
-- **Title** (700, 26px, 1.1, -0.02em): The page heading under the breadcrumb, and
-  nothing else at page level.
-- **Body** (400, 14px/20px): Running text, table cells, descriptions under a
-  heading, capped at `max-w-prose` so it never runs the width of a wide panel.
-  A 12px/17px step carries fine print.
-- **Label** (mono, 9px, 0.17em, uppercase): The only label voice — breadcrumbs,
-  panel titles, table column heads (at 0.15em), readout labels, form labels (at
-  10px / 0.14em). Small, tracked, never bold.
-- **Measure** (mono, 11–14px, tabular): Quantities, plates and tag ids,
-  units, dates, axis ticks, rail counts, state words.
 
-### The ramp, in full
-
-Every size the interface uses, and nothing else. The small end is dense on
-purpose: three steps below body carry the label, the fine print and the
-instrument voice, and they are the sizes a dense readout actually needs.
-
-`64 · 54 · 44 · 34 · 26 · 20 · 16 · 14 · 12 · 11 · 10 · 9`
-
-A size off this list is a defect, not a judgement call. Adding one means adding
-it here first and saying what job it does that no existing step does.
-
-Seven of these steps — 10, 11, 12, 16, 20, 44 and 54 — are named only
-parenthetically in the hierarchy above (fine print, the label and measure
-voices, and the monumental steps either side of Display). The design detector
-reads the leading size of each hierarchy bullet and would report all seven as
-off-ramp, so they are listed in `.impeccable/config.json` under
-`detector.ignoreValues`. That list is not a licence: it mirrors this ramp, and a
-size absent from here does not belong there either.
+| Role | Size | Weight |
+|---|---|---|
+| Display | 40px | 700 |
+| Headline | 24px | 600 |
+| Section (desktop) | 34px | 700 |
+| Section (mobile) | 26px | 700 |
+| Title | 20px | 600 |
+| Control | 14px | 600 |
+| Figure | 21px | 700, tabular |
+| Body | 15px | 400 |
+| Label | 13px | 400 |
+| Small | 12.5px | 400 |
 
 ### Named Rules
-**The Measurement-Only Rule.** Chivo Mono is for things a device could have
-measured: figures, units, codes, axis labels, state words, timestamps. It is
-never used for a sentence, a heading, or decoration.
 
-**The Figures Line Up Rule.** Every numeric column is tabular (`tnum`) and
-right-aligned, with its unit set smaller and in muted ink beside it. Tables carry
-`font-variant-numeric: tabular-nums` at the element level so this holds even
-where a cell forgets.
+**No eyebrows.** Nothing sits above a heading as a tracked kicker. The heading
+carries its own weight. This is the rule the old system broke on every panel.
+
+**Figures are tabular, always.** Any number that sits in a column, or that
+changes while someone is looking at it, carries `tnum`.
 
 ## Layout
 
-A fixed rail plus a single-column work area. The rail is 272px expanded and 84px
-collapsed, a flat slate-teal field with grouped sections (Reading / Stock /
-Service) whose group names are small tracked caps and whose counts are
-right-aligned mono. Below 1024px it leaves the flow entirely and returns as an
-overlay with a backdrop. The work area is capped at the 2xl breakpoint
-(1536px) and padded 16px on small screens, 24px from 768px up.
-
-Each page opens with the same masthead: breadcrumb in tracked caps, page heading,
-one line of what the screen is for, and the primary action top-right — all sitting
-above a single hairline rule. Content below it stacks in 24px gaps. Wide regions
-split as `1fr` plus a fixed reading column (260px for dashboard readouts, 340px
-for a side panel) at xl and collapse to one column below it.
-
-Breakpoints in use: 375, 425, 640, 768, 1024, 1280, 1536, 2000.
+A 260px white menu, a floating top bar, and a work area on `#f5f5f9` at 20px
+padding with 20px between cards. Content is capped at the 2xl breakpoint.
 
 ### Named Rules
-**The Priority Step-Aside Rule.** Dense tables do not scroll sideways to stay
-whole; columns leave by priority as width is lost. The inventory row sheds
-Updated below 1280, Category and Location below 1024, and ID and the secondary
-actions below 640 — at 390px it keeps name, quantity, state (moved under the
-name), level and one action. The actions cell is sticky-right from 640 up.
 
-**The Band Owns Its Region Rule.** The signature trace gets a full region
-bounded by one hairline, with its figure set inside it. No card inside a card, no
-frame inside a frame.
+**One container.** Cards are the only container, and they do not nest. A screen
+that needs a second level of grouping uses a divider inside one card.
 
 ## Elevation & Depth
 
-This system is flat. Panels are defined by a 1px hairline and a value step from
-the technical-white ground to panel white (in dark, by white at 3% over the night
-ground), never by a shadow. Shadows exist only for genuinely floating UI —
-dropdown menus, tooltips, the datepicker — and are always an offset plus a soft
-blur in the shell's own slate-teal tint, never a neutral black and never a halo.
-Depth within a page comes from hairlines, grouping and the weight of the figures.
-
-### Shadow Vocabulary
-- **Resting hairline lift** (`box-shadow: 0px 1px 1px 0px rgba(14,42,51,0.06)`):
-  Inputs at rest; just enough to seat the field.
-- **Attached panel** (`box-shadow: 0px 1px 2px 0px rgba(14,42,51,0.08), 0px 2px 4px -2px rgba(14,42,51,0.05)`):
-  Popovers attached to a trigger.
-- **Floating surface** (`box-shadow: 0px 4px 8px -2px rgba(14,42,51,0.1), 0px 12px 20px -8px rgba(14,42,51,0.08)`):
-  Modals and the datepicker.
-- **Focus ring** (`box-shadow: 0px 0px 0px 3px rgba(15,127,140,0.32)`): the
-  envelope-teal ring on composed controls; the base focus treatment is a 2px
-  solid `#0f7f8c` outline at 2px offset.
+One soft shadow with a real offset: `0 3px 8px 0 rgba(34, 48, 62, 0.1)`.
 
 ### Named Rules
-**The Flat Ground Rule.** If an element is in the page flow, it gets a hairline
-and no shadow. A shadow is a statement that the element is floating above the
-page, and nothing in the flow is.
+
+**Never bordered and shadowed at once.** A card that is outlined *and* lifted
+reads as two boxes stacked. Paper lifts; it does not also draw its own edge.
 
 ## Shapes
 
-Rectangles. The radius scale tops out at 2px across every step, so `rounded-xl`
-and `rounded-sm` resolve to the same near-sharp corner; circles (avatars, the
-breach dot) stay circles. Borders are a single device-pixel hairline in
-`#cbd6da`, applied globally as the default border colour. The recurring
-silhouette is a bounded rectangle divided by hairlines: a panel with a
-tracked-caps header rule, then content; a table with a dark rule under its header
-row and a faint rule between each line. Traces are drawn with non-scaling 1px
-strokes so a bound stays a hairline at any width; bands are flat fills.
-
-### Named Rules
-**The 2px Ceiling Rule.** Nothing is rounded past 2px. No pills, no capsules, no
-fully-rounded chips anywhere a state or a figure is shown.
+6px on a card, 4px on a control, 3px on a checkbox and on a focus outline's own
+corner, a pill on a badge, a circle on an avatar.
 
 ## Components
 
 ### Buttons
-- **Shape:** Near-sharp rectangle (1px radius), 40px tall at default, 36px small.
-- **Primary:** Filled slate-teal shell (`#0e2a33`) with white semibold label,
-  16px horizontal padding. In dark it lifts to `brand-500` so it stays separable
-  from the rail.
-- **Hover / Focus:** Background steps one stop lighter (`#0d3741`) over 150ms;
-  focus shows the 2px envelope-teal outline at 2px offset. Active steps to
-  `brand-950`. Disabled drops to a grey fill at 50% opacity.
-- **Outline:** Panel white with a 1px inset grey-300 ring and ink-800 label;
-  hover fills to `#e9edef`.
-- **Row action:** A 28px-tall bordered chip at 12px, used in table action cells.
-  The destructive one carries breach-red text and fills `error-50` on hover.
 
-### State Words (the badge)
-- **Style:** A tracked uppercase mono word on a flat tinted field, 2px padding,
-  1px radius. Never a pill, never an icon-plus-dot.
-- **State:** In band on `success-50` with `success-700` text; at the bound on
-  `warning-50`; breached on `error-50` with `error-700`; out of play as
-  `#8a979c` on a transparent field. Dark theme uses the same hues at 15% fill
-  with the 200–300 step for text.
+44px tall, 6px radius, 600 weight at 14px. Primary is filled indigo with the
+small shadow. Secondary is white with a `#d3d6da` border.
 
-### Cards / Containers
-- **Corner Style:** Effectively square (1–2px).
-- **Background:** Panel white on the technical-white ground; white at 3% on the
-  night ground.
-- **Shadow Strategy:** None. See Elevation & Depth.
-- **Border:** One hairline all round; an internal hairline under the header strip.
-- **Internal Padding:** 16px on small, 20px from 640 up. Header strips are 20px
-  horizontal by 14px vertical.
+### Badges
 
-### Inputs / Fields
-- **Style:** 44px tall, 2px radius, transparent fill with a 1px grey-300 border,
-  16px horizontal padding, the resting hairline lift. Placeholder text in muted
-  mono at 12px with wide tracking so an empty field reads as a slot.
-- **Focus:** Border shifts to envelope teal; the default outline is suppressed in
-  favour of the border shift on composed inputs, and the caret is probe amber.
-- **Error / Success:** Border and text to `error-500` / `success-400`, with the
-  hint line below in the matching 500 step.
-- **Label:** Mono, 10px, 0.14em tracking, uppercase, muted ink, 6px above the
-  field.
+A pill with a tinted wash of its own colour at 12.5px, sentence case. Never
+uppercase, never tracked: a row of tracked caps reads as running text rather
+than as state.
+
+### Cards
+
+White, 6px, one shadow, no border, 20px padding. The header is a real heading
+with an optional control on its right, and no rule beneath it.
+
+### Inputs
+
+40px, 6px radius, `#d3d6da` border. Focus takes an indigo border plus a 3px
+indigo ring; the outline is never simply removed.
 
 ### Navigation
-- **Style:** One flat slate-teal field, full height, 16px side padding. Group
-  headings in tracked caps at `brand-400`. Items are 12px/8px rows at 14px
-  medium with a 1px radius.
-- **States:** Inactive is `brand-100` text with a `white/8` hover; active inverts
-  to the work-area ground (`gray-50`) with `brand-900` text and a probe-amber
-  icon. Sub-items hang off a `white/10` vertical rule with their own mono count.
-- **Counts:** Right-aligned mono at 11px, tabular — and rendered only when the
-  service actually answered.
-- **Mobile:** Below 1024 the rail translates off-canvas and returns over a
-  backdrop; the header carries the wordmark and the toggle.
+
+The menu is white paper like the cards beside it. The active item is a filled
+indigo pill carrying a shadow of its own colour. Everything else is quiet grey.
 
 ### Tables
-- **Header:** Mono 9px small caps at 0.15em on muted ink, over a dark rule
-  (`gray-900`) that anchors the whole table.
-- **Rows:** Divided by faint hairlines, hover tints to `gray-50`. Quantities
-  right-aligned in tabular mono with the unit smaller beside them; breached
-  quantities in breach red.
-- **Empty state:** A full-span cell with a semibold line and one muted sentence
-  saying what would fill it. No illustration.
 
-### The Envelope Trace (signature)
-The one mark of this interface, at three scales from one component. Length is
-time, height is quantity, fill is state.
+A 12.5px muted header, 15px rows, `#e4e6e8` dividers, figures right-aligned and
+tabular.
 
-- **Full region** (760×150–168): the amber polyline over a 13%-opacity teal band
-  with solid hairline bounds when a par exists, or dashed bounds when the band is
-  derived from the series itself (and then labelled as such). A breach draws a
-  full-height red rule, a 4px red dot at the crossing, and a timed mono label.
-- **Row scale** (128×28): the same encoding compressed into a table cell, breach
-  marker and label suppressed.
-- **Level bar** (14px tall): point-in-time quantity against the real thresholds
-  for that row — machines free against the station's par, charge against the
-  minimum a rental needs, distance against the next service interval — on one
-  fixed axis shared by every row, so two rows compare directly. Teal band above
-  the healthy bound, amber fill for the reading, breach red once it drops to the
-  lower bound, a 3px amber tick at the right edge when the reading runs past the
-  axis.
-- Every instance carries an `aria-label` sentence stating the figure and its
-  bounds: the mark is data, not decoration. A series with no readings draws a
-  dashed empty frame reading "No readings yet", never a flat zero line.
+### The Console Pairing (signature)
+
+The ranked list beside the map, in one card. The list is ordered by when a
+machine is due back — soonest first — so the row that needs somebody is the row
+at the top. Each row carries a progress bar whose colour is its state, and the
+age and source of its last fix underneath. Never alphabetical.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** draw every changing quantity as the envelope trace: amber actual, teal
-  band at 13% fill with hairline bounds, breach red at the crossing.
-- **Do** keep Chivo Mono for measurement — figures, units, plates, axis labels,
-  state words, counts — and set it small with heavy tracking.
-- **Do** bound panels with a single `#cbd6da` hairline on the technical-white
-  ground and leave them flat.
-- **Do** right-align numeric columns as tabular figures with the unit smaller and
-  muted beside them.
-- **Do** label an absence in the same tracked caps as any other label: "No target
-  set", "no par set", "no rate plan", "never reported", "fleet service
-  unreachable", an em-dash instead of a figure.
-- **Do** let columns step aside by priority as width is lost, keeping name,
-  quantity, state, level and one action at 390px.
-- **Do** design both themes: dark grounds on `#081012` with panels as white at 3%.
+
+- Rank by what is urgent, not by name.
+- Say how old a reading is, and where it came from, next to the reading.
+- Keep the four state colours meaning exactly one thing each.
+- Draw icons. One stroke weight, from `src/icons` or authored SVG.
+- Theme the surfaces you did not draw: selection, caret, scrollbars, focus ring.
 
 ### Don't:
-- **Don't** round anything past 2px, and never ship a pill or capsule for a state.
-- **Don't** use a gradient, a glass blur, a coloured glow, or a shadow on anything
-  sitting in the page flow.
-- **Don't** reassign the signal colours: amber is never decoration, teal is never
-  a generic accent, red is never emphasis.
-- **Don't** desaturate a station that has run out of machines — an empty rack is
-  a breach and stays breach red. Desaturation means switched off, not in trouble.
-- **Don't** draw a target band where no target exists, derive a money figure where
-  the service returns no price, or show a count a service did not answer with.
-- **Don't** draw a position without its source and its age. A pin that looks the
-  same whether it came from a tag two minutes ago or from the seeder last week
-  is the one failure this product cannot afford.
-- **Don't** put a same-size KPI card grid over a generic line chart; the figure
-  and its limit belong in the same mark.
-- **Don't** set body copy, headings or navigation labels in the mono face.
+
+- Put a kicker above a heading.
+- Use mono to mean "technical".
+- Outline and shadow the same element.
+- Nest a card inside a card.
+- Pick dark because the category does. These screens are read in sunlight.
+- Draw a position without its source and its age.
+- Print a đồng figure without the rate and the date that rate was true.

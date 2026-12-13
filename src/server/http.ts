@@ -54,9 +54,9 @@ export const data = (payload: unknown, status = 200) =>
   NextResponse.json({ data: payload }, { status });
 
 /**
- * Read a body in whichever dialect the caller used: the inventory and recipe
+ * Read a body in whichever dialect the caller used: the fleet and rental
  * screens post url-encoded forms, sales and transactions post JSON. Repeated
- * keys (a recipe's `ingredients`) come back as an array.
+ * keys (a rental's `events`) come back as an array.
  */
 export async function readBody(request: Request): Promise<Body> {
   const type = request.headers.get('content-type') ?? '';

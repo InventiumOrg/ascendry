@@ -28,14 +28,17 @@ const Badge: React.FC<BadgeProps> = ({
   endIcon,
   children,
 }) => {
-  // State reads as a tracked mono word on a flat field — never a pill.
+  // A pill carrying a tinted wash of its own colour. It was a tracked mono
+  // uppercase word on a flat field, which is a typesetter's mark: at a glance
+  // a row of them read as running text rather than as state. Sentence case in
+  // the page's own face, with the tint doing the signalling.
   const baseStyles =
-    "inline-flex items-center justify-center gap-1 rounded-sm px-2 py-0.5 font-mono font-medium tracking-[0.08em] whitespace-nowrap uppercase";
+    "inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-1 font-medium whitespace-nowrap leading-none";
 
   // Define size styles
   const sizeStyles = {
-    sm: "text-[10px]",
-    md: "text-[11px]",
+    sm: "text-[11.5px]",
+    md: "text-[12.5px]",
   };
 
   // Define color styles for variants
@@ -44,12 +47,12 @@ const Badge: React.FC<BadgeProps> = ({
       primary:
         "bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200",
       success:
-        "bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-300",
+        "bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-400",
       error:
-        "bg-error-50 text-error-700 dark:bg-error-500/15 dark:text-error-300",
+        "bg-error-50 text-error-700 dark:bg-error-500/15 dark:text-error-400",
       warning:
-        "bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-300",
-      info: "bg-blue-light-50 text-blue-light-700 dark:bg-blue-light-500/15 dark:text-blue-light-300",
+        "bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400",
+      info: "bg-blue-light-50 text-blue-light-700 dark:bg-blue-light-500/15 dark:text-blue-light-400",
       light: "bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-400",
       dark: "bg-gray-500 text-white dark:bg-white/5 dark:text-white",
     },

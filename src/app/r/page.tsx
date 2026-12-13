@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { Panel } from '@/components/common/Panel';
 
 export const metadata: Metadata = {
-  title: 'Find your booking · Phoenix',
+  title: 'Find your booking · Ascendry',
   robots: { index: false, follow: false },
 };
 
@@ -18,7 +18,7 @@ export default function FindBookingPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <main className="mx-auto max-w-lg px-4 py-16 sm:px-6">
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           Find your booking
         </h1>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">

@@ -28,7 +28,7 @@ import { listVehicleTypes } from '@/server/vehicles';
 
 import { CounterActions, PaymentForm } from './CounterActions';
 
-export const metadata: Metadata = { title: 'Rental · Phoenix' };
+export const metadata: Metadata = { title: 'Rental · Ascendry' };
 
 const EVENT_WORD: Record<string, string> = {
   requested: 'Requested',
@@ -131,7 +131,7 @@ export default async function RentalPage({
               Rentals
             </Link>
           </nav>
-          <h1 className="mt-1 flex flex-wrap items-center gap-3 font-mono text-title-sm font-bold text-gray-900 dark:text-white">
+          <h1 className="mt-1 flex flex-wrap items-center gap-3 font-mono text-title-sm font-semibold text-gray-900 dark:text-gray-100">
             {rental.reference}
             <RentalStatusChip status={rental.status} />
             <FlowChip flow={rental.flow} />
@@ -299,12 +299,12 @@ export default async function RentalPage({
             {paid.length === 0 ? (
               <Empty
                 what="No money recorded against this rental."
-                how="Record what is taken at the counter — Phoenix keeps the ledger, it does not take the card."
+                how="Record what is taken at the counter — Ascendry keeps the ledger, it does not take the card."
               />
             ) : (
               <table className="min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
-                  <tr className="label-cap text-left">
+                  <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                     <th className="px-5 py-2.5 font-normal">When</th>
                     <th className="px-5 py-2.5 font-normal">For</th>
                     <th className="px-5 py-2.5 font-normal">How</th>

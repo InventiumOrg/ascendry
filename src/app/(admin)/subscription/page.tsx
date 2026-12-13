@@ -20,7 +20,7 @@ import { listVehicles } from '@/server/vehicles';
 import BillingPanel from './BillingPanel';
 
 export const metadata: Metadata = {
-  title: 'Subscription · Phoenix',
+  title: 'Subscription · Ascendry',
   description: 'What this business is paying for, and what that allows.',
 };
 
@@ -69,11 +69,11 @@ export default async function SubscriptionPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           Subscription
         </h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
-          Billing is handled by Clerk. Phoenix keeps no subscription table of its
+          Billing is handled by Clerk. Ascendry keeps no subscription table of its
           own — your plan is read from your session, so there is only ever one
           answer to what you are paying for.
         </p>
@@ -201,7 +201,7 @@ export default async function SubscriptionPage() {
       {admin ? (
         <Panel
           title="Change plan"
-          note="Clerk's own checkout. Cards are handled there; Phoenix never sees one."
+          note="Clerk's own checkout. Cards are handled there; Ascendry never sees one."
         >
           <Suspense
             fallback={

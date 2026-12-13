@@ -8,11 +8,19 @@ import 'server-only';
  * Postgres would create two answers to one question and a reconciliation job to
  * keep them agreeing.
  *
- * Phoenix uses Clerk's **user** plans rather than organization plans. One
- * operator owns exactly one tenant and is its first admin, so the subscribing
- * party is that owner's user account; Clerk Organizations would add a layer
- * nobody in this product needs. `<PricingTable />` therefore needs no `for`
- * prop, and plan slugs carry no `org:` prefix.
+ * Ascendry bills the **organization**, not the owner's personal account. An
+ * operator's plan belongs to the business: on user plans it was attached to
+ * whoever signed up first, so when that person left the company the
+ * subscription left with them and there was no transfer. `<PricingTable />`
+ * therefore takes `for="organization"`, and a plan check is asked as
+ * `org:<slug>` — see `planCheck`, which is the only place that prefix is
+ * written. Asking `has({ plan: 'growth' })` answers `false` forever and looks
+ * identical to an operator who has not paid.
+ *
+ * Clerk settles in **US dollars only**, so the amounts in `plans.ts` are cents
+ * and the đồng figures on the rate sheet are conversions carrying the rate and
+ * the date it was true — the same discipline `src/lib/currency.ts` applies to
+ * every other price in the product.
  *
  * The plans and feature slugs themselves live in `src/lib/plans.ts`, which has
  * no server import, because the subscription screen's client half needs them
@@ -35,7 +43,14 @@ import 'server-only';
 
 import { auth } from '@clerk/nextjs/server';
 
-import { FEATURES, PLANS, billingEnabled, type FeatureKey, type PlanSlug } from './plans';
+import {
+  FEATURES,
+  PLANS,
+  billingEnabled,
+  planCheck,
+  type FeatureKey,
+  type PlanSlug,
+} from './plans';
 
 export { FEATURES, PLANS, billingEnabled };
 export type { FeatureKey, PlanSlug };
@@ -63,7 +78,7 @@ export async function currentPlan(): Promise<{ slug: PlanSlug | null; name: stri
 
   // Richest first: a tenant on Fleet also satisfies the cheaper plans' checks.
   for (const plan of [...PLANS].reverse()) {
-    if (has({ plan: plan.slug })) return { slug: plan.slug, name: plan.name };
+    if (has({ plan: planCheck(plan.slug) })) return { slug: plan.slug, name: plan.name };
   }
   return { slug: null, name: 'Free' };
 }

@@ -9,7 +9,7 @@ import { HOUR_MS } from '@/server/shared';
 import RentalTable from '../RentalTable';
 
 export const metadata: Metadata = {
-  title: 'On the road · Phoenix',
+  title: 'On the road · Ascendry',
   description: 'Machines out with a customer, and when each is due back.',
 };
 
@@ -37,7 +37,7 @@ export default async function OnTheRoadPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           On the road
         </h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">

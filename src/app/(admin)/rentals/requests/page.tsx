@@ -8,7 +8,7 @@ import { HOUR_MS } from '@/server/shared';
 import RentalTable from '../RentalTable';
 
 export const metadata: Metadata = {
-  title: 'Requests · Phoenix',
+  title: 'Requests · Ascendry',
   description: 'Bookings waiting on a decision.',
 };
 
@@ -37,7 +37,7 @@ export default async function RequestsPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Requests</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Requests</h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
           A request holds nothing. No machine is reserved until one of these is
           confirmed, so two requests can be chasing the same scooter — the second

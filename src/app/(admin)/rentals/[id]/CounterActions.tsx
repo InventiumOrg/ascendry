@@ -417,7 +417,7 @@ export function PaymentForm({
         <Submit busy="Recording…">Record payment</Submit>
       </div>
       <p className="mt-2 text-theme-xs text-gray-500 dark:text-gray-400">
-        Recording is not charging. Phoenix keeps the ledger; no card is taken here.
+        Recording is not charging. Ascendry keeps the ledger; no card is taken here.
       </p>
     </ActionForm>
   );

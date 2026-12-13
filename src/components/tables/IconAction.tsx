@@ -10,7 +10,7 @@ import React from 'react';
  * once, in a shape people already read everywhere else.
  *
  * The word does not disappear, it moves: `label` becomes both the accessible
- * name and the native tooltip, so a screen reader hears "Edit recipe" and a
+ * name and the native tooltip, so a screen reader hears "Edit machine" and a
  * mouse gets the same text on hover. An icon button without that is a button
  * nobody can name.
  */

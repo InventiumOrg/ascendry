@@ -17,7 +17,7 @@ import { listRentals } from '@/server/rentals';
 import { getVehicle, listMaintenance } from '@/server/vehicles';
 import { WEEK_MS } from '@/server/shared';
 
-export const metadata: Metadata = { title: 'Machine · Phoenix' };
+export const metadata: Metadata = { title: 'Machine · Ascendry' };
 
 /**
  * One machine: where it has been, what it earned, what is wrong with it.
@@ -78,7 +78,7 @@ export default async function VehiclePage({
               Vehicles
             </Link>
           </nav>
-          <h1 className="mt-1 flex items-center gap-3 text-title-sm font-bold text-gray-900 dark:text-white">
+          <h1 className="mt-1 flex items-center gap-3 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
             {label}
             <VehicleStatusChip status={vehicle.status} />
           </h1>
@@ -312,7 +312,7 @@ export default async function VehiclePage({
           <div className="overflow-x-auto">
             <table className="min-w-full tabular">
               <thead className="border-b border-gray-200 dark:border-gray-800">
-                <tr className="label-cap text-left">
+                <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                   <th className="px-5 py-2.5 font-normal">Reference</th>
                   <th className="px-5 py-2.5 font-normal">Customer</th>
                   <th className="px-5 py-2.5 font-normal">Out</th>
@@ -370,7 +370,7 @@ export default async function VehiclePage({
           <div className="max-h-72 overflow-y-auto">
             <table className="min-w-full tabular">
               <thead className="sticky top-0 border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-                <tr className="label-cap text-left">
+                <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                   <th className="px-5 py-2 font-normal">Recorded</th>
                   <th className="px-5 py-2 font-normal">Source</th>
                   <th className="px-5 py-2 text-right font-normal">Latitude</th>

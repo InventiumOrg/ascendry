@@ -7,7 +7,7 @@ import { requireScreenPrincipal } from '@/lib/data-server';
 import { listCustomers } from '@/server/customers';
 
 export const metadata: Metadata = {
-  title: 'Customers · Phoenix',
+  title: 'Customers · Ascendry',
   description: 'Everybody who has rented, by phone number.',
 };
 
@@ -33,7 +33,7 @@ export default async function CustomersPage({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-bold text-gray-900 dark:text-white">Customers</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Customers</h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
           {customers.length} on record. A guest booking creates one too — the
           phone number is what joins a returning rider to their history.
@@ -69,7 +69,7 @@ export default async function CustomersPage({
           <div className="overflow-x-auto">
             <table className="min-w-full tabular">
               <thead className="border-b border-gray-200 dark:border-gray-800">
-                <tr className="label-cap text-left">
+                <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                   <th className="px-5 py-2.5 font-normal">Name</th>
                   <th className="px-5 py-2.5 font-normal">Phone</th>
                   <th className="px-5 py-2.5 font-normal">Email</th>
