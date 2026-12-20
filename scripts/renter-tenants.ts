@@ -27,31 +27,46 @@ import '../src/db/load-env';
 import { eq, sql } from 'drizzle-orm';
 
 import { db, pool } from '../src/db';
-import { customers, memberships, rentals, stations, tenants, vehicles } from '../src/db/schema';
+import { customers } from '../src/db/schema';
 
+type Row = Record<string, unknown>;
+
+/**
+ * The counts, written as raw SQL with the table names spelled out.
+ *
+ * Not as correlated subqueries in a drizzle `select`: drizzle strips the table
+ * qualifiers from a `sql` fragment in select position when the query has no
+ * joins, so `${stations.tenantId} = ${tenants.id}` comes out as
+ * `"tenant_id" = "id"` and the `"id"` binds to `stations.id`. The first version
+ * of this script did exactly that and reported every tenant as non-empty.
+ */
 async function main() {
-  const rows = await db
-    .select({
-      id: tenants.id,
-      name: tenants.name,
-      slug: tenants.slug,
-      ownerUserId: tenants.ownerUserId,
-      clerkOrgId: tenants.clerkOrgId,
-      stations: sql<number>`(
-        select count(*) from ${stations} where ${stations.tenantId} = ${tenants.id}
-      )`.mapWith(Number),
-      vehicles: sql<number>`(
-        select count(*) from ${vehicles} where ${vehicles.tenantId} = ${tenants.id}
-      )`.mapWith(Number),
-      rentals: sql<number>`(
-        select count(*) from ${rentals} where ${rentals.tenantId} = ${tenants.id}
-      )`.mapWith(Number),
-      members: sql<number>`(
-        select count(*) from ${memberships} where ${memberships.tenantId} = ${tenants.id}
-      )`.mapWith(Number),
-    })
-    .from(tenants)
-    .orderBy(tenants.id);
+  const result: { rows?: Row[] } | Row[] = await db.execute(sql`
+    select
+      t.id,
+      t.name,
+      t.slug,
+      t.owner_user_id,
+      t.clerk_org_id,
+      (select count(*) from stations s where s.tenant_id = t.id) as stations,
+      (select count(*) from vehicles v where v.tenant_id = t.id) as vehicles,
+      (select count(*) from rentals r where r.tenant_id = t.id) as rentals,
+      (select count(*) from memberships m where m.tenant_id = t.id) as members
+    from tenants t
+    order by t.id
+  `);
+
+  const rows = ((Array.isArray(result) ? result : (result.rows ?? [])) as Row[]).map((r) => ({
+    id: Number(r.id),
+    name: String(r.name),
+    slug: String(r.slug),
+    ownerUserId: String(r.owner_user_id),
+    clerkOrgId: r.clerk_org_id ? String(r.clerk_org_id) : null,
+    stations: Number(r.stations),
+    vehicles: Number(r.vehicles),
+    rentals: Number(r.rentals),
+    members: Number(r.members),
+  }));
 
   const empty = rows.filter((t) => t.stations === 0 && t.vehicles === 0 && t.rentals === 0);
 
@@ -71,11 +86,13 @@ async function main() {
       .where(eq(customers.clerkUserId, t.ownerUserId));
 
     const verdict =
-      (renter?.n ?? 0) > 0
-        ? 'looks like a renter — has customer rows of their own'
-        : t.members === 1
-          ? 'empty, single member — check before removing'
-          : 'empty, but has staff — probably a real new operator';
+      t.members === 0
+        ? 'orphan — nothing in it and nobody in it'
+        : (renter?.n ?? 0) > 0
+          ? 'looks like a renter — has customer rows of their own'
+          : t.members === 1
+            ? 'empty, single member — check before removing'
+            : 'empty, but has staff — probably a real new operator';
 
     console.log(
       [
