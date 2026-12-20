@@ -2,6 +2,13 @@
   "common": {
     "toggleSidebar": "Toggle Sidebar"
   },
+  "nav": {
+    "reading": "Reading",
+    "fleet": "Fleet",
+    "rentals": "Rentals",
+    "service": "Service",
+    "admin": "Admin"
+  },
   "storefront": {
     "tagline": "Scooter and e-bike rental",
     "findBooking": "Find my booking",

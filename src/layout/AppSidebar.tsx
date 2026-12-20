@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
 import {
@@ -31,10 +32,9 @@ type GroupKey = "reading" | "fleet" | "rentals" | "service" | "admin";
  * Rentals is the trade moving through; Service is the business around it. The
  * grouping is the owner's day, not the schema.
  */
-const navGroups: { key: GroupKey; label: string; items: NavItem[] }[] = [
+const navGroups: { key: GroupKey; items: NavItem[] }[] = [
   {
     key: "reading",
-    label: "Reading",
     items: [
       {
         icon: <GridIcon />,
@@ -49,7 +49,6 @@ const navGroups: { key: GroupKey; label: string; items: NavItem[] }[] = [
   },
   {
     key: "fleet",
-    label: "Fleet",
     items: [
       {
         icon: <BoltIcon />,
@@ -65,7 +64,6 @@ const navGroups: { key: GroupKey; label: string; items: NavItem[] }[] = [
   },
   {
     key: "rentals",
-    label: "Rentals",
     items: [
       {
         icon: <ListIcon />,
@@ -81,7 +79,6 @@ const navGroups: { key: GroupKey; label: string; items: NavItem[] }[] = [
   },
   {
     key: "service",
-    label: "Service",
     items: [
       {
         icon: <WarehouseIcon />,
@@ -97,7 +94,6 @@ const navGroups: { key: GroupKey; label: string; items: NavItem[] }[] = [
   },
   {
     key: "admin",
-    label: "Admin",
     items: [
       {
         icon: <PlugInIcon />,
@@ -167,6 +163,7 @@ function AscendryMark() {
 
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
+  const tNav = useTranslations("nav");
   const pathname = usePathname();
   const open = isExpanded || isHovered || isMobileOpen;
   const [counts, setCounts] = useState<Counts>({});
@@ -382,7 +379,7 @@ const AppSidebar: React.FC = () => {
                 open ? "justify-start" : "lg:justify-center"
               }`}
             >
-              {open ? group.label : <HorizontaLDots />}
+              {open ? tNav(group.key) : <HorizontaLDots />}
             </h2>
             {renderMenuItems(group.items, group.key)}
           </div>

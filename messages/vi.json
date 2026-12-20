@@ -2,6 +2,13 @@
   "common": {
     "toggleSidebar": "Ẩn/hiện thanh bên"
   },
+  "nav": {
+    "reading": "Báo cáo",
+    "fleet": "Đội xe",
+    "rentals": "Cho thuê",
+    "service": "Dịch vụ",
+    "admin": "Quản trị"
+  },
   "storefront": {
     "tagline": "Cho thuê xe máy điện và xe đạp điện",
     "findBooking": "Tìm đơn đặt của tôi",
