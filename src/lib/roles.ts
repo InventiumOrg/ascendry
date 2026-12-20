@@ -5,6 +5,20 @@
  * there is no precedence to work out when two roles disagree about the same
  * screen. One role, one set of assignments.
  *
+ * ## All five are operator-side. A renter has none
+ *
+ * Every role here belongs to somebody who works for a rental business, and a
+ * `Principal` only exists for somebody with a `memberships` row. A renter is the
+ * other audience: they hold a Clerk account, no membership, no tenant and no
+ * role, and their rentals are `customers` rows inside the shops they rented
+ * from. There is deliberately no sixth role for them — a renter is not a weaker
+ * kind of staff, and giving them one would put them in a tenant.
+ *
+ * "No membership" therefore means *renter*, not *broken*. It used to mean
+ * "create a business for this person", which made every renter who signed up the
+ * owner-admin of a tenant called "My business" (issue #2). Founding a business
+ * is now `registerOperator`, from the form at `/start`.
+ *
  * ## Where a role lives
  *
  * In Clerk's `publicMetadata` on the user, not in Clerk Organizations.

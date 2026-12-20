@@ -3,13 +3,14 @@ import type { Metadata } from 'next';
 
 import { Money } from '@/components/common/Money';
 import { Empty, Panel } from '@/components/common/Panel';
+import RateNote from '@/components/common/RateNote';
 import { FlowChip, RentalStatusChip } from '@/components/common/StatusChip';
 import { When, describeGap } from '@/components/common/When';
 import { claim } from '@/app/actions/account';
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
-import { requireScreenPrincipal } from '@/lib/data-server';
-import { customerForUser, getCustomer } from '@/server/customers';
-import { listRentals } from '@/server/rentals';
+import { requireRenterUserId } from '@/lib/data-server';
+import { customerRecordsForUser } from '@/server/customers';
+import { rentalsForUser } from '@/server/rentals';
 
 export const metadata: Metadata = {
   title: 'My rentals · Ascendry',
@@ -17,39 +18,44 @@ export const metadata: Metadata = {
 };
 
 /**
- * A signed-in renter's own rentals.
+ * A signed-in renter's own rentals, from every business they rented from.
  *
- * Reached through the signed-in shell because that is where a session lives,
- * but it is a *customer's* page: the figures are what they owe, not what the
- * business earned. Somebody who booked as a guest and signed up afterwards
- * claims those bookings with the reference and the phone number they used —
- * both, so a reference overheard once is not enough on its own.
+ * This is a *customer's* page: the figures are what they owe, not what the
+ * business earned. It asks for a Clerk user id and not a `Principal`, because a
+ * renter is a member of nobody's business — the version that asked for one read
+ * `customerForUser(principal.tenantId, …)` against a tenant invented for the
+ * renter on their way in, and could only ever answer "nothing linked" (issue
+ * #2).
+ *
+ * Somebody who booked as a guest and signed up afterwards claims those bookings
+ * with the reference and the phone number they used — both, so a reference
+ * overheard once is not enough on its own.
  */
 export default async function MyRentalsPage() {
-  const principal = await requireScreenPrincipal();
-  // Two reads rather than one: `customerForUser` answers "which record is
-  // mine", and the record itself carries the phone number this page names.
-  const customerId = await customerForUser(principal.tenantId, principal.userId);
-  const [customer, rentals] = await Promise.all([
-    customerId ? getCustomer(principal, customerId) : Promise.resolve(null),
-    customerId
-      ? listRentals(principal, { customerId, limit: 100 })
-      : Promise.resolve([]),
+  const userId = await requireRenterUserId();
+
+  // Two reads rather than one: the rentals, and the customer records behind
+  // them, which carry the phone numbers this page names.
+  const [records, rentals] = await Promise.all([
+    customerRecordsForUser(userId),
+    rentalsForUser(userId),
   ]);
+
+  const phones = [...new Set(records.map((r) => r.phone).filter(Boolean))];
 
   const now = new Date();
   const live = rentals.filter((r) => ['requested', 'confirmed', 'out'].includes(r.status));
   const past = rentals.filter((r) => !['requested', 'confirmed', 'out'].includes(r.status));
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <div className="space-y-5">
       <header>
         <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
           My rentals
         </h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-          {customer
-            ? `Everything booked under ${customer.phone}.`
+          {phones.length > 0
+            ? `Everything booked under ${phones.join(' and ')}.`
             : 'Nothing is linked to this account yet.'}
         </p>
       </header>
@@ -80,6 +86,17 @@ export default async function MyRentalsPage() {
                       </div>
                       <p className="mt-1 text-theme-sm text-gray-900 dark:text-white">
                         {rental.plate ?? rental.vehicleTypeName} · {rental.stationName}
+                      </p>
+                      {/* Which shop. A renter holding rentals at two businesses
+                          has no other way to tell these rows apart. */}
+                      <p className="mt-0.5 text-theme-xs text-gray-600 dark:text-gray-400">
+                        {rental.tenantSlug ? (
+                          <Link href={`/s/${rental.tenantSlug}`} className="hover:underline">
+                            {rental.tenantName}
+                          </Link>
+                        ) : (
+                          rental.tenantName
+                        )}
                       </p>
                       <p className="mt-0.5 font-mono text-[11px] text-gray-600 tabular dark:text-gray-400">
                         <When at={rental.startAt} /> → <When at={rental.dueAt} />
@@ -125,6 +142,7 @@ export default async function MyRentalsPage() {
                 <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                   <th className="px-5 py-2.5 font-normal">Reference</th>
                   <th className="px-5 py-2.5 font-normal">Machine</th>
+                  <th className="px-5 py-2.5 font-normal">Shop</th>
                   <th className="px-5 py-2.5 font-normal">When</th>
                   <th className="px-5 py-2.5 font-normal">State</th>
                   <th className="px-5 py-2.5 text-right font-normal">Paid</th>
@@ -147,6 +165,9 @@ export default async function MyRentalsPage() {
                     <td className="px-5 py-2.5 text-theme-sm">
                       {rental.plate ?? rental.vehicleTypeName}
                     </td>
+                    <td className="px-5 py-2.5 text-theme-xs text-gray-600 dark:text-gray-400">
+                      {rental.tenantName}
+                    </td>
                     <td className="px-5 py-2.5 text-theme-xs">
                       <When at={rental.startAt} mode="date" />
                     </td>
@@ -163,6 +184,8 @@ export default async function MyRentalsPage() {
           </div>
         )}
       </Panel>
+
+      {rentals.length > 0 && <RateNote />}
 
       <Panel
         title="Claim a guest booking"

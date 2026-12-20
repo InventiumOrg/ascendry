@@ -75,6 +75,13 @@ Clerk, so seeded tenants can never have real organizations.
 
 ## Bootstrap, and the race we found in production
 
+> **Amended 2026-12-20 by `docs/decisions/0001-renter-and-operator-accounts.md`.**
+> The sequence below is unchanged and still lives in `createTenantForOwner`, but
+> it is no longer reached on first sign-in. Creating a tenant for whoever
+> arrived made every renter the owner-admin of a business (issue #2), which
+> contradicted this document's own line 50. Registration now runs from the form
+> at `/start`, and the advisory lock still serialises a double submit.
+
 First sign-in logged three `duplicate key value violates unique constraint
 "tenants_slug_idx"` errors on 2026-12-13: layout and page each called
 `requireScreenPrincipal`, nothing memoised it, and four renders tried to create

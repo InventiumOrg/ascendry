@@ -46,7 +46,7 @@ export function PublicHeader({
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
           {authed ? (
             <Link
-              href="/dashboard"
+              href="/go"
               className="flex h-9 items-center rounded-sm bg-gray-50 px-3 text-[13px] font-semibold text-brand-900 transition-colors hover:bg-white sm:px-4"
             >
               Open the app
@@ -100,7 +100,7 @@ export function PublicFooter({
           </Link>
           {authed ? (
             <Link
-              href="/dashboard"
+              href="/go"
               className="text-theme-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
             >
               Open the app

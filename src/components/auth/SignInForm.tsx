@@ -25,7 +25,7 @@ export default function SignInForm() {
   // Redirect if already signed in
   React.useEffect(() => {
     if (isSignedIn) {
-      router.push('/dashboard');
+      router.push('/go');
     }
   }, [isSignedIn, router]);
 
@@ -45,7 +45,7 @@ export default function SignInForm() {
 
       if (result.status === "complete") {
         await setActive({ session: result.createdSessionId });
-        router.push('/dashboard');
+        router.push('/go');
       } else {
         setError("Sign in failed. Please check your credentials.");
       }
@@ -68,7 +68,7 @@ export default function SignInForm() {
       await signIn.authenticateWithRedirect({
         strategy: provider,
         redirectUrl: "/sso-callback",
-        redirectUrlComplete: "/dashboard",
+        redirectUrlComplete: "/go",
       });
     } catch (err: any) {
       console.error("OAuth sign in error:", err);

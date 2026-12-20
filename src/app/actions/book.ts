@@ -13,6 +13,7 @@ import { revalidatePath } from 'next/cache';
 import { upsertByPhone } from '@/server/customers';
 import { tenantBySlug } from '@/server/principal';
 import { request, type RequestResult } from '@/server/rentals';
+import { currentUserId } from '@/server/session';
 
 export type BookResult =
   | { ok: true; reference: string; priceCents: number; deliveryFeeCents: number; depositCents: number }
@@ -73,10 +74,23 @@ export async function book(form: FormData): Promise<BookResult> {
   // The customer record is created or matched before the rental, because the
   // rental cannot exist without one and a phone number is the only identity a
   // guest booking has.
+  //
+  // If the person booking happens to be signed in, the record is attached to
+  // their account here. It is the cheapest moment to do it — the session is
+  // right there — and skipping it was half of issue #2: a renter could book
+  // while signed in and still find nothing on their rentals page, because
+  // nothing had ever written `clerk_user_id`. They then had to "claim" a
+  // booking they had just made themselves.
+  //
+  // Still optional, and the storefront stays public: most renters are tourists
+  // renting once, and an account in front of a booking loses the booking.
+  const clerkUserId = await currentUserId();
+
   const customerId = await upsertByPhone(tenant.id, {
     name,
     phone,
     email: text(form, 'email'),
+    clerkUserId,
   });
   if (!customerId) return { ok: false, message: 'Could not record who is booking' };
 

@@ -12,8 +12,8 @@ export default function SSOCallback() {
   useEffect(() => {
     const handleCallback = async () => {
       try {
-        await handleRedirectCallback({ signInFallbackRedirectUrl: '/dashboard' });
-        router.push('/dashboard');
+        await handleRedirectCallback({ signInFallbackRedirectUrl: '/go' });
+        router.push('/go');
       } catch (error) {
         console.error('SSO callback error:', error);
         router.push('/sign-in?error=sso_failed');

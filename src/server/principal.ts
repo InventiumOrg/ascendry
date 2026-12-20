@@ -150,18 +150,26 @@ export async function principalFor(
  * The membership check comes first: calling this twice for the same user would
  * otherwise leave them owning two tenants and seeing neither properly.
  *
+ * ## Who calls this
+ *
+ * `registerOperator`, from the create-your-business form at `/start`, and
+ * nothing else. It used to be reached from `requireScreenPrincipal` on arrival
+ * at any signed-in screen, which made a business out of every renter who made an
+ * account (issue #2); see `docs/decisions/0001-renter-and-operator-accounts.md`.
+ *
  * ## Why there is a lock
  *
  * Checking and then inserting is not enough, and production proved it. On the
  * first sign-in of 2026-12-13 the admin layout and the dashboard page each
- * called `requireScreenPrincipal`, nothing memoised it, and four renders raced:
- * all four found no membership, all four inserted the same tenant, one
- * committed and the rest logged
+ * called `requireScreenPrincipal` — which created a tenant back then — nothing
+ * memoised it, and four renders raced: all four found no membership, all four
+ * inserted the same tenant, one committed and the rest logged
  * `duplicate key value violates unique constraint "tenants_slug_idx"`.
  *
  * `pg_advisory_xact_lock` makes the window a queue instead. The lock is keyed on
  * the user id and released when the transaction ends, so the second caller waits,
- * re-reads, and finds the tenant the first one made.
+ * re-reads, and finds the tenant the first one made. Only one caller is left to
+ * race — a double-submitted form — and it is still the cheapest guard available.
  *
  * The Clerk organization is created **after** the commit, never inside the
  * transaction: a network round trip while holding a pool connection is the shape

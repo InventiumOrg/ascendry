@@ -17,7 +17,9 @@
     "db:studio": "drizzle-kit studio",
     "db:reset": "tsx src/db/seed.ts --reset",
     "db:purge-documents": "tsx scripts/purge-documents.ts",
+    "db:renter-tenants": "tsx scripts/renter-tenants.ts",
     "db:verify": "tsx scripts/verify-data-layer.ts",
+    "db:verify-renter-split": "tsx scripts/verify-renter-split.ts",
     "db:verify-lifecycle": "tsx scripts/verify-lifecycle.ts"
   },
   "dependencies": {
