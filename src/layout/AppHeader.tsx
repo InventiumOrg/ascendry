@@ -1,5 +1,6 @@
 "use client";
 import CurrencyToggleButton from "@/components/common/CurrencyToggleButton";
+import LanguageToggleButton from "@/components/common/LanguageToggleButton";
 import RateNote from "@/components/common/RateNote";
 import TenantBadge from "@/components/common/TenantBadge";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
@@ -7,10 +8,12 @@ import NotificationDropdown from "@/components/header/NotificationDropdown";
 import UserDropdown from "@/components/header/UserDropdown";
 import { useSidebar } from "@/context/SidebarContext";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
+  const t = useTranslations("common");
 
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
 
@@ -32,7 +35,7 @@ const AppHeader: React.FC = () => {
           <button
             className="z-99999 h-10 w-10 items-center justify-center rounded-md border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-white/5 lg:flex lg:h-10 lg:w-10 lg:border"
             onClick={handleToggle}
-            aria-label="Toggle Sidebar"
+            aria-label={t("toggleSidebar")}
           >
             {isMobileOpen ? (
               <svg
@@ -108,6 +111,7 @@ const AppHeader: React.FC = () => {
             {/* Which currency every amount on the page is read in, and — when
                 that is đồng — the rate it was converted at. The note sits
                 beside the control that caused the conversion. */}
+            <LanguageToggleButton />
             <CurrencyToggleButton />
             <RateNote className="hidden max-w-[22rem] lg:block" />
 

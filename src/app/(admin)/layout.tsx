@@ -1,10 +1,14 @@
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages } from 'next-intl/server';
 import React from 'react';
 
 import { CurrencyProvider } from '@/context/CurrencyContext';
+import { LocaleProvider } from '@/context/LocaleContext';
 import { TenantProvider } from '@/context/TenantContext';
 import { readCurrency } from '@/lib/currency-cookie';
 import { requireScreenPrincipal } from '@/lib/data-server';
 import { getRate } from '@/lib/exchange-rate';
+import { readLocale } from '@/lib/locale-cookie';
 import { tenantOf } from '@/server/principal';
 
 import AdminShell from './AdminShell';
@@ -21,7 +25,7 @@ import AdminShell from './AdminShell';
 export const dynamic = 'force-dynamic';
 
 /**
- * Resolves the currency and the rate for every signed-in screen.
+ * Resolves the currency, rate, and language for every signed-in screen.
  *
  * It sits here and not in the root layout on purpose. Reading `cookies()` opts
  * a subtree out of static rendering, and in the root layout that was the whole
@@ -30,9 +34,9 @@ export const dynamic = 'force-dynamic';
  * are behind a session and dynamic regardless, so the cost lands where it was
  * already being paid.
  *
- * Both are resolved here rather than in the client, so the first paint is
- * already in the right currency; a client that looked either up would render
- * dollars for one frame and then flip every figure on the page.
+ * All three are resolved here rather than in the client, so the first paint is
+ * already correct; a client that looked any of them up would render in
+ * dollars and English for one frame and then flip.
  */
 export default async function AdminLayout({
   children,
@@ -55,10 +59,12 @@ export default async function AdminLayout({
   // The tenant's own row is fetched alongside the two preference reads: the
   // principal already names the tenant, so this only adds the business name
   // the header shows, and it does not gate the others.
-  const [currency, rate, tenant] = await Promise.all([
+  const [currency, rate, tenant, locale, messages] = await Promise.all([
     readCurrency(),
     getRate(),
     tenantOf(principal),
+    readLocale(),
+    getMessages(),
   ]);
 
   return (
@@ -71,9 +77,13 @@ export default async function AdminLayout({
         role: principal.role,
       }}
     >
-      <CurrencyProvider initialCurrency={currency} rate={rate}>
-        <AdminShell>{children}</AdminShell>
-      </CurrencyProvider>
+      <NextIntlClientProvider locale={locale} messages={messages}>
+        <LocaleProvider initialLocale={locale}>
+          <CurrencyProvider initialCurrency={currency} rate={rate}>
+            <AdminShell>{children}</AdminShell>
+          </CurrencyProvider>
+        </LocaleProvider>
+      </NextIntlClientProvider>
     </TenantProvider>
   );
 }
