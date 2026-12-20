@@ -108,12 +108,20 @@ export async function upsertByPhone(
 
   if (phone) {
     const [existing] = await db
-      .select({ id: customers.id })
+      .select({ id: customers.id, clerkUserId: customers.clerkUserId })
       .from(customers)
       .where(and(eq(customers.tenantId, tenantId), eq(customers.phone, phone)))
       .limit(1);
 
     if (existing) {
+      // An account is attached only to a record that has none. Re-pointing a
+      // row that already belongs to somebody would hand one person's rental
+      // history to another, and a phone number typed into a public booking form
+      // is not proof of anything: a renter who mistypes a digit and lands on a
+      // stranger's record must not inherit it. Claiming an existing record is
+      // `claimCustomer`, which asks for the reference as well.
+      const attach = input.clerkUserId && existing.clerkUserId === null;
+
       // Keep the record current without overwriting what is there with blanks.
       await db
         .update(customers)
@@ -121,7 +129,7 @@ export async function upsertByPhone(
           ...(input.name.trim() ? { name: input.name.trim() } : {}),
           ...(input.email ? { email: input.email.trim() } : {}),
           ...(input.country ? { country: input.country } : {}),
-          ...(input.clerkUserId ? { clerkUserId: input.clerkUserId, isGuest: false } : {}),
+          ...(attach ? { clerkUserId: input.clerkUserId, isGuest: false } : {}),
         })
         .where(eq(customers.id, existing.id));
       return existing.id;
@@ -171,17 +179,23 @@ export async function claimCustomer(
   return updated.length > 0;
 }
 
-/** The customer behind a signed-in renter, within one operator's records. */
-export async function customerForUser(
-  tenantId: number,
+/**
+ * Every customer record a signed-in renter holds, across all businesses.
+ *
+ * This replaces `customerForUser(tenantId, userId)`, which asked the question
+ * with a tenant in it. A renter is a member of no tenant, so the only tenant
+ * their session could supply was the one wrongly created for them, and the
+ * answer was always "no record" (issue #2). The renter's Clerk id is the scope
+ * on its own: it matches only rows a business has already attached to this
+ * account.
+ */
+export async function customerRecordsForUser(
   clerkUserId: string,
-): Promise<number | null> {
-  const [row] = await db
-    .select({ id: customers.id })
+): Promise<{ id: number; tenantId: number; phone: string }[]> {
+  return db
+    .select({ id: customers.id, tenantId: customers.tenantId, phone: customers.phone })
     .from(customers)
-    .where(and(eq(customers.tenantId, tenantId), eq(customers.clerkUserId, clerkUserId)))
-    .limit(1);
-  return row?.id ?? null;
+    .where(eq(customers.clerkUserId, clerkUserId));
 }
 
 export async function updateCustomer(

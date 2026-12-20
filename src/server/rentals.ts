@@ -33,6 +33,7 @@ import {
   rentalEvents,
   rentals,
   stations,
+  tenants,
   vehicleTypes,
   vehicles,
 } from '@/db/schema';
@@ -230,6 +231,52 @@ export async function rentalByReference(reference: string): Promise<Rental | nul
     .where(eq(rentals.reference, reference.trim().toUpperCase()))
     .limit(1)) as Rental[];
   return rows[0] ?? null;
+}
+
+/** A renter's own rental, with the business it was taken from named. */
+export type RenterRental = Rental & { tenantName: string; tenantSlug: string };
+
+/**
+ * Every rental a signed-in renter holds, across every business they rented from.
+ *
+ * No `Principal`, and deliberately not scoped by tenant. A renter is not a
+ * member of anybody's business, and their rentals are spread across whichever
+ * shops they used — a tourist who rents in Da Nang and then in Hoi An has rows
+ * in two tenants. Scoping this by a tenant is exactly the mistake issue #2
+ * reports: the renter's own auto-created tenant held none of their rentals, so
+ * their rentals page was permanently empty.
+ *
+ * The scope is `customers.clerk_user_id`, which is the renter's own identity and
+ * the tightest filter available: it can only ever return rows a shop attached to
+ * *this* account, either because they were signed in when they booked or because
+ * they claimed the booking afterwards with its reference and phone number.
+ */
+export async function rentalsForUser(
+  clerkUserId: string,
+  limit = 100,
+): Promise<RenterRental[]> {
+  const rows = (await base()
+    .where(eq(customers.clerkUserId, clerkUserId))
+    .orderBy(desc(rentals.createdAt))
+    .limit(limit)) as Rental[];
+
+  if (rows.length === 0) return [];
+
+  // The business names in one query rather than one per rental. Only the name
+  // and the storefront slug: those are what the storefront already publishes,
+  // and a renter has no claim on anything else of the operator's row.
+  const names = await db
+    .select({ id: tenants.id, name: tenants.name, slug: tenants.slug })
+    .from(tenants)
+    .where(inArray(tenants.id, [...new Set(rows.map((r) => r.tenantId))]));
+
+  const byId = new Map(names.map((t) => [t.id, t]));
+
+  return rows.map((r) => ({
+    ...r,
+    tenantName: byId.get(r.tenantId)?.name ?? 'Unknown business',
+    tenantSlug: byId.get(r.tenantId)?.slug ?? '',
+  }));
 }
 
 export type RentalEvent = {

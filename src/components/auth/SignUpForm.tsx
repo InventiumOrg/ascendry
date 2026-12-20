@@ -28,7 +28,7 @@ export default function SignUpForm() {
   // Redirect if already signed in
   React.useEffect(() => {
     if (isSignedIn) {
-      router.push('/dashboard');
+      router.push('/go');
     }
   }, [isSignedIn, router]);
 
@@ -50,7 +50,7 @@ export default function SignUpForm() {
 
       if (result.status === "complete") {
         await setActive({ session: result.createdSessionId });
-        router.push('/dashboard');
+        router.push('/go');
         return;
       }
 
@@ -97,7 +97,7 @@ export default function SignUpForm() {
 
       if (result.status === "complete") {
         await setActive({ session: result.createdSessionId });
-        router.push('/dashboard');
+        router.push('/go');
       } else {
         setError("Verification failed. Please check your code.");
       }
@@ -120,7 +120,7 @@ export default function SignUpForm() {
       await signUp.authenticateWithRedirect({
         strategy: provider,
         redirectUrl: "/sso-callback",
-        redirectUrlComplete: "/dashboard",
+        redirectUrlComplete: "/go",
       });
     } catch (err: any) {
       console.error("OAuth sign up error:", err);

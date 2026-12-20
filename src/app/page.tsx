@@ -1,8 +1,8 @@
-import { auth } from '@clerk/nextjs/server';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import LandingRecord from '@/components/landing/LandingRecord';
+import { homeForSession } from '@/server/session';
 
 export const metadata: Metadata = {
   title: 'Ascendry — hand out a scooter, availability follows by itself',
@@ -14,12 +14,16 @@ export const metadata: Metadata = {
  * The landing record is the only marketing surface of this app.
  *
  * An authenticated visitor never sees it: the session resolves on the server
- * and redirects to the dashboard before any HTML is sent, which also means an
- * anonymous visitor gets the record itself in the first response rather than a
- * spinner waiting for Clerk to load on the client.
+ * and redirects to whichever home they have before any HTML is sent, which also
+ * means an anonymous visitor gets the record itself in the first response
+ * rather than a spinner waiting for Clerk to load on the client.
+ *
+ * Which home is `homeForSession`'s answer, not `/dashboard`. A renter sent to
+ * the operator console is issue #2, and this page was one of the five places
+ * that sent them there.
  */
 export default async function HomePage() {
-  const { userId } = await auth();
-  if (userId) redirect('/dashboard');
+  const home = await homeForSession();
+  if (home !== '/sign-in') redirect(home);
   return <LandingRecord />;
 }

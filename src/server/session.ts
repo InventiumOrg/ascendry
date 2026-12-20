@@ -62,21 +62,48 @@ export async function requirePrincipal(): Promise<Principal> {
 }
 
 /**
- * The principal for a signed-in user, creating their tenant on first arrival.
+ * Register the signed-in user as an operator, creating their business.
  *
- * This is the registration step from IM-44, and it runs on first *use* rather
- * than inside the sign-up form. A webhook or a form handler can be missed —
- * the browser closes, the request fails — and a user with no tenant is a user
- * who cannot see anything and cannot fix it themselves. Doing it here means the
- * tenant exists by the time the first screen renders, whatever route they
- * arrived by.
+ * This replaces `ensurePrincipal`, which created a tenant for *anybody* who
+ * reached a signed-in screen. That made a renter — a tourist who booked a
+ * scooter and then made an account — the owner-admin of a business called "My
+ * business", which is the defect issue #2 reports. `plan.md:45` records that a
+ * renter may hold an account, and `plan-clerk-orgs.md:50` records that renters
+ * hold personal accounts with no organization; neither is true if signing in is
+ * the same act as founding a company.
+ *
+ * So registration is now explicit and has a name attached: it runs from the
+ * create-your-business form at `/start` and nowhere else. The cost is that an
+ * operator has one extra screen to pass; the benefit is that "has a membership"
+ * means somebody said they run a rental business.
+ *
+ * Idempotent: a user who already has a membership gets it back untouched, so a
+ * double submit cannot make a second business.
  */
-export async function ensurePrincipal(businessName?: string): Promise<Principal> {
+export async function registerOperator(businessName?: string): Promise<Principal> {
   const { userId } = await auth();
   if (!userId) throw new NotAuthorizedError('Not signed in');
 
   const existing = await principalFor(userId);
   if (existing) return existing;
 
-  return createTenantForOwner(userId, businessName ?? 'My business');
+  return createTenantForOwner(userId, businessName ?? 'My rental business');
+}
+
+/**
+ * Which home this session has: operator console, renter page, or sign-in.
+ *
+ * One answer in one place, because every post-authentication redirect used to
+ * name `/dashboard` literally — the sign-in form, the sign-up form, the SSO
+ * callback, the landing page and the public header all did — and a renter sent
+ * to `/dashboard` is the whole bug. The resolver at `/go` is the only thing
+ * that should hard-code a destination.
+ */
+export async function homeForSession(): Promise<
+  '/sign-in' | '/dashboard' | '/account/rentals'
+> {
+  const { userId, orgId } = await auth();
+  if (!userId) return '/sign-in';
+  const principal = await principalFor(userId, orgId);
+  return principal ? '/dashboard' : '/account/rentals';
 }
