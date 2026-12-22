@@ -1,0 +1,18 @@
+{
+  "common": {
+    "toggleSidebar": "Ẩn/hiện thanh bên"
+  },
+  "nav": {
+    "reading": "Báo cáo",
+    "fleet": "Đội xe",
+    "rentals": "Cho thuê",
+    "service": "Dịch vụ",
+    "admin": "Quản trị"
+  },
+  "storefront": {
+    "tagline": "Cho thuê xe máy điện và xe đạp điện",
+    "findBooking": "Tìm đơn đặt của tôi",
+    "whatsFree": "Xe còn trống",
+    "footerNote": "Đặt chỗ ở đây không thu tiền trước. Trạm xác nhận xe cho bạn và bạn thanh toán khi nhận xe — số tiền cần trả hiện trước khi đặt và lại trên trang đặt chỗ của bạn."
+  }
+}

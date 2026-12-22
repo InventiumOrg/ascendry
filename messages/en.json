@@ -1,0 +1,18 @@
+{
+  "common": {
+    "toggleSidebar": "Toggle Sidebar"
+  },
+  "nav": {
+    "reading": "Reading",
+    "fleet": "Fleet",
+    "rentals": "Rentals",
+    "service": "Service",
+    "admin": "Admin"
+  },
+  "storefront": {
+    "tagline": "Scooter and e-bike rental",
+    "findBooking": "Find my booking",
+    "whatsFree": "What's free",
+    "footerNote": "Booking here does not take a payment. The station confirms your machine and you settle up when you collect it — what is due is shown before you book and again on your booking page."
+  }
+}
