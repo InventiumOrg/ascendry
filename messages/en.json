@@ -2,6 +2,20 @@
   "common": {
     "toggleSidebar": "Toggle Sidebar"
   },
+  "errors": {
+    "BAD_WINDOW": "from and to must be a valid window",
+    "BOOKING_NAME_PHONE_REQUIRED": "A booking needs a name and a phone number",
+    "OPERATOR_NOT_FOUND": "No such operator",
+    "OPERATOR_REQUIRED": "operator is required",
+    "POSITION_INGEST_NOT_CONFIGURED": "Position ingest is not configured on this deployment",
+    "STATION_AND_MACHINE_REQUIRED": "Choose a station and a machine",
+    "TAG_BAD_TOKEN": "Bad token",
+    "TAG_COORDINATES_REFUSED": "Coordinates refused",
+    "TAG_UNKNOWN": "Unknown tag",
+    "TIME_REQUIRED": "Choose when you want it",
+    "WEBHOOK_HANDLER_FAILED": "Handler failed",
+    "WEBHOOK_SIGNATURE_FAILED": "Signature verification failed"
+  },
   "nav": {
     "reading": "Reading",
     "fleet": "Fleet",
