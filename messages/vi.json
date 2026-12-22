@@ -14,5 +14,417 @@
     "findBooking": "Tìm đơn đặt của tôi",
     "whatsFree": "Xe còn trống",
     "footerNote": "Đặt chỗ ở đây không thu tiền trước. Trạm xác nhận xe cho bạn và bạn thanh toán khi nhận xe — số tiền cần trả hiện trước khi đặt và lại trên trang đặt chỗ của bạn."
+  },
+  "landing": {
+    "meta": {
+      "title": "Ascendry — giao xe cho khách, số xe trống tự cập nhật",
+      "description": "Ascendry theo dõi xe nào đang ở đâu, xe nào còn trống để cho thuê và xe nào thu về bao nhiêu. Vị trí lấy từ một sổ ghi chỉ thêm, nên mỗi ghim trên bản đồ đều truy ngược được về lần ghi đã đặt nó ở đó."
+    },
+    "chrome": {
+      "openApp": "Mở ứng dụng",
+      "signIn": "Đăng nhập",
+      "createAccount": "Tạo tài khoản",
+      "pricing": "Bảng giá"
+    },
+    "nav": {
+      "label": "Các mục trong trang này",
+      "track": "Theo dõi xe",
+      "rent": "Cho thuê",
+      "plan": "Năng lực",
+      "pricing": "Bảng giá"
+    },
+    "hero": {
+      "title": "Giao xe cho khách. Số xe còn trống tự cập nhật.",
+      "body": "Ascendry giữ cho đội xe và số tiền thu về luôn khớp nhau. Mỗi xe có một vị trí được ghi lại, mỗi lượt thuê là một chuỗi sự kiện được ghi lại, và không ai phải gõ tay con số nào.",
+      "createAccount": "Tạo tài khoản",
+      "seePricing": "Xem bảng giá",
+      "haveAccount": "Đã có tài khoản?",
+      "signIn": "Đăng nhập"
+    },
+    "preview": {
+      "free": "Còn trống",
+      "onRoad": "Đang chạy",
+      "overdueNow": "Đang trễ hẹn",
+      "inShop": "Đang sửa",
+      "mapNote": "Đội xe mẫu · mỗi ghim mang theo lần định vị gần nhất của nó",
+      "machineLine": "{model} · {renter}",
+      "lastFix": "Định vị gần nhất {fix}",
+      "rows": {
+        "m1": { "renter": "mã X6QANT", "delta": "Trễ 1g 42p", "fix": "4 phút trước · thẻ từ" },
+        "m2": { "renter": "mã K2WPLD", "delta": "Trễ 18p", "fix": "12 phút trước · thẻ từ" },
+        "m3": { "renter": "mã M9TRZB", "delta": "Đến hạn sau 18p", "fix": "2 phút trước · thẻ từ" },
+        "m4": { "renter": "mã P4LSVC", "delta": "Còn 3g 05p · 84%", "fix": "1 phút trước · thẻ từ" },
+        "m5": { "renter": "mã T8HQRM", "delta": "Còn 6g 40p", "fix": "41 phút trước · trạm" }
+      }
+    },
+    "track": {
+      "title": "Vị trí là một lần ghi, không phải phỏng đoán.",
+      "body": "Vị trí của một xe là dòng mới nhất trong sổ chỉ thêm, nên mỗi ghim đều truy ngược được về lần ghi đã đặt nó ở đó — kèm nguồn báo về và báo cách đây bao lâu. Một lần định vị đã cũ thì nói rõ là cũ, chứ không lặng lẽ đứng thay cho sự thật.",
+      "columns": {
+        "plate": "Biển số",
+        "source": "Nguồn",
+        "accuracy": "Sai số",
+        "age": "Cách đây"
+      },
+      "rows": {
+        "t1": { "source": "Thẻ từ", "accuracy": "6 m", "age": "1 phút" },
+        "t2": { "source": "Thẻ từ", "accuracy": "8 m", "age": "2 phút" },
+        "t3": { "source": "Thẻ từ", "accuracy": "11 m", "age": "4 phút" },
+        "t4": { "source": "Trạm", "accuracy": "340 m", "age": "41 phút" }
+      },
+      "note": "Dòng cuối bị làm mờ vì lần định vị của nó đã 41 phút và đến từ trạm, không phải từ xe. Dữ liệu mẫu."
+    },
+    "rent": {
+      "title": "Một lượt thuê là chuỗi những gì đã xảy ra với nó.",
+      "body": "Trạng thái không phải một ô ai đó sửa — nó là kết quả gộp của sổ sự kiện. Giao xe, gia hạn, trả trễ: mỗi việc là một dòng, kèm ai làm, lúc nào, và mức xăng hay mức pin lúc đó. Quầy ghi lịch sử; màn hình đọc lại.",
+      "state": "Trễ 1g 42p",
+      "eventLine": "{when} · {note}",
+      "events": {
+        "handedOut": {
+          "word": "Đã giao xe",
+          "when": "Bến Thành · 14 thg 12, 09:12",
+          "note": "4,1 L xăng · đã kiểm bằng lái A1"
+        },
+        "position": {
+          "word": "Đã ghi vị trí",
+          "when": "Thẻ từ · 11:38",
+          "note": "sai số ±11 m"
+        },
+        "dueBack": {
+          "word": "Đến hạn trả",
+          "when": "10:00 · đã lỡ",
+          "note": "phí trễ đang tính 0,75 $/giờ"
+        }
+      }
+    },
+    "plan": {
+      "title": "Ngày mai còn xe nào là một câu truy vấn, không phải linh cảm.",
+      "body": "Một xe còn trống cho một khung giờ khi không có lượt thuê nào chồng lên, không có phiếu bảo dưỡng nào đang mở, và xe điện thì còn đủ pin để chạy. Một quy tắc, ở một chỗ, trả cùng một con số cho quầy, cho trang đặt xe và cho dự báo.",
+      "scale": "Xe còn trống, bảy ngày tới",
+      "ofMachines": "trên {count, plural, other {# xe}}",
+      "weekStart": "T2",
+      "weekEnd": "CN",
+      "note": "Thứ Năm và thứ Sáu tụt xuống dưới mười xe bạn cần cho một cuối tuần bình thường. Dữ liệu mẫu."
+    },
+    "cta": {
+      "title": "Bắt đầu sổ ghi của riêng bạn.",
+      "body": "Thêm trạm và thêm xe của bạn. Thôi đếm chìa khoá trong ngăn kéo.",
+      "createAccount": "Tạo tài khoản",
+      "seePricing": "Xem bảng giá"
+    },
+    "footer": {
+      "index": "Theo dõi đội xe · cho thuê · tính năng lực",
+      "note": "Mọi con số trên trang này là dữ liệu mẫu, không phải hồ sơ khách hàng"
+    }
+  },
+  "pricing": {
+    "meta": {
+      "title": "Ascendry — bảng giá",
+      "description": "Starter, Growth và Fleet. Mỗi gói nêu rõ bốn giới hạn, kèm biểu đồ cho thấy lúc nào bạn vượt khỏi một gói. Tính theo từng trạm bằng đô la Mỹ, báo giá bằng đồng theo tỷ giá có ghi rõ."
+    },
+    "nav": {
+      "label": "Các mục trong bảng giá này",
+      "charges": "Mức thu",
+      "inclusions": "Gồm những gì",
+      "capacity": "Năng lực",
+      "notClaimed": "Không cam kết",
+      "record": "Trang chủ"
+    },
+    "rates": {
+      "caption": "chi phí bao nhiêu",
+      "note": "Thu bằng đô la Mỹ · ₫ theo tỷ giá ghi trên trang này",
+      "title": "Một gói là một khoảng, không phải một bất ngờ.",
+      "body": "Mỗi gói nêu rõ bốn giới hạn của nó. Bạn thấy giới hạn tới gần trước khi chạm vào, và vượt qua một vạch thì không mất tiền.",
+      "period": "Kỳ thanh toán",
+      "monthly": "Theo tháng",
+      "yearly": "Theo năm · bớt 2 tháng",
+      "currency": "Đơn vị tiền",
+      "noteYearly": "Trả theo năm là trả mười tháng cho mười hai tháng, tính một lần cho mỗi trạm.",
+      "noteConverted": "Thu bằng đô la Mỹ. Quy đổi theo ₫{rate} cho 1 $ {asOf, select, none {} other {, tỷ giá ngày {asOf}}}{placeholder, select, yes { — tỷ giá tạm} other {}}.",
+      "planLabel": "Gói {name}",
+      "defaultPlan": "Gói mặc định",
+      "perEstimate": "Báo giá theo yêu cầu",
+      "perMonth": "/ trạm / tháng",
+      "perYearWithMonthly": "/ trạm / năm · {monthly} / tháng",
+      "noCharge": "không mất phí, không cần thẻ",
+      "debited": "trừ thẻ {amount} / tháng"
+    },
+    "limits": {
+      "stations": "Trạm",
+      "machines": "Xe",
+      "people": "Người dùng",
+      "history": "Lịch sử giữ lại"
+    },
+    "plans": {
+      "starter": {
+        "who": "Một trạm, một người, trọn bộ sổ ghi. Không cần thẻ, không đếm ngày dùng thử.",
+        "cta": "Tạo tài khoản",
+        "aside": "Miễn phí chừng nào bạn còn nằm trong bốn giới hạn đó.",
+        "limits": {
+          "stations": "1",
+          "machines": "15",
+          "people": "2",
+          "history": "90 ngày"
+        }
+      },
+      "growth": {
+        "who": "Nhiều trạm, nhân viên đứng quầy, và tài xế giao xe tới khách.",
+        "cta": "Tạo tài khoản",
+        "aside": "Tính theo từng trạm. Mở hay đóng một trạm thì kỳ sau tính theo đó.",
+        "limits": {
+          "stations": "Tối đa 10",
+          "machines": "Không giới hạn",
+          "people": "Tối đa 25",
+          "history": "Toàn bộ"
+        }
+      },
+      "fleet": {
+        "who": "Nhà cho thuê chạy kênh đối tác, tính năng lực và nhận dữ liệu thẻ từ theo thời gian thực.",
+        "cta": "Tạo tài khoản",
+        "aside": "Tính theo từng trạm, giống Growth. Mọi dòng trong bảng đều có.",
+        "limits": {
+          "stations": "Không giới hạn",
+          "machines": "Không giới hạn",
+          "people": "Không giới hạn",
+          "history": "Toàn bộ + lưu trữ"
+        }
+      }
+    },
+    "rateFields": {
+      "chargedIn": { "label": "Thu bằng", "value": "US$ — ₫ hiện theo tỷ giá" },
+      "chargedPer": { "label": "Tính theo", "value": "Trạm" },
+      "effective": { "label": "Hiệu lực", "value": "Đang áp dụng" },
+      "trial": { "label": "Dùng thử", "value": "Không — Starter chính là bản dùng thử" },
+      "card": { "label": "Cần thẻ", "value": "Chỉ từ Growth trở lên" }
+    },
+    "inclusions": {
+      "caption": "gồm những gì",
+      "note": "Mỗi gói gồm những gì",
+      "title": "Từng dòng một, trong một bảng.",
+      "body": "Ô vuông đặc nghĩa là có, gạch ngang nghĩa là không, và một con số nghĩa là gói giới hạn ở mức đó. Chỗ nào sản phẩm chưa có, dòng đó nói rõ ở cả ba gói thay vì bán nó ở một gói.",
+      "tableCaption": "Mỗi gói gồm những gì. Các giới hạn do trang này viết ra; số tiền là của Clerk.",
+      "line": "Dòng",
+      "included": "Có",
+      "notIncluded": "Không có",
+      "groups": {
+        "fleet": "Đội xe và vị trí",
+        "rentals": "Cho thuê và tiền",
+        "planning": "Lập kế hoạch và đối tác",
+        "people": "Người dùng và hỗ trợ"
+      },
+      "measures": {
+        "oneStation": "1 trạm",
+        "days90": "90 ngày",
+        "full": "Toàn bộ",
+        "fullArchive": "Toàn bộ + lưu trữ",
+        "notWired": "Chưa nối",
+        "two": "2",
+        "upTo25": "Tối đa 25",
+        "unlimited": "Không giới hạn",
+        "bestEffort": "Tuỳ sức",
+        "oneBusinessDay": "1 ngày làm việc",
+        "fourHours": "4 giờ"
+      },
+      "rows": {
+        "positionLedger": {
+          "label": "Sổ vị trí chỉ thêm",
+          "detail": "vị trí của một xe không bao giờ là cột lưu sẵn; nó là dòng mới nhất"
+        },
+        "mapProvenance": {
+          "label": "Bản đồ có nguồn gốc trên từng ghim",
+          "detail": "mỗi ghim nói vị trí lấy bằng cách nào và đã cũ bao lâu"
+        },
+        "magnetIngest": {
+          "label": "Nhận dữ liệu thẻ từ",
+          "detail": "thẻ báo thẳng vào sổ thay vì nhân viên nhập vị trí"
+        },
+        "maintenanceHorizon": {
+          "label": "Lịch bảo dưỡng và xe nằm xưởng",
+          "detail": "tới hạn theo ngày hoặc theo số km, kèm hạn đăng kiểm và bảo hiểm"
+        },
+        "historyKept": {
+          "label": "Lịch sử vị trí giữ lại",
+          "detail": "đọc ngược được hành trình của một xe tới đâu"
+        },
+        "rentalLedger": {
+          "label": "Sổ sự kiện cho thuê chỉ thêm",
+          "detail": "trạng thái là kết quả gộp của các sự kiện, không phải ô ai đó đặt"
+        },
+        "bothFlows": {
+          "label": "Cả hai cách thuê",
+          "detail": "trả trước trực tuyến kèm giấy tờ đã kiểm, hoặc giấy tại quầy"
+        },
+        "delivery": {
+          "label": "Vùng giao xe và phiếu giao",
+          "detail": "miễn phí gần trạm, tính tiền khi xa hơn — một dòng dữ liệu, không phải một nhánh mã"
+        },
+        "idStorage": {
+          "label": "Lưu giấy tờ và bằng lái có mã hoá",
+          "detail": "chỉ giữ bốn số cuối; ảnh tự hết hạn theo lịch"
+        },
+        "renterPayments": {
+          "label": "Khách trả tiền trực tuyến",
+          "detail": "cơ sở dữ liệu có sẵn hình thức trực tuyến; chưa nối cổng thanh toán nào"
+        },
+        "utilisation": {
+          "label": "Hiệu suất và xe nằm không",
+          "detail": "số giờ cho thuê được so với số giờ xe sẵn sàng"
+        },
+        "forecast": {
+          "label": "Dự báo nhu cầu so với số xe",
+          "detail": "trung bình các thứ cùng ngày gần đây, có in rõ lấy mấy tuần"
+        },
+        "rebalancing": {
+          "label": "Danh sách điều chuyển xe",
+          "detail": "cần chuyển xe nào, kèm phép tính đã đề xuất việc đó"
+        },
+        "partners": {
+          "label": "Kênh đối tác",
+          "detail": "khách sạn và homestay đặt hộ khách và chỉ thấy phần họ giới thiệu"
+        },
+        "roles": {
+          "label": "Phân quyền và giới hạn theo trạm",
+          "detail": "năm vai trò, chặn ngay trong truy vấn chứ không chỉ trên màn hình"
+        },
+        "seats": {
+          "label": "Số người được đăng nhập",
+          "detail": "quản trị, nhân viên quầy, tài xế và người liên hệ bên đối tác"
+        },
+        "sso": {
+          "label": "Đăng nhập một lần (SSO)",
+          "detail": "hệ thống định danh của chính bạn, qua Clerk"
+        },
+        "support": {
+          "label": "Hỗ trợ trả lời trong vòng",
+          "detail": "giờ làm việc, Asia/Ho_Chi_Minh"
+        },
+        "selfHost": {
+          "label": "Tự chạy trên hạ tầng của bạn",
+          "detail": "ứng dụng và cơ sở dữ liệu Postgres của nó, trên máy chủ của bạn"
+        },
+        "export": {
+          "label": "Lấy dữ liệu ra, trọn vẹn, bất cứ lúc nào",
+          "detail": "cả hai sổ xuất ra đúng như lúc lưu, mỗi sự kiện một dòng"
+        }
+      }
+    },
+    "capacity": {
+      "caption": "khoảng năng lực",
+      "note": "12 tháng · nhà cho thuê mẫu",
+      "title": "Bạn thấy giới hạn trước khi vượt qua nó.",
+      "body": "Vẫn cách vẽ mà sản phẩm dùng cho số xe trống, nay vẽ cho một gói: xanh lá là phần gói cho, cam là phần bạn thực sự đã ghi, đỏ là tháng bạn vượt qua. Lớn vượt khỏi một gói là điều bạn nhìn thấy tới gần, không phải một dòng trên hoá đơn ngoài dự tính.",
+      "stripLeft": "Nhà cho thuê mẫu · số lần ghi vị trí · 12 tháng",
+      "stripRight": "Đã ghi màu cam · mức gói cho màu xanh lá · chỗ vượt màu đỏ",
+      "monthLabel": "Tháng 12",
+      "readingNow": "6.900",
+      "unit": "lần ghi",
+      "abovePlan": "Vượt gói",
+      "growthIncludes": "Growth cho {bound}",
+      "bound": "6.000 lần ghi / tháng",
+      "crossing": "Tháng 11 · vượt 220 lần ghi",
+      "ceiling": "Gói cho · 6.000 / tháng",
+      "traceTitle": "Số lần ghi vị trí mỗi tháng của một nhà cho thuê mẫu trong mười hai tháng, so với mức 6.000 một tháng mà gói Growth cho. Số lần ghi vượt mức cho ở tháng mười một với 6.220 và đang ở 6.900 trong tháng mười hai, vượt 900.",
+      "axisStart": "Tháng 1",
+      "axisMid": "Tháng 6",
+      "axisEnd": "Tháng 12",
+      "totals": {
+        "included": { "label": "Growth cho", "value": "6.000 / tháng" },
+        "recorded": { "label": "Đã ghi trong tháng 12", "value": "6.900" },
+        "firstCrossing": { "label": "Lần vượt đầu tiên", "value": "Tháng 11" },
+        "charged": { "label": "Thu thêm cho phần vượt", "value": "₫0" }
+      },
+      "footNote": "Vượt một giới hạn mở ra một cuộc trao đổi, không phải một khoản thu thêm."
+    },
+    "questions": {
+      "caption": "câu hỏi về giá",
+      "note": "Trả lời thẳng",
+      "items": {
+        "crossBound": {
+          "q": "Vượt một giới hạn thì sao?",
+          "a": "Bạn thấy nó trên biểu đồ trước khi nó thành chuyện, và màn hình nói rõ bạn vượt giới hạn nào. Không có gì bị cắt và không thu đồng nào nếu bạn chưa chọn gói kế tiếp."
+        },
+        "starterTrial": {
+          "q": "Starter có phải bản dùng thử không?",
+          "a": "Không. Nó không đếm ngày. Nó bị chặn bằng giới hạn: một trạm, mười lăm xe, hai người, chín mươi ngày lịch sử."
+        },
+        "unevenDollars": {
+          "q": "Sao số tiền đô lại lẻ vậy?",
+          "a": "Vì số tiền đồng mới là số chẵn. Clerk chỉ thanh toán bằng đô la Mỹ, nên ₫390.000 được thu thành 15,16 $ theo tỷ giá in trên trang này — báo giá chẵn ở đơn vị bạn đọc, không phải ở đơn vị thẻ bị trừ."
+        },
+        "perPersonOrStation": {
+          "q": "Tôi trả theo người hay theo trạm?",
+          "a": "Theo trạm. Số người bị giới hạn theo gói, nhưng số tiền đi theo số chỗ bạn kinh doanh."
+        },
+        "customerPayments": {
+          "q": "Khách của tôi có trả tiền qua Ascendry không?",
+          "a": "Chưa. Ascendry ghi lại bạn đã thu bao nhiêu và còn nợ bao nhiêu; không có thẻ nào của khách thuê được xử lý ở bất kỳ đâu trong sản phẩm. Gói thuê bao của chính bạn là chuyện khác, và nó đi qua Clerk."
+        },
+        "dataOut": {
+          "q": "Tôi lấy dữ liệu của mình ra được không?",
+          "a": "Được, ở mọi gói kể cả Starter. Cả hai sổ xuất ra đúng như lúc lưu, mỗi sự kiện một dòng, vì đó là hình dạng trung thực duy nhất của chúng."
+        },
+        "selfHost": {
+          "q": "Tôi tự chạy được không?",
+          "a": "Ở gói Fleet. Ứng dụng và cơ sở dữ liệu Postgres của nó là một bản triển khai duy nhất, nên hạ tầng của riêng bạn là một lựa chọn thật chứ không phải một lời hứa."
+        }
+      }
+    },
+    "notClaimed": {
+      "caption": "không cam kết",
+      "note": "Đọc mục này trước khi so sánh",
+      "title": "Bảng giá này không cam kết điều gì.",
+      "body": "Số tiền là thật và Clerk Billing thu đúng số đó. Điều trang này cẩn thận là con số nào mới là sự thật: thẻ của bạn bị trừ bằng đô la Mỹ, và mọi số tiền đồng ở đây là số đô đó quy đổi theo tỷ giá nêu bên trên — viết bằng đúng kiểu chữ in hoa mà sản phẩm dùng cho một mức chuẩn còn thiếu, vì một bảng làm mờ một con số thì không đáng tin ở những con số còn lại.",
+      "tableCaption": "Những điều bảng giá này không khẳng định.",
+      "columns": {
+        "number": "№",
+        "subject": "Mục",
+        "answer": "Câu trả lời",
+        "instead": "Màn hình làm gì thay vào đó"
+      },
+      "rows": {
+        "dong": {
+          "subject": "Các con số tiền đồng",
+          "answer": "Là quy đổi",
+          "note": "Clerk chỉ thanh toán bằng đô la Mỹ; ₫ là số đô theo tỷ giá nêu bên trên"
+        },
+        "limits": {
+          "subject": "Các giới hạn đi kèm",
+          "answer": "Tự viết",
+          "note": "số tiền lấy từ Clerk; bốn giới hạn của mỗi gói vẫn do trang này viết tay"
+        },
+        "subscriptions": {
+          "subject": "Thuê bao của nhà cho thuê",
+          "answer": "Clerk Billing",
+          "note": "thanh toán và thẻ do Clerk lo; Ascendry không lưu thuê bao nào của riêng nó"
+        },
+        "renterPayments": {
+          "subject": "Khách thuê trả tiền trực tuyến",
+          "answer": "Chưa nối",
+          "note": "sổ thanh toán có sẵn hình thức trực tuyến, nhưng chưa cổng nào được nối vào"
+        },
+        "estimates": {
+          "subject": "Yêu cầu báo giá",
+          "answer": "Chưa có hộp thư",
+          "note": "nút Fleet mở trang đăng ký; chưa có gì đọc tới gói mà nó mang theo"
+        },
+        "customers": {
+          "subject": "Khách hàng, logo, câu chuyện thành công",
+          "answer": "Không có",
+          "note": "sản phẩm này chưa có, nên trang này không trưng ra cái nào"
+        }
+      }
+    },
+    "cta": {
+      "ready": "Sẵn sàng khi bạn muốn",
+      "noCard": "Gói miễn phí không cần thẻ",
+      "title": "Bắt đầu trong khoảng.",
+      "body": "Một trạm, một quầy, và trọn bộ sổ ghi bên dưới. Khi có trạm thứ hai, bạn sẽ thấy nó trên biểu đồ trước, rồi quyết định sau.",
+      "startStarter": "Bắt đầu với Starter",
+      "startFleet": "Bắt đầu với Fleet"
+    },
+    "footer": {
+      "index": "Mục lục · RS-01 · RS-02 · RS-03 · RS-04 · NB-01 · SO-02",
+      "note": "Thu bằng đô la Mỹ; các con số tiền đồng là quy đổi"
+    }
   }
 }

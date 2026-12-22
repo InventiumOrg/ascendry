@@ -14,5 +14,417 @@
     "findBooking": "Find my booking",
     "whatsFree": "What's free",
     "footerNote": "Booking here does not take a payment. The station confirms your machine and you settle up when you collect it — what is due is shown before you book and again on your booking page."
+  },
+  "landing": {
+    "meta": {
+      "title": "Ascendry — hand out a scooter, availability follows by itself",
+      "description": "Ascendry tracks where every machine is, what is free to rent and what it earned. Positions come from an append-only ledger, so every pin on the map leads back to the reading that put it there."
+    },
+    "chrome": {
+      "openApp": "Open the app",
+      "signIn": "Sign in",
+      "createAccount": "Create account",
+      "pricing": "Pricing"
+    },
+    "nav": {
+      "label": "Sections of this page",
+      "track": "Tracking",
+      "rent": "Rentals",
+      "plan": "Capacity",
+      "pricing": "Pricing"
+    },
+    "hero": {
+      "title": "Hand out a scooter. Your availability follows by itself.",
+      "body": "Ascendry keeps a rental fleet and the money it makes in agreement. Every machine has a recorded position, every rental is a chain of recorded events, and nobody types a count.",
+      "createAccount": "Create account",
+      "seePricing": "See pricing",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "preview": {
+      "free": "Free to rent",
+      "onRoad": "On the road",
+      "overdueNow": "Overdue now",
+      "inShop": "In the shop",
+      "mapNote": "Sample fleet · every pin carries its own last fix",
+      "machineLine": "{model} · {renter}",
+      "lastFix": "Last fix {fix}",
+      "rows": {
+        "m1": { "renter": "ref X6QANT", "delta": "Overdue 1h 42m", "fix": "4m ago · magnet tag" },
+        "m2": { "renter": "ref K2WPLD", "delta": "Overdue 18m", "fix": "12m ago · magnet tag" },
+        "m3": { "renter": "ref M9TRZB", "delta": "Due in 18m", "fix": "2m ago · magnet tag" },
+        "m4": { "renter": "ref P4LSVC", "delta": "3h 05m left · 84%", "fix": "1m ago · magnet tag" },
+        "m5": { "renter": "ref T8HQRM", "delta": "6h 40m left", "fix": "41m ago · station" }
+      }
+    },
+    "track": {
+      "title": "A position is a reading, not a guess.",
+      "body": "A machine's location is the latest row of an append-only ledger, so every pin leads back to the reading that put it there — and says which source reported it and how long ago. A fix that has gone stale says so rather than quietly standing in for the truth.",
+      "columns": {
+        "plate": "Plate",
+        "source": "Source",
+        "accuracy": "Accuracy",
+        "age": "Age"
+      },
+      "rows": {
+        "t1": { "source": "Magnet tag", "accuracy": "6 m", "age": "1m" },
+        "t2": { "source": "Magnet tag", "accuracy": "8 m", "age": "2m" },
+        "t3": { "source": "Magnet tag", "accuracy": "11 m", "age": "4m" },
+        "t4": { "source": "Station", "accuracy": "340 m", "age": "41m" }
+      },
+      "note": "The last row is dimmed because its fix is 41 minutes old and came from the station, not the machine. Sample data."
+    },
+    "rent": {
+      "title": "A rental is the chain of what happened to it.",
+      "body": "Status is not a field somebody edits — it is the fold of an event ledger. Handed out, extended, returned late: each one is a row, with who did it, when, and the fuel or charge at the time. The counter writes history; the screens read it.",
+      "state": "Overdue 1h 42m",
+      "eventLine": "{when} · {note}",
+      "events": {
+        "handedOut": {
+          "word": "Handed out",
+          "when": "Bến Thành · 14 Dec, 09:12",
+          "note": "4.1 L fuel · licence A1 checked"
+        },
+        "position": {
+          "word": "Position recorded",
+          "when": "Magnet tag · 11:38",
+          "note": "accuracy ±11 m"
+        },
+        "dueBack": {
+          "word": "Due back",
+          "when": "10:00 · missed",
+          "note": "late fee accruing at $0.75/h"
+        }
+      }
+    },
+    "plan": {
+      "title": "What is free tomorrow is a query, not a hunch.",
+      "body": "A machine is available for a window when nothing overlaps it, no maintenance job is open on it, and an electric one has the charge to go. One rule, in one place, answering the counter, the storefront and the forecast with the same number.",
+      "scale": "Free to rent, next seven days",
+      "ofMachines": "of {count, plural, one {# machine} other {# machines}}",
+      "weekStart": "Mon",
+      "weekEnd": "Sun",
+      "note": "Thursday and Friday fall under the ten you need for a normal weekend. Sample data."
+    },
+    "cta": {
+      "title": "Start your own record.",
+      "body": "Add your stations and your machines. Stop counting keys in a drawer.",
+      "createAccount": "Create account",
+      "seePricing": "See pricing"
+    },
+    "footer": {
+      "index": "Fleet tracking · rentals · capacity planning",
+      "note": "Every figure on this page is sample data, not a customer record"
+    }
+  },
+  "pricing": {
+    "meta": {
+      "title": "Ascendry — pricing",
+      "description": "Starter, Growth and Fleet. Four stated limits each, and the chart that shows when you outgrow one. Charged per station in US dollars, quoted in đồng at a stated rate."
+    },
+    "nav": {
+      "label": "Sections of this schedule",
+      "charges": "Charges",
+      "inclusions": "Inclusions",
+      "capacity": "Capacity",
+      "notClaimed": "Not claimed",
+      "record": "The record"
+    },
+    "rates": {
+      "caption": "what it costs",
+      "note": "Charged in US dollars · ₫ at the rate on this sheet",
+      "title": "A plan is a band, not a surprise.",
+      "body": "Every plan states its four limits. You see one coming before you hit it, and crossing a line costs nothing.",
+      "period": "Billing period",
+      "monthly": "Monthly",
+      "yearly": "Yearly · 2 months off",
+      "currency": "Currency",
+      "noteYearly": "Yearly is ten months paid for twelve, charged once per station.",
+      "noteConverted": "Charged in US dollars. Converted at ₫{rate} to $1{asOf, select, none {} other {, the rate on {asOf}}}{placeholder, select, yes { — a placeholder rate} other {}}.",
+      "planLabel": "{name} plan",
+      "defaultPlan": "Default plan",
+      "perEstimate": "Priced per estimate",
+      "perMonth": "/ station / month",
+      "perYearWithMonthly": "/ station / year · {monthly} / month",
+      "noCharge": "no charge, no card",
+      "debited": "debited {amount} / month"
+    },
+    "limits": {
+      "stations": "Stations",
+      "machines": "Machines",
+      "people": "People",
+      "history": "History kept"
+    },
+    "plans": {
+      "starter": {
+        "who": "One station, one person, the whole ledger. No card, no trial clock.",
+        "cta": "Create account",
+        "aside": "Free for as long as you stay inside those four bounds.",
+        "limits": {
+          "stations": "1",
+          "machines": "15",
+          "people": "2",
+          "history": "90 days"
+        }
+      },
+      "growth": {
+        "who": "Several stations, staff on a counter, and riders delivering to customers.",
+        "cta": "Create account",
+        "aside": "Charged per station. Open or close one and the next period follows it.",
+        "limits": {
+          "stations": "Up to 10",
+          "machines": "Unlimited",
+          "people": "Up to 25",
+          "history": "Full"
+        }
+      },
+      "fleet": {
+        "who": "Operators running the partner channel, capacity planning and a live tag feed.",
+        "cta": "Create account",
+        "aside": "Charged per station, the same as Growth. Everything in the schedule is included.",
+        "limits": {
+          "stations": "Unlimited",
+          "machines": "Unlimited",
+          "people": "Unlimited",
+          "history": "Full + archive"
+        }
+      }
+    },
+    "rateFields": {
+      "chargedIn": { "label": "Charged in", "value": "US$ — ₫ shown at rate" },
+      "chargedPer": { "label": "Charged per", "value": "Station" },
+      "effective": { "label": "Effective", "value": "In force" },
+      "trial": { "label": "Trial", "value": "None — Starter is the trial" },
+      "card": { "label": "Card required", "value": "Only above Starter" }
+    },
+    "inclusions": {
+      "caption": "what is included",
+      "note": "What each plan includes",
+      "title": "Line by line, in one table.",
+      "body": "A filled square means the line is included, an em-dash means it is not, and a figure means the plan bounds it. Where something does not exist in the product yet, the row says so on every plan instead of selling it on one.",
+      "tableCaption": "What each plan includes. The bounds are authored here; the amounts are Clerk’s.",
+      "line": "Line",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "groups": {
+        "fleet": "Fleet and position",
+        "rentals": "Rentals and money",
+        "planning": "Planning and partners",
+        "people": "People and service"
+      },
+      "measures": {
+        "oneStation": "1 station",
+        "days90": "90 days",
+        "full": "Full",
+        "fullArchive": "Full + archive",
+        "notWired": "Not wired yet",
+        "two": "2",
+        "upTo25": "Up to 25",
+        "unlimited": "Unlimited",
+        "bestEffort": "Best effort",
+        "oneBusinessDay": "1 business day",
+        "fourHours": "4 hours"
+      },
+      "rows": {
+        "positionLedger": {
+          "label": "Append-only position ledger",
+          "detail": "a machine’s location is never a stored column; it is the latest row"
+        },
+        "mapProvenance": {
+          "label": "Map with provenance on every pin",
+          "detail": "each pin says how the position was obtained and how old it is"
+        },
+        "magnetIngest": {
+          "label": "Magnet-tag ingest",
+          "detail": "tags report to the ledger instead of staff entering positions"
+        },
+        "maintenanceHorizon": {
+          "label": "Maintenance and downtime horizon",
+          "detail": "due by date or distance, plus registration and insurance expiry"
+        },
+        "historyKept": {
+          "label": "Position history kept",
+          "detail": "how far back a machine’s trace can be read"
+        },
+        "rentalLedger": {
+          "label": "Append-only rental event ledger",
+          "detail": "the status is the fold of the events, not a field somebody set"
+        },
+        "bothFlows": {
+          "label": "Both rental flows",
+          "detail": "pre-paid online with verified uploads, or paper at the counter"
+        },
+        "delivery": {
+          "label": "Delivery zones and courier jobs",
+          "detail": "free near the station, priced beyond it — a row, not a code branch"
+        },
+        "idStorage": {
+          "label": "Encrypted ID and licence storage",
+          "detail": "only the last four digits are kept; images expire on a schedule"
+        },
+        "renterPayments": {
+          "label": "Renter payments taken online",
+          "detail": "the schema holds an online method; no processor is wired yet"
+        },
+        "utilisation": {
+          "label": "Utilisation and idle fleet",
+          "detail": "hours rented against the hours each machine was available"
+        },
+        "forecast": {
+          "label": "Demand forecast against supply",
+          "detail": "trailing same-weekday mean, with the weeks behind it printed"
+        },
+        "rebalancing": {
+          "label": "Rebalancing worklist",
+          "detail": "what to move, with the arithmetic that suggested it"
+        },
+        "partners": {
+          "label": "Partner channel",
+          "detail": "hotels and homestays book for a guest and see only their referrals"
+        },
+        "roles": {
+          "label": "Roles and station scoping",
+          "detail": "five roles, enforced in the queries rather than in the screens"
+        },
+        "seats": {
+          "label": "People who can sign in",
+          "detail": "admins, counter staff, riders and partner contacts"
+        },
+        "sso": {
+          "label": "Single sign-on",
+          "detail": "your own identity provider, through Clerk"
+        },
+        "support": {
+          "label": "Support answered within",
+          "detail": "working hours, Asia/Ho_Chi_Minh"
+        },
+        "selfHost": {
+          "label": "Run it on your own infrastructure",
+          "detail": "the app and its Postgres database, your servers"
+        },
+        "export": {
+          "label": "Your data out, whole, any time",
+          "detail": "both ledgers export as they are stored, one row per event"
+        }
+      }
+    },
+    "capacity": {
+      "caption": "capacity envelope",
+      "note": "12 months · sample operator",
+      "title": "You can see the bound before you cross it.",
+      "body": "The same mark the product draws availability with, drawn against a plan: green is what the plan includes, orange is what you actually recorded, red is the month you went past. Growing out of a plan is a reading you watch arrive, not a line on a bill you did not expect.",
+      "stripLeft": "Sample operator · position readings recorded · 12 months",
+      "stripRight": "Recorded in orange · plan allowance in green · crossing in red",
+      "monthLabel": "Month 12",
+      "readingNow": "6,900",
+      "unit": "readings",
+      "abovePlan": "Above plan",
+      "growthIncludes": "Growth includes {bound}",
+      "bound": "6,000 readings / month",
+      "crossing": "Month 11 · 220 readings over",
+      "ceiling": "Included · 6,000 / month",
+      "traceTitle": "A sample operator's recorded position readings per month over twelve months against the 6,000 a month included on Growth. The reading crossed the allowance in month eleven at 6,220 and stands at 6,900 in month twelve, 900 over.",
+      "axisStart": "Month 1",
+      "axisMid": "Month 6",
+      "axisEnd": "Month 12",
+      "totals": {
+        "included": { "label": "Included on Growth", "value": "6,000 / mo" },
+        "recorded": { "label": "Recorded in month 12", "value": "6,900" },
+        "firstCrossing": { "label": "First crossing", "value": "Month 11" },
+        "charged": { "label": "Charged for crossing", "value": "₫0" }
+      },
+      "footNote": "Crossing a bound starts a conversation, not an overage."
+    },
+    "questions": {
+      "caption": "questions on pricing",
+      "note": "Answered in plain terms",
+      "items": {
+        "crossBound": {
+          "q": "What happens when I cross a bound?",
+          "a": "You see it on the trace before it matters, and the surface says which bound you crossed. Nothing is cut off and nothing is charged without you choosing the next plan."
+        },
+        "starterTrial": {
+          "q": "Is Starter a trial?",
+          "a": "No. It has no clock on it. It is bounded instead: one station, fifteen machines, two people, ninety days of history."
+        },
+        "unevenDollars": {
+          "q": "Why does the dollar amount look uneven?",
+          "a": "Because the đồng amount is the round one. Clerk settles in US dollars only, so ₫390,000 is charged as $15.16 at the rate printed on this sheet — the quote is round in the currency you read it in, not in the one the card is debited in."
+        },
+        "perPersonOrStation": {
+          "q": "Do I pay per person or per station?",
+          "a": "Per station. People are bounded per plan, but the amount follows the number of places you trade from."
+        },
+        "customerPayments": {
+          "q": "Do my customers pay through Ascendry?",
+          "a": "Not yet. Ascendry records what you took and what is still owed; no card is processed for a renter anywhere in the product. Your own subscription is a different thing, and that goes through Clerk."
+        },
+        "dataOut": {
+          "q": "Can I take my data out?",
+          "a": "Yes, on every plan including Starter. Both ledgers export as they are stored, one row per event, because that is the only honest shape they have."
+        },
+        "selfHost": {
+          "q": "Can I run it myself?",
+          "a": "On Fleet. The app and its Postgres database are a single deployment, so your own infrastructure is a real option rather than a promise."
+        }
+      }
+    },
+    "notClaimed": {
+      "caption": "not claimed",
+      "note": "Read this one before you compare",
+      "title": "What this schedule does not claim.",
+      "body": "The amounts are real and Clerk Billing charges them. What this sheet is careful about is which figure is the fact: your card is debited in US dollars, and every đồng amount here is that dollar amount converted at the rate named above — stated in the same tracked caps the surface uses for a missing par level, because a sheet that blurs one figure is not trustworthy about the rest.",
+      "tableCaption": "Facts this schedule does not assert.",
+      "columns": {
+        "number": "№",
+        "subject": "Subject",
+        "answer": "Answer on file",
+        "instead": "What the surface does instead"
+      },
+      "rows": {
+        "dong": {
+          "subject": "The đồng figures",
+          "answer": "A conversion",
+          "note": "Clerk settles in US dollars only; ₫ is the dollar amount at the rate named above"
+        },
+        "limits": {
+          "subject": "The included limits",
+          "answer": "Authored",
+          "note": "the amounts come from Clerk; the four bounds per plan are still written by hand here"
+        },
+        "subscriptions": {
+          "subject": "Operator subscriptions",
+          "answer": "Clerk Billing",
+          "note": "checkout and cards are handled by Clerk; Ascendry stores no subscription of its own"
+        },
+        "renterPayments": {
+          "subject": "Renter payments online",
+          "answer": "Not wired",
+          "note": "the payments ledger holds an online method, but no processor is connected to it"
+        },
+        "estimates": {
+          "subject": "Estimate requests",
+          "answer": "No inbox yet",
+          "note": "the Fleet button opens sign-up; nothing reads the plan it carries yet"
+        },
+        "customers": {
+          "subject": "Customers, logos, case studies",
+          "answer": "None",
+          "note": "this product has none, so this page shows none"
+        }
+      }
+    },
+    "cta": {
+      "ready": "Ready when you are",
+      "noCard": "Free needs no card",
+      "title": "Start inside the band.",
+      "body": "One station, one counter, and the full ledger underneath it. When a second station arrives you will see it on the trace first, and you can decide then.",
+      "startStarter": "Start on Starter",
+      "startFleet": "Start on Fleet"
+    },
+    "footer": {
+      "index": "Form index · RS-01 · RS-02 · RS-03 · RS-04 · NB-01 · SO-02",
+      "note": "Charged in US dollars; đồng figures are conversions"
+    }
   }
 }
