@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Empty, Panel, Readout } from '@/components/common/Panel';
 import { When } from '@/components/common/When';
 import { EnvelopeTrace } from '@/components/trace/EnvelopeTrace';
 import { requireScreenPrincipal } from '@/lib/data-server';
-import { DAY_PARTS, FORECAST_METHOD, demandVsSupply, rebalance } from '@/server/capacity';
+import { DAY_PARTS, demandVsSupply, rebalance } from '@/server/capacity';
 import { listStations } from '@/server/stations';
 import { DAY_MS } from '@/server/shared';
 
@@ -21,6 +22,12 @@ export const metadata: Metadata = {
  * weeks behind it — a mean of two Saturdays is a different claim from a mean of
  * twelve, and a screen that hides the difference is asking to be trusted more
  * than it has earned.
+ *
+ * The method sentence and the four day-part names are read from
+ * `admin.dashboard.demand.*` rather than from `capacity.ts`. `FORECAST_METHOD`
+ * there is also the `method` field of the demand API's JSON — a contract with
+ * whoever reads it, not a string to translate — and `DAY_PARTS` is keyed by
+ * `key`, which is what the lookup below uses.
  */
 export default async function DemandDashboard({
   searchParams,
@@ -28,6 +35,7 @@ export default async function DemandDashboard({
   searchParams: Promise<{ day?: string }>;
 }) {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.dashboard.demand');
   const params = await searchParams;
 
   // Tomorrow by default: today's demand is already half-spent, and the only
@@ -57,17 +65,21 @@ export default async function DemandDashboard({
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Demand</h1>
+          <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
+            {t('heading')}
+          </h1>
           <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
-            {FORECAST_METHOD.toLowerCase()}. For{' '}
-            <When at={target} mode="weekday" className="font-medium" />, over{' '}
-            <strong className="font-mono">{weeks}</strong>{' '}
-            {weeks === 1 ? 'week' : 'weeks'} of history.
+            {t.rich('methodFor', {
+              method: t('method'),
+              weeks,
+              day: () => <When at={target} mode="weekday" className="font-medium" />,
+              n: () => <strong className="font-mono">{weeks}</strong>,
+            })}
           </p>
         </div>
         <form className="flex items-end gap-2">
           <label className="block">
-            <span className="label-cap">Day</span>
+            <span className="label-cap">{t('dayLabel')}</span>
             <input
               type="date"
               name="day"
@@ -79,7 +91,7 @@ export default async function DemandDashboard({
             type="submit"
             className="label-cap-sm border border-gray-300 px-4 py-2.5 font-medium hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-white/5"
           >
-            Look
+            {t('look')}
           </button>
         </form>
       </header>
@@ -87,43 +99,41 @@ export default async function DemandDashboard({
       {points.length === 0 ? (
         <Panel>
           <Empty
-            what="Nothing to forecast yet."
+            what={t('emptyWhat')}
             how={
-              stations.length === 0
-                ? 'Add a station first — demand is counted per station.'
-                : 'A trailing same-weekday mean needs at least one earlier rental on this weekday. Trade for a week and this fills in.'
+              stations.length === 0 ? t('emptyHowNoStations') : t('emptyHowNoHistory')
             }
           />
         </Panel>
       ) : (
         <>
-          <Panel title="The shortfall">
+          <Panel title={t('shortfallTitle')}>
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
               <Readout
-                label="Parts of the day short"
+                label={t('partsShort')}
                 value={breaches.length}
-                against={`of ${points.length} station-parts`}
+                against={t('partsShortAgainst', { total: points.length })}
                 state={breaches.length === 0 ? 'good' : 'breach'}
               />
               <Readout
-                label="Machines short, worst part"
+                label={t('machinesShort')}
                 value={
                   breaches.length === 0
                     ? 0
                     : Math.max(...breaches.map((b) => Math.ceil(b.forecast) - b.supply))
                 }
-                against="at a single station"
+                against={t('machinesShortAgainst')}
                 state={breaches.length === 0 ? 'good' : 'warn'}
               />
               <Readout
-                label="Transfers suggested"
+                label={t('transfersSuggested')}
                 value={transfers.length}
-                against={transfers.length === 0 ? 'nothing worth moving' : 'see the worklist'}
+                against={transfers.length === 0 ? t('transfersNone') : t('transfersSome')}
               />
               <Readout
-                label="History behind it"
-                value={`${weeks} wk`}
-                against={weeks < 4 ? 'thin — read it loosely' : 'enough to lean on'}
+                label={t('historyBehind')}
+                value={t('historyValue', { weeks })}
+                against={weeks < 4 ? t('historyThin') : t('historyEnough')}
                 state={weeks < 4 ? 'warn' : 'neutral'}
               />
             </div>
@@ -135,7 +145,7 @@ export default async function DemandDashboard({
                 (part) => stationPoints.find((p) => p.dayPart === part.key) ?? null,
               );
               const forecastTrace = ordered.map((point, index) => ({
-                t: DAY_PARTS[index].label,
+                t: t(`dayPart.${DAY_PARTS[index].key}`),
                 v: point ? point.forecast : 0,
               }));
               const supplyLo = Math.min(...ordered.map((p) => (p ? p.supply : 0)));
@@ -148,8 +158,8 @@ export default async function DemandDashboard({
                   title={stationPoints[0].stationName}
                   note={
                     stationBreaches === 0
-                      ? 'Supply covers the forecast in every part of the day.'
-                      : `Forecast exceeds what is free in ${stationBreaches} of four parts.`
+                      ? t('stationCovered')
+                      : t('stationBreached', { count: stationBreaches })
                   }
                 >
                   <EnvelopeTrace
@@ -157,20 +167,20 @@ export default async function DemandDashboard({
                     reference={{
                       lo: supplyLo,
                       hi: supplyHi,
-                      label: 'machines free',
+                      label: t('machinesFree'),
                     }}
                     height={120}
                     width={520}
-                    title={`Forecast rentals against machines free at ${stationPoints[0].stationName}`}
+                    title={t('stationAlt', { station: stationPoints[0].stationName })}
                     className="w-full"
                   />
                   <table className="mt-4 min-w-full tabular">
                     <thead>
                       <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                        <th className="pb-1.5 font-normal">Part of day</th>
-                        <th className="pb-1.5 text-right font-normal">Forecast</th>
-                        <th className="pb-1.5 text-right font-normal">Free</th>
-                        <th className="pb-1.5 text-right font-normal">Gap</th>
+                        <th className="pb-1.5 font-normal">{t('colPartOfDay')}</th>
+                        <th className="pb-1.5 text-right font-normal">{t('colForecast')}</th>
+                        <th className="pb-1.5 text-right font-normal">{t('colFree')}</th>
+                        <th className="pb-1.5 text-right font-normal">{t('colGap')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -184,7 +194,7 @@ export default async function DemandDashboard({
                             className="border-t border-gray-100 dark:border-gray-800/60"
                           >
                             <td className="py-1.5 text-theme-sm">
-                              {part.label}
+                              {t(`dayPart.${part.key}`)}
                               <span className="ml-1.5 font-mono text-[10px] text-gray-400">
                                 {String(part.fromHour).padStart(2, '0')}–
                                 {String(part.toHour).padStart(2, '0')}
@@ -215,15 +225,9 @@ export default async function DemandDashboard({
             })}
           </div>
 
-          <Panel
-            title="Rebalancing worklist"
-            note="Suggestions, with the arithmetic that produced each one. Moving a machine is a job somebody rides — nothing here moves anything."
-          >
+          <Panel title={t('worklistTitle')} note={t('worklistNote')}>
             {transfers.length === 0 ? (
-              <Empty
-                what="Nothing worth moving."
-                how="Either no station is short, or the nearest surplus is too far to be worth the ride."
-              />
+              <Empty what={t('worklistEmptyWhat')} how={t('worklistEmptyHow')} />
             ) : (
               <ul className="divide-y divide-gray-100 dark:divide-gray-800/60">
                 {transfers.map((transfer, index) => (
@@ -233,22 +237,26 @@ export default async function DemandDashboard({
                   >
                     <div className="min-w-0">
                       <p className="text-theme-sm text-gray-900 dark:text-white">
-                        Move{' '}
-                        <strong className="font-mono">{transfer.vehicles}</strong>{' '}
-                        {transfer.vehicles === 1 ? 'machine' : 'machines'} from{' '}
-                        <Link
-                          href={`/stations/${transfer.fromStationId}`}
-                          className="text-brand-600 hover:underline dark:text-brand-300"
-                        >
-                          {transfer.fromStationName}
-                        </Link>{' '}
-                        to{' '}
-                        <Link
-                          href={`/stations/${transfer.toStationId}`}
-                          className="text-brand-600 hover:underline dark:text-brand-300"
-                        >
-                          {transfer.toStationName}
-                        </Link>
+                        {t.rich('move', {
+                          vehicles: transfer.vehicles,
+                          n: () => <strong className="font-mono">{transfer.vehicles}</strong>,
+                          from: () => (
+                            <Link
+                              href={`/stations/${transfer.fromStationId}`}
+                              className="text-brand-600 hover:underline dark:text-brand-300"
+                            >
+                              {transfer.fromStationName}
+                            </Link>
+                          ),
+                          to: () => (
+                            <Link
+                              href={`/stations/${transfer.toStationId}`}
+                              className="text-brand-600 hover:underline dark:text-brand-300"
+                            >
+                              {transfer.toStationName}
+                            </Link>
+                          ),
+                        })}
                       </p>
                       <p className="mt-0.5 font-mono text-theme-xs text-gray-600 dark:text-gray-400">
                         {transfer.because}
@@ -256,8 +264,8 @@ export default async function DemandDashboard({
                     </div>
                     <span className="shrink-0 font-mono text-theme-xs text-gray-500 tabular dark:text-gray-400">
                       {transfer.distanceKm === null
-                        ? 'distance unknown'
-                        : `${transfer.distanceKm.toFixed(1)} km apart`}
+                        ? t('distanceUnknown')
+                        : t('distanceApart', { km: transfer.distanceKm.toFixed(1) })}
                     </span>
                   </li>
                 ))}

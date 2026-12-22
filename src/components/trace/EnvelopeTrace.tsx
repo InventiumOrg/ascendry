@@ -8,6 +8,8 @@
  * the mark is decorative, and a series with no par set still draws its trace.
  */
 
+import { useTranslations } from 'next-intl';
+
 export type TracePoint = { t: string; v: number };
 
 export type EnvelopeTraceProps = {
@@ -58,13 +60,15 @@ export function EnvelopeTrace({
   reference,
   breachWhen = 'outside',
 }: EnvelopeTraceProps) {
+  const t = useTranslations('admin.trace');
+
   if (!points || points.length === 0) {
     return (
       <div
         className={`flex items-center justify-center border border-dashed border-gray-200 dark:border-gray-800 ${className}`}
         style={{ height }}
       >
-        <span className="label-cap">No readings yet</span>
+        <span className="label-cap">{t('noReadings')}</span>
       </div>
     );
   }

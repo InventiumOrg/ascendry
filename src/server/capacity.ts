@@ -694,7 +694,7 @@ export type FreeTrace = {
  * afternoon. 11:00 local is just before the midday peak — the moment the
  * answer matters.
  */
-const SAMPLE_HOUR = 11;
+export const SAMPLE_HOUR = 11;
 
 export const FREE_METHOD =
   `Machines neither out on a rental nor off the road, sampled at ${SAMPLE_HOUR}:00 each day`;

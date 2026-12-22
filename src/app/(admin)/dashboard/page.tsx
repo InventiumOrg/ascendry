@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Money } from '@/components/common/Money';
 import { Empty, Panel, Readout } from '@/components/common/Panel';
@@ -33,6 +34,7 @@ const TRACE_DAYS = 14;
 
 export default async function FleetDashboard() {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.dashboard.fleet');
   const now = new Date();
   const weekAgo = new Date(now.getTime() - WEEK_MS);
 
@@ -63,93 +65,94 @@ export default async function FleetDashboard() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Fleet</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
+          {t('heading')}
+        </h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-          Everything below is a count of rows, read at{' '}
-          <When at={now} className="font-mono" />.
+          {t('readAt')} <When at={now} className="font-mono" />.
         </p>
       </header>
 
       <FreeTracePanel traces={free} days={TRACE_DAYS} />
 
-      <Panel title="Right now">
+      <Panel title={t('rightNow')}>
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
           <Readout
-            label="Free to rent"
+            label={t('freeToRent')}
             value={available}
-            against={`of ${fleet} machines`}
+            against={t('freeToRentAgainst', { fleet })}
             state={fleet > 0 && available / fleet < 0.15 ? 'warn' : 'good'}
           />
           <Readout
-            label="On the road"
+            label={t('onTheRoad')}
             value={out.length}
-            against={`${byStatus('reserved')} promised but not collected`}
+            against={t('onTheRoadAgainst', { count: byStatus('reserved') })}
           />
           <Readout
-            label="Overdue"
+            label={t('overdue')}
             value={overdue.length}
-            against={overdue.length === 0 ? 'nothing late' : 'past the return time'}
+            against={overdue.length === 0 ? t('overdueNone') : t('overdueSome')}
             state={overdue.length === 0 ? 'good' : 'breach'}
           />
           <Readout
-            label="Off the road"
+            label={t('offTheRoad')}
             value={down.outOfPlayNow}
-            against={`${down.outOfPlayPct}% of the fleet`}
+            against={t('offTheRoadAgainst', { pct: down.outOfPlayPct })}
             state={down.outOfPlayPct > 15 ? 'warn' : 'neutral'}
           />
           <Readout
-            label="Earned this week"
+            label={t('earnedThisWeek')}
             value={<Money cents={totals.revenueCents} short />}
-            against={`${totals.fleet - totals.idle} of ${totals.fleet} machines earned`}
+            against={t('earnedAgainst', {
+              earning: totals.fleet - totals.idle,
+              fleet: totals.fleet,
+            })}
           />
         </div>
       </Panel>
 
       <div className="grid gap-5 lg:grid-cols-3">
         <Panel
-          title="Utilisation, last 7 days"
-          note="Hours rented against the hours each machine was available — not against the calendar, so a week on a ramp does not count as a week of failing to earn."
+          title={t('utilisationTitle')}
+          note={t('utilisationNote')}
           className="lg:col-span-2"
         >
           {util.length === 0 ? (
-            <Empty
-              what="No machines to measure."
-              how="Add a vehicle under Fleet, and this fills in as it starts earning."
-            />
+            <Empty what={t('utilisationEmptyWhat')} how={t('utilisationEmptyHow')} />
           ) : (
             <>
               <div className="grid grid-cols-3 gap-6">
                 <Readout
-                  label="Median machine"
+                  label={t('medianMachine')}
                   value={`${totals.medianPct}%`}
-                  against="of its available hours"
+                  against={t('medianAgainst')}
                 />
                 <Readout
-                  label="Earned nothing"
+                  label={t('earnedNothing')}
                   value={totals.idle}
-                  against={`of ${totals.fleet} machines`}
+                  against={t('earnedNothingAgainst', { fleet: totals.fleet })}
                   state={totals.idle > totals.fleet / 3 ? 'warn' : 'neutral'}
                 />
                 <Readout
-                  label="Revenue per machine"
+                  label={t('revenuePerMachine')}
                   value={
                     <Money
                       cents={totals.fleet ? Math.round(totals.revenueCents / totals.fleet) : 0}
                       short
                     />
                   }
-                  against="fleet average, 7 days"
+                  against={t('revenuePerMachineAgainst')}
                 />
               </div>
 
               <table className="mt-5 min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
                   <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                    <th className="pb-2 font-normal">Machine</th>
-                    <th className="pb-2 font-normal">Station</th>
-                    <th className="pb-2 font-normal">Rented</th>
-                    <th className="pb-2 pl-3 font-normal">Share of available hours</th>
-                    <th className="pb-2 text-right font-normal">Earned</th>
+                    <th className="pb-2 font-normal">{t('colMachine')}</th>
+                    <th className="pb-2 font-normal">{t('colStation')}</th>
+                    <th className="pb-2 font-normal">{t('colRented')}</th>
+                    <th className="pb-2 pl-3 font-normal">{t('colShare')}</th>
+                    <th className="pb-2 text-right font-normal">{t('colEarned')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -184,7 +187,7 @@ export default async function FleetDashboard() {
                             value={row.utilisationPct}
                             okAt={40}
                             lowAt={15}
-                            title={`${row.utilisationPct}% of available hours`}
+                            title={t('shareTitle', { pct: row.utilisationPct })}
                           />
                         </td>
                         <td className="py-2 text-right font-mono text-theme-xs">
@@ -196,12 +199,12 @@ export default async function FleetDashboard() {
               </table>
               {util.length > 8 && (
                 <p className="mt-3 text-theme-xs text-gray-500 dark:text-gray-400">
-                  Eight of {util.length} machines, busiest first.{' '}
+                  {t('eightOf', { total: util.length })}{' '}
                   <Link
                     href="/dashboard/revenue"
                     className="text-brand-600 hover:underline dark:text-brand-300"
                   >
-                    All of them, with the money
+                    {t('allWithMoney')}
                   </Link>
                   .
                 </p>
@@ -211,21 +214,15 @@ export default async function FleetDashboard() {
         </Panel>
 
         <div className="space-y-5">
-          <Panel
-            title="Where the positions come from"
-            note="A seeded position is not the same kind of fact as a measured one."
-          >
+          <Panel title={t('positionsTitle')} note={t('positionsNote')}>
             {readings === 0 ? (
-              <Empty
-                what="No position readings this week."
-                how="Fit a tag, or point the ingest endpoint at this tenant; until then the map has nothing to draw."
-              />
+              <Empty what={t('positionsEmptyWhat')} how={t('positionsEmptyHow')} />
             ) : (
               <div className="space-y-4">
                 <Readout
-                  label="Measured by a tag"
+                  label={t('measuredByTag')}
                   value={`${Math.round((measured / readings) * 100)}%`}
-                  against={`${measured} of ${readings} readings, 7 days`}
+                  against={t('measuredAgainst', { measured, readings })}
                   state={measured === 0 ? 'warn' : 'good'}
                 />
                 <ul className="space-y-1.5">
@@ -247,17 +244,21 @@ export default async function FleetDashboard() {
                   <p className="border-t border-gray-200 pt-3 text-theme-xs text-gray-600 dark:border-gray-800 dark:text-gray-400">
                     {unplaced > 0 && (
                       <>
-                        <strong className="text-gray-900 dark:text-white">{unplaced}</strong>{' '}
-                        {unplaced === 1 ? 'machine has' : 'machines have'} never reported a
-                        position and {unplaced === 1 ? 'is' : 'are'} not on the map.{' '}
+                        {t.rich('unplaced', {
+                          count: unplaced,
+                          b: (chunks) => (
+                            <strong className="text-gray-900 dark:text-white">{chunks}</strong>
+                          ),
+                        })}{' '}
                       </>
                     )}
-                    {stale > 0 && (
-                      <>
-                        <strong className="text-gray-900 dark:text-white">{stale}</strong> last
-                        reported over a day ago.
-                      </>
-                    )}
+                    {stale > 0 &&
+                      t.rich('stale', {
+                        count: stale,
+                        b: (chunks) => (
+                          <strong className="text-gray-900 dark:text-white">{chunks}</strong>
+                        ),
+                      })}
                   </p>
                 )}
               </div>
@@ -265,21 +266,18 @@ export default async function FleetDashboard() {
           </Panel>
 
           <Panel
-            title="Needs attention"
+            title={t('attentionTitle')}
             aside={
               <Link
                 href="/fleet/maintenance"
                 className="text-theme-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
               >
-                Maintenance
+                {t('attentionLink')}
               </Link>
             }
           >
             {overdue.length === 0 && down.items.length === 0 ? (
-              <Empty
-                what="Nothing is late and nothing is due."
-                how="Overdue rentals and papers about to lapse appear here first."
-              />
+              <Empty what={t('attentionEmptyWhat')} how={t('attentionEmptyHow')} />
             ) : (
               <ul className="space-y-2.5">
                 {overdue.slice(0, 4).map((rental) => {
@@ -294,7 +292,7 @@ export default async function FleetDashboard() {
                       </Link>{' '}
                       <span className="text-gray-600 dark:text-gray-400">
                         {rental.plate ?? rental.vehicleTypeName} ·{' '}
-                        <span className="font-mono">{gap.text} late</span> ·{' '}
+                        <span className="font-mono">{t('late', { gap: gap.text })}</span> ·{' '}
                         {rental.customerName}
                       </span>
                     </li>
@@ -327,33 +325,30 @@ export default async function FleetDashboard() {
       </div>
 
       <Panel
-        title="On the road now"
+        title={t('outTitle')}
         aside={
           <Link
             href="/rentals/out"
             className="text-theme-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
           >
-            All of them
+            {t('outLink')}
           </Link>
         }
         flush
       >
         {out.length === 0 ? (
-          <Empty
-            what="Nothing is out."
-            how="Confirmed rentals move here the moment they are handed out at the counter."
-          />
+          <Empty what={t('outEmptyWhat')} how={t('outEmptyHow')} />
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full tabular">
               <thead className="border-b border-gray-200 dark:border-gray-800">
                 <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                  <th className="px-5 py-2.5 font-normal">Reference</th>
-                  <th className="px-5 py-2.5 font-normal">Machine</th>
-                  <th className="px-5 py-2.5 font-normal">Customer</th>
-                  <th className="px-5 py-2.5 font-normal">Due back</th>
-                  <th className="px-5 py-2.5 font-normal">State</th>
-                  <th className="px-5 py-2.5 text-right font-normal">To collect</th>
+                  <th className="px-5 py-2.5 font-normal">{t('colReference')}</th>
+                  <th className="px-5 py-2.5 font-normal">{t('colMachine')}</th>
+                  <th className="px-5 py-2.5 font-normal">{t('colCustomer')}</th>
+                  <th className="px-5 py-2.5 font-normal">{t('colDueBack')}</th>
+                  <th className="px-5 py-2.5 font-normal">{t('colState')}</th>
+                  <th className="px-5 py-2.5 text-right font-normal">{t('colToCollect')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -394,7 +389,9 @@ export default async function FleetDashboard() {
                               : 'text-gray-600 dark:text-gray-400'
                           }`}
                         >
-                          {gap.late ? `${gap.text} late` : `${gap.text} to go`}
+                          {gap.late
+                            ? t('late', { gap: gap.text })
+                            : t('toGo', { gap: gap.text })}
                         </span>
                       </td>
                       <td className="px-5 py-2.5 text-right font-mono text-theme-xs">
@@ -409,7 +406,7 @@ export default async function FleetDashboard() {
         )}
       </Panel>
 
-      <Panel title="Fleet by state" flush>
+      <Panel title={t('byStateTitle')} flush>
         <div className="grid grid-cols-2 divide-gray-200 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x dark:divide-gray-800">
           {(['available', 'reserved', 'rented', 'in_transit', 'maintenance', 'retired'] as const).map(
             (status) => (
