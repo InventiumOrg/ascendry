@@ -6,6 +6,7 @@ import AppSidebar from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import React, { useEffect } from "react";
 
@@ -23,6 +24,7 @@ export default function AdminShell({
 }) {
   const { isSignedIn, isLoaded } = useAuth();
   // const { user } = useUser();
+  const t = useTranslations("admin.chrome");
   const router = useRouter();
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
 
@@ -37,7 +39,7 @@ export default function AdminShell({
   if (!isLoaded) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-950">
-        <LoadingSpinner message="Loading dashboard…" />
+        <LoadingSpinner message={t("loading")} />
       </div>
     );
   }
@@ -48,16 +50,16 @@ export default function AdminShell({
       <div className="flex min-h-screen items-center justify-center bg-gray-50 px-6 dark:bg-gray-950">
         <div className="max-w-sm text-center">
           <h2 className="mb-3 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-            Sign in to continue
+            {t("signInTitle")}
           </h2>
           <p className="mb-6 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-            Your fleet and your rentals are only visible to signed-in accounts.
+            {t("signInNote")}
           </p>
           <button
             onClick={() => router.push('/sign-in')}
             className="rounded-md bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-theme-sm transition-colors hover:bg-brand-600"
           >
-            Go to Sign In
+            {t("signInAction")}
           </button>
         </div>
       </div>

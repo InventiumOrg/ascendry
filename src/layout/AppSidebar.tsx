@@ -14,13 +14,18 @@ import {
   WarehouseIcon,
 } from "../icons/index";
 
+/**
+ * A rail entry, named by its message key rather than by its words.
+ *
+ * `key` indexes `admin.nav.*` for the label and `counts` for the figure. It has
+ * to be the same string for both: keying the counts by the English label meant
+ * the figure beside "Requests" vanished the moment the rail was translated.
+ */
 type NavItem = {
-  name: string;
+  key: string;
   icon: React.ReactNode;
   path?: string;
-  /** Right-aligned mono count. Rendered only when a real figure is available. */
-  count?: number;
-  subItems?: { name: string; path: string; count?: number }[];
+  subItems?: { key: string; path: string }[];
 };
 
 type GroupKey = "reading" | "fleet" | "rentals" | "service" | "admin";
@@ -38,11 +43,11 @@ const navGroups: { key: GroupKey; items: NavItem[] }[] = [
     items: [
       {
         icon: <GridIcon />,
-        name: "Dashboard",
+        key: "dashboard",
         subItems: [
-          { name: "Fleet", path: "/dashboard" },
-          { name: "Demand", path: "/dashboard/demand" },
-          { name: "Revenue", path: "/dashboard/revenue" },
+          { key: "dashboardFleet", path: "/dashboard" },
+          { key: "dashboardDemand", path: "/dashboard/demand" },
+          { key: "dashboardRevenue", path: "/dashboard/revenue" },
         ],
       },
     ],
@@ -52,12 +57,12 @@ const navGroups: { key: GroupKey; items: NavItem[] }[] = [
     items: [
       {
         icon: <BoltIcon />,
-        name: "Vehicles",
+        key: "vehicles",
         subItems: [
-          { name: "Fleet console", path: "/fleet/map" },
-          { name: "All vehicles", path: "/fleet" },
-          { name: "Types", path: "/fleet/types" },
-          { name: "Maintenance", path: "/fleet/maintenance" },
+          { key: "fleetConsole", path: "/fleet/map" },
+          { key: "allVehicles", path: "/fleet" },
+          { key: "vehicleTypes", path: "/fleet/types" },
+          { key: "maintenance", path: "/fleet/maintenance" },
         ],
       },
     ],
@@ -67,12 +72,12 @@ const navGroups: { key: GroupKey; items: NavItem[] }[] = [
     items: [
       {
         icon: <ListIcon />,
-        name: "Rentals",
+        key: "rentals",
         subItems: [
-          { name: "Requests", path: "/rentals/requests" },
-          { name: "On the road", path: "/rentals/out" },
-          { name: "Overdue", path: "/rentals/overdue" },
-          { name: "All rentals", path: "/rentals" },
+          { key: "requests", path: "/rentals/requests" },
+          { key: "onTheRoad", path: "/rentals/out" },
+          { key: "overdue", path: "/rentals/overdue" },
+          { key: "allRentals", path: "/rentals" },
         ],
       },
     ],
@@ -82,12 +87,12 @@ const navGroups: { key: GroupKey; items: NavItem[] }[] = [
     items: [
       {
         icon: <WarehouseIcon />,
-        name: "Stations",
+        key: "stations",
         subItems: [
-          { name: "Stations", path: "/stations" },
-          { name: "Rates", path: "/rates" },
-          { name: "Delivery jobs", path: "/jobs" },
-          { name: "Partners", path: "/partners" },
+          { key: "stations", path: "/stations" },
+          { key: "rates", path: "/rates" },
+          { key: "jobs", path: "/jobs" },
+          { key: "partners", path: "/partners" },
         ],
       },
     ],
@@ -97,10 +102,10 @@ const navGroups: { key: GroupKey; items: NavItem[] }[] = [
     items: [
       {
         icon: <PlugInIcon />,
-        name: "Account",
+        key: "account",
         subItems: [
-          { name: "People", path: "/people" },
-          { name: "Subscription", path: "/subscription" },
+          { key: "people", path: "/people" },
+          { key: "subscription", path: "/subscription" },
         ],
       },
     ],
@@ -122,9 +127,9 @@ async function readCounts(): Promise<Counts> {
   const out: Counts = {};
 
   const reads: { key: string; url: string }[] = [
-    { key: "Requests", url: "/api/v1/rentals?status=requested" },
-    { key: "Overdue", url: "/api/v1/rentals?overdue=1" },
-    { key: "Delivery jobs", url: "/api/v1/jobs?status=unassigned" },
+    { key: "requests", url: "/api/v1/rentals?status=requested" },
+    { key: "overdue", url: "/api/v1/rentals?overdue=1" },
+    { key: "jobs", url: "/api/v1/jobs?status=unassigned" },
   ];
 
   await Promise.allSettled(
@@ -164,6 +169,7 @@ function AscendryMark() {
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const tNav = useTranslations("nav");
+  const tItem = useTranslations("admin.nav");
   const pathname = usePathname();
   const open = isExpanded || isHovered || isMobileOpen;
   const [counts, setCounts] = useState<Counts>({});
@@ -231,7 +237,7 @@ const AppSidebar: React.FC = () => {
           openSubmenu?.type === menuType && openSubmenu?.index === index;
         const subActive = nav.subItems?.some((s) => isActive(s.path)) ?? false;
         return (
-          <li key={nav.name}>
+          <li key={nav.key}>
             {nav.subItems ? (
               <button
                 onClick={() => handleSubmenuToggle(index, menuType)}
@@ -247,20 +253,20 @@ const AppSidebar: React.FC = () => {
                 >
                   {nav.icon}
                 </span>
-                {open && <span className="truncate">{nav.name}</span>}
-                {open && typeof counts[nav.name] === "number" && (
+                {open && <span className="truncate">{tItem(nav.key)}</span>}
+                {open && typeof counts[nav.key] === "number" && (
                   <span
                     className={`ml-auto mr-1 font-mono text-[11px] tabular ${
                       subActive ? "text-white" : "text-gray-400"
                     }`}
                   >
-                    {counts[nav.name]}
+                    {counts[nav.key]}
                   </span>
                 )}
                 {open && (
                   <ChevronDownIcon
                     className={`${
-                      typeof counts[nav.name] === "number" ? "" : "ml-auto"
+                      typeof counts[nav.key] === "number" ? "" : "ml-auto"
                     } h-4 w-4 shrink-0 transition-transform duration-200 ${
                       submenuOpen ? "rotate-180" : ""
                     } ${subActive ? "text-white" : "text-gray-400"}`}
@@ -285,14 +291,14 @@ const AppSidebar: React.FC = () => {
                   >
                     {nav.icon}
                   </span>
-                  {open && <span className="truncate">{nav.name}</span>}
-                  {open && typeof counts[nav.name] === "number" && (
+                  {open && <span className="truncate">{tItem(nav.key)}</span>}
+                  {open && typeof counts[nav.key] === "number" && (
                     <span
                       className={`ml-auto font-mono text-[11px] tabular ${
                         isActive(nav.path) ? "text-white" : "text-gray-400"
                       }`}
                     >
-                      {counts[nav.name]}
+                      {counts[nav.key]}
                     </span>
                   )}
                 </Link>
@@ -312,7 +318,7 @@ const AppSidebar: React.FC = () => {
               >
                 <ul className="mt-0.5 ml-9 space-y-0.5 border-l border-white/10 pl-3">
                   {nav.subItems.map((subItem) => (
-                    <li key={subItem.name}>
+                    <li key={subItem.key}>
                       <Link
                         href={subItem.path}
                         aria-current={isActive(subItem.path) ? "page" : undefined}
@@ -322,8 +328,8 @@ const AppSidebar: React.FC = () => {
                             : "menu-dropdown-item-inactive"
                         }`}
                       >
-                        <span className="truncate">{subItem.name}</span>
-                        {typeof counts[subItem.name] === "number" && (
+                        <span className="truncate">{tItem(subItem.key)}</span>
+                        {typeof counts[subItem.key] === "number" && (
                           <span
                             className={`ml-auto font-mono text-[11px] tabular ${
                               isActive(subItem.path)
@@ -331,7 +337,7 @@ const AppSidebar: React.FC = () => {
                                 : "text-gray-400"
                             }`}
                           >
-                            {counts[subItem.name]}
+                            {counts[subItem.key]}
                           </span>
                         )}
                       </Link>

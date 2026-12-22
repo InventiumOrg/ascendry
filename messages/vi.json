@@ -9,6 +9,97 @@
     "service": "Dịch vụ",
     "admin": "Quản trị"
   },
+  "admin": {
+    "nav": {
+      "dashboard": "Tổng quan",
+      "dashboardFleet": "Đội xe",
+      "dashboardDemand": "Nhu cầu",
+      "dashboardRevenue": "Doanh thu",
+      "vehicles": "Xe",
+      "fleetConsole": "Bản đồ đội xe",
+      "allVehicles": "Tất cả xe",
+      "vehicleTypes": "Loại xe",
+      "maintenance": "Bảo dưỡng",
+      "rentals": "Đơn thuê",
+      "requests": "Yêu cầu",
+      "onTheRoad": "Đang chạy",
+      "overdue": "Quá hạn",
+      "allRentals": "Tất cả đơn thuê",
+      "stations": "Trạm",
+      "rates": "Bảng giá",
+      "jobs": "Việc giao xe",
+      "partners": "Đối tác",
+      "account": "Tài khoản",
+      "people": "Nhân sự",
+      "subscription": "Gói dịch vụ"
+    },
+    "chrome": {
+      "loading": "Đang tải bảng điều khiển…",
+      "signInTitle": "Đăng nhập để tiếp tục",
+      "signInNote": "Đội xe và các đơn thuê của bạn chỉ hiện với tài khoản đã đăng nhập.",
+      "signInAction": "Tới trang đăng nhập",
+      "signIn": "Đăng nhập",
+      "signOut": "Đăng xuất",
+      "manageAccount": "Quản lý tài khoản",
+      "user": "Người dùng",
+      "noEmail": "Chưa có email",
+      "notifications": "Thông báo",
+      "notificationsEmpty": "Không có gì để báo",
+      "notificationsEmptyNote": "Cảnh báo về xe và doanh thu chưa được nối. Khi một mục rơi ra khỏi trạng thái của nó, bảng tổng quan sẽ hiện."
+    },
+    "roles": {
+      "label": {
+        "admin": "Quản trị",
+        "station_admin": "Quản lý trạm",
+        "station_member": "Nhân viên quầy",
+        "courier": "Nhân viên giao xe",
+        "partner": "Đối tác"
+      },
+      "note": {
+        "admin": "Toàn bộ cửa hàng. Vai trò duy nhất được thêm người.",
+        "station_admin": "Các trạm được phân công: đội xe, đơn thuê, nhân sự và giá.",
+        "station_member": "Quầy tại trạm của họ. Giao xe, nhận xe, kiểm tra bằng lái.",
+        "courier": "Chỉ các việc giao và thu xe được phân cho họ.",
+        "partner": "Xe còn trống tại trạm liên kết, và các đơn thuê do họ giới thiệu."
+      }
+    },
+    "status": {
+      "rental": {
+        "requested": "chờ duyệt",
+        "confirmed": "đã xác nhận",
+        "out": "đang chạy",
+        "returned": "đã trả",
+        "declined": "đã từ chối",
+        "cancelled": "đã huỷ",
+        "no_show": "không đến"
+      },
+      "vehicle": {
+        "available": "sẵn sàng",
+        "reserved": "đã giữ",
+        "rented": "đang chạy",
+        "in_transit": "đang chuyển",
+        "maintenance": "đang bảo dưỡng",
+        "retired": "ngừng dùng"
+      },
+      "job": {
+        "unassigned": "chưa có người",
+        "assigned": "đã phân người",
+        "en_route": "đang trên đường",
+        "done": "xong",
+        "failed": "không xong"
+      },
+      "document": {
+        "pending": "chờ duyệt",
+        "verified": "đã duyệt",
+        "rejected": "bị từ chối",
+        "purged": "đã xoá"
+      },
+      "flow": {
+        "online": "đã xác minh trực tuyến",
+        "counter": "giấy tờ tại quầy"
+      }
+    }
+  },
   "storefront": {
     "tagline": "Cho thuê xe máy điện và xe đạp điện",
     "findBooking": "Tìm đơn đặt của tôi",

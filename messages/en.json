@@ -9,6 +9,97 @@
     "service": "Service",
     "admin": "Admin"
   },
+  "admin": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "dashboardFleet": "Fleet",
+      "dashboardDemand": "Demand",
+      "dashboardRevenue": "Revenue",
+      "vehicles": "Vehicles",
+      "fleetConsole": "Fleet console",
+      "allVehicles": "All vehicles",
+      "vehicleTypes": "Types",
+      "maintenance": "Maintenance",
+      "rentals": "Rentals",
+      "requests": "Requests",
+      "onTheRoad": "On the road",
+      "overdue": "Overdue",
+      "allRentals": "All rentals",
+      "stations": "Stations",
+      "rates": "Rates",
+      "jobs": "Delivery jobs",
+      "partners": "Partners",
+      "account": "Account",
+      "people": "People",
+      "subscription": "Subscription"
+    },
+    "chrome": {
+      "loading": "Loading dashboard…",
+      "signInTitle": "Sign in to continue",
+      "signInNote": "Your fleet and your rentals are only visible to signed-in accounts.",
+      "signInAction": "Go to Sign In",
+      "signIn": "Sign In",
+      "signOut": "Sign out",
+      "manageAccount": "Manage Account",
+      "user": "User",
+      "noEmail": "No email",
+      "notifications": "Notifications",
+      "notificationsEmpty": "Nothing to report",
+      "notificationsEmptyNote": "Stock and sales alerts are not wired up yet. When a line drops out of its state, it shows on the dashboard."
+    },
+    "roles": {
+      "label": {
+        "admin": "Admin",
+        "station_admin": "Station admin",
+        "station_member": "Counter staff",
+        "courier": "Courier",
+        "partner": "Partner"
+      },
+      "note": {
+        "admin": "Everything in this business. The only role that adds people.",
+        "station_admin": "The stations they are assigned: fleet, rentals, staff and pricing.",
+        "station_member": "The counter at their stations. Hands out, takes back, checks a licence.",
+        "courier": "Only the deliveries and collections assigned to them.",
+        "partner": "Availability at their linked stations, and the rentals they referred."
+      }
+    },
+    "status": {
+      "rental": {
+        "requested": "requested",
+        "confirmed": "confirmed",
+        "out": "on the road",
+        "returned": "returned",
+        "declined": "declined",
+        "cancelled": "cancelled",
+        "no_show": "no-show"
+      },
+      "vehicle": {
+        "available": "available",
+        "reserved": "reserved",
+        "rented": "out",
+        "in_transit": "in transit",
+        "maintenance": "off the road",
+        "retired": "retired"
+      },
+      "job": {
+        "unassigned": "nobody assigned",
+        "assigned": "assigned",
+        "en_route": "on the way",
+        "done": "done",
+        "failed": "failed"
+      },
+      "document": {
+        "pending": "pending",
+        "verified": "verified",
+        "rejected": "rejected",
+        "purged": "purged"
+      },
+      "flow": {
+        "online": "verified online",
+        "counter": "paper at the counter"
+      }
+    }
+  },
   "storefront": {
     "tagline": "Scooter and e-bike rental",
     "findBooking": "Find my booking",

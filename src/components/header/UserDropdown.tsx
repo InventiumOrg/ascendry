@@ -2,11 +2,13 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import { useUser, useClerk } from "@clerk/nextjs";
+import { useTranslations } from "next-intl";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import UserAvatar from "../common/UserAvatar";
 
 export default function UserDropdown() {
+  const t = useTranslations("admin.chrome");
   const { user, isLoaded } = useUser();
   const { signOut, openUserProfile } = useClerk();
   const [isOpen, setIsOpen] = useState(false);
@@ -27,7 +29,7 @@ export default function UserDropdown() {
         href="/sign-in"
         className="inline-flex h-10 items-center rounded-sm bg-brand-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-800 dark:bg-brand-500 dark:hover:bg-brand-400"
       >
-        Sign In
+        {t("signIn")}
       </Link>
     );
   }
@@ -48,13 +50,13 @@ function toggleDropdown(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
       >
         <UserAvatar
           src={user.imageUrl}
-          alt={user.fullName || "User"}
+          alt={user.fullName || t("user")}
           size={44}
           className="mr-3"
         />
 
         <span className="block mr-1 font-medium text-theme-sm">
-          {user.fullName || user.emailAddresses[0]?.emailAddress || "User"}
+          {user.fullName || user.emailAddresses[0]?.emailAddress || t("user")}
         </span>
 
         <svg
@@ -84,10 +86,10 @@ function toggleDropdown(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
       >
         <div>
           <span className="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
-            {user.fullName || "User"}
+            {user.fullName || t("user")}
           </span>
           <span className="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">
-            {user.emailAddresses[0]?.emailAddress || "No email"}
+            {user.emailAddresses[0]?.emailAddress || t("noEmail")}
           </span>
           {/*
             The business deliberately does not appear here. `TenantBadge` in the
@@ -126,7 +128,7 @@ function toggleDropdown(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
                   fill=""
                 />
               </svg>
-              Manage Account
+              {t("manageAccount")}
             </DropdownItem>
           </li>
           {/* <li>
@@ -202,7 +204,7 @@ function toggleDropdown(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
               fill=""
             />
           </svg>
-          Sign out
+          {t("signOut")}
         </button>
       </Dropdown>
     </div>
