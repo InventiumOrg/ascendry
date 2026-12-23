@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Panel, Readout } from '@/components/common/Panel';
 import { When } from '@/components/common/When';
@@ -67,6 +68,7 @@ export default async function FleetMapPage({
   searchParams: Promise<{ show?: string }>;
 }) {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.fleet.map');
   const params = await searchParams;
   const show = params.show === 'stations' ? 'stations' : 'all';
 
@@ -112,23 +114,18 @@ export default async function FleetMapPage({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-            Fleet console
+            {t('heading')}
           </h1>
           <p className="mt-1 text-theme-sm text-gray-500 dark:text-gray-400">
-            {fleet.pins.length} of {live.length} machines have a position to draw.
-            {freshest && (
-              <>
-                {' '}
-                Newest reading <When at={freshest} />.
-              </>
-            )}
+            {t('placedOfTotal', { placed: fleet.pins.length, total: live.length })}
+            {freshest && t.rich('newestReading', { when: () => <When at={freshest} /> })}
           </p>
         </div>
         <nav className="flex gap-2">
           {(
             [
-              { key: 'all', label: 'Fleet and stations' },
-              { key: 'stations', label: 'Stations only' },
+              { key: 'all', label: t('showAll') },
+              { key: 'stations', label: t('showStations') },
             ] as const
           ).map((option) => (
             <Link
@@ -148,10 +145,10 @@ export default async function FleetMapPage({
       </header>
 
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <Tile n={free} label="Free to rent" tone="success" href="/fleet" />
-        <Tile n={board.length} label="On the road" tone="brand" href="/rentals/out" />
-        <Tile n={overdue} label="Overdue now" tone="error" href="/rentals/overdue" />
-        <Tile n={shop} label="In the shop" tone="warning" href="/fleet/maintenance" />
+        <Tile n={free} label={t('tileFreeToRent')} tone="success" href="/fleet" />
+        <Tile n={board.length} label={t('tileOnTheRoad')} tone="brand" href="/rentals/out" />
+        <Tile n={overdue} label={t('tileOverdueNow')} tone="error" href="/rentals/overdue" />
+        <Tile n={shop} label={t('tileInTheShop')} tone="warning" href="/fleet/maintenance" />
       </div>
 
       {/* The console proper: what is out down the left, where it is on the
@@ -162,20 +159,19 @@ export default async function FleetMapPage({
           <div className="flex max-h-[620px] flex-col border-b border-gray-200 lg:border-r lg:border-b-0 dark:border-gray-800">
             <header className="flex items-baseline justify-between gap-3 px-5 py-4">
               <h2 className="text-theme-xl font-semibold text-gray-900 dark:text-gray-100">
-                On the road
+                {t('onTheRoadTitle')}
               </h2>
               <span className="text-theme-sm text-gray-500 tabular dark:text-gray-400">
-                {board.length} {board.length === 1 ? 'machine' : 'machines'}
+                {t('machineCount', { count: board.length })}
               </span>
             </header>
             {board.length === 0 ? (
               <div className="px-5 pb-6">
                 <p className="text-theme-sm font-semibold text-gray-900 dark:text-gray-100">
-                  Nothing is out.
+                  {t('nothingOutTitle')}
                 </p>
                 <p className="mt-1 text-theme-sm text-gray-500 dark:text-gray-400">
-                  Every machine is at a station, in the shop, or retired. Hand one
-                  out and it appears here.
+                  {t('nothingOutNote')}
                 </p>
               </div>
             ) : (
@@ -204,7 +200,7 @@ export default async function FleetMapPage({
                             {r.plate ?? r.vehicleTypeName}
                           </span>
                           <span className={`shrink-0 text-theme-xs font-semibold ${ink}`}>
-                            {late ? 'Overdue ' : 'Due '}
+                            {late ? t('overdue') : t('due')}
                             <When at={r.dueAt} />
                           </span>
                         </div>
@@ -220,7 +216,7 @@ export default async function FleetMapPage({
                         <div className="mt-1.5 text-theme-xs text-gray-500 dark:text-gray-400">
                           {v
                             ? describeReading(v.positionSource, v.positionAt, now)
-                            : 'No machine assigned yet'}
+                            : t('noMachineAssigned')}
                         </div>
                       </Link>
                     </li>
@@ -235,36 +231,36 @@ export default async function FleetMapPage({
               pins={pins}
               unplaced={unplaced}
               height={620}
-              note="A machine with no reading is absent, never drawn at its home station: where it belongs is not where it is."
+              note={t('mapNote')}
             />
           </div>
         </div>
       </section>
 
-      <Panel title="What this map does not know">
+      <Panel title={t('unknownTitle')}>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
           <Readout
-            label="Never reported"
+            label={t('neverReported')}
             value={never}
-            against={`of ${live.length} machines`}
+            against={t('neverReportedAgainst', { count: live.length })}
             state={never === 0 ? 'good' : 'warn'}
           />
           <Readout
-            label="Quiet over a day"
+            label={t('quietOverDay')}
             value={stale}
-            against="last reading older than 24 h"
+            against={t('quietOverDayAgainst')}
             state={stale === 0 ? 'good' : 'warn'}
           />
           <Readout
-            label="Measured by a tag"
+            label={t('measuredByTag')}
             value={readings === 0 ? '—' : `${Math.round((measured / readings) * 100)}%`}
-            against={`${measured} of ${readings} readings this week`}
+            against={t('measuredByTagAgainst', { measured, readings })}
             state={measured === 0 ? 'warn' : 'good'}
           />
           <Readout
-            label="Stations placed"
+            label={t('stationsPlaced')}
             value={station.pins.length}
-            against={`of ${stations.length}`}
+            against={t('stationsPlacedAgainst', { total: stations.length })}
             state={station.unplaced.length === 0 ? 'good' : 'warn'}
           />
         </div>

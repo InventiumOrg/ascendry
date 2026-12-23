@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import { Money } from '@/components/common/Money';
@@ -16,14 +17,6 @@ export const metadata: Metadata = {
   description: 'What is off the road, what is due, and whose papers lapse next.',
 };
 
-const REASON_WORD: Record<string, string> = {
-  'open-job': 'Off the road now',
-  'due-by-date': 'Service due by date',
-  'due-by-distance': 'Service due by distance',
-  registration: 'Registration',
-  insurance: 'Insurance',
-};
-
 /**
  * Downtime, including the downtime that has not happened yet.
  *
@@ -37,6 +30,8 @@ export default async function MaintenancePage({
   searchParams: Promise<{ show?: string }>;
 }) {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.fleet.maintenance');
+  const tJobKind = await getTranslations('admin.fleet.jobKind');
   const params = await searchParams;
   const closed = params.show === 'closed';
 
@@ -59,18 +54,17 @@ export default async function MaintenancePage({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-            Maintenance
+            {t('heading')}
           </h1>
           <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
-            A machine comes back on the road when its last open job closes — not
-            when the first one does.
+            {t('intro')}
           </p>
         </div>
         <nav className="flex gap-1.5">
           {(
             [
-              { key: 'open', label: 'Open' },
-              { key: 'closed', label: 'Closed' },
+              { key: 'open', label: t('tabOpen') },
+              { key: 'closed', label: t('tabClosed') },
             ] as const
           ).map((option) => (
             <Link
@@ -89,51 +83,43 @@ export default async function MaintenancePage({
         </nav>
       </header>
 
-      <Panel title="Downtime">
+      <Panel title={t('downtimeTitle')}>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
           <Readout
-            label="Off the road now"
+            label={t('offTheRoadNow')}
             value={report.outOfPlayNow}
-            against={`${report.outOfPlayPct}% of ${report.fleet} machines`}
+            against={t('offTheRoadAgainst', { pct: report.outOfPlayPct, fleet: report.fleet })}
             state={report.outOfPlayPct > 15 ? 'breach' : report.outOfPlayPct > 8 ? 'warn' : 'good'}
           />
           <Readout
-            label="Service due"
+            label={t('serviceDue')}
             value={due.length}
-            against="by date or by distance"
+            against={t('serviceDueAgainst')}
             state={due.length === 0 ? 'good' : 'warn'}
           />
           <Readout
-            label="Papers lapsing"
+            label={t('papersLapsing')}
             value={papers.length}
-            against="within 30 days"
+            against={t('papersLapsingAgainst')}
             state={papers.length === 0 ? 'good' : 'warn'}
           />
           <Readout
-            label="Open jobs"
+            label={t('openJobs')}
             value={jobs.filter((job) => job.closedAt === null).length}
-            against="across the fleet"
+            against={t('openJobsAgainst')}
           />
         </div>
       </Panel>
 
       <Panel
-        title={closed ? 'Closed jobs' : 'Open jobs'}
-        note={
-          closed
-            ? 'What was done, and what it cost.'
-            : 'A job with no start date is scheduled; one that has started is holding its machine off the road.'
-        }
+        title={closed ? t('closedPanelTitle') : t('openPanelTitle')}
+        note={closed ? t('closedNote') : t('openNote')}
         flush
       >
         {shown.length === 0 ? (
           <Empty
-            what={closed ? 'Nothing has been closed yet.' : 'No job is open.'}
-            how={
-              closed
-                ? 'Jobs appear here once a mechanic closes them with a cost.'
-                : 'Open one from a machine’s own page, or from the list below as something falls due.'
-            }
+            what={closed ? t('closedEmptyWhat') : t('openEmptyWhat')}
+            how={closed ? t('closedEmptyHow') : t('openEmptyHow')}
           />
         ) : (
           <ul className="divide-y divide-gray-100 dark:divide-gray-800/60">
@@ -153,35 +139,27 @@ export default async function MaintenancePage({
                       </span>
                     </p>
                     <p className="mt-1 text-theme-sm text-gray-900 dark:text-white">
-                      <span className="label-cap mr-2">{job.kind}</span>
-                      {job.reason || <span className="text-gray-400">no reason recorded</span>}
+                      <span className="label-cap mr-2">{tJobKind(job.kind)}</span>
+                      {job.reason || <span className="text-gray-400">{t('noReasonRecorded')}</span>}
                     </p>
                     <p className="mt-1 font-mono text-[11px] text-gray-500 tabular dark:text-gray-400">
                       {job.openedAt ? (
-                        <>
-                          off the road since <When at={job.openedAt} />
-                        </>
+                        t.rich('offTheRoadSince', { when: () => <When at={job.openedAt!} /> })
                       ) : (
-                        'scheduled, not started'
+                        t('scheduledNotStarted')
                       )}
-                      {job.dueAt && (
-                        <>
-                          {' · due '}
-                          <When at={job.dueAt} mode="date" />
-                        </>
-                      )}
+                      {job.dueAt && t.rich('due', { when: () => <When at={job.dueAt!} mode="date" /> })}
                       {job.dueOdometerKm !== null && (
-                        <>
-                          {' · due at '}
-                          {job.dueOdometerKm.toLocaleString('en-GB')} km, now{' '}
-                          {job.odometerKm.toLocaleString('en-GB')} km
-                        </>
+                        t('dueAtOdometer', {
+                          due: job.dueOdometerKm.toLocaleString('en-GB'),
+                          now: job.odometerKm.toLocaleString('en-GB'),
+                        })
                       )}
                       {job.closedAt && (
-                        <>
-                          {' · closed '}
-                          <When at={job.closedAt} mode="date" /> · <Money cents={job.costCents} />
-                        </>
+                        t.rich('closedOn', {
+                          when: () => <When at={job.closedAt!} mode="date" />,
+                          cost: () => <Money cents={job.costCents} />,
+                        })
                       )}
                     </p>
                     {job.note && (
@@ -195,7 +173,7 @@ export default async function MaintenancePage({
                     <ActionForm action={closeJob} className="shrink-0">
                       <input type="hidden" name="jobId" value={job.id} />
                       <div className="flex flex-wrap items-end gap-2">
-                        <Field label="Cost (USD)" className="w-28">
+                        <Field label={t('costLabel')} className="w-28">
                           <input
                             type="number"
                             name="costUsd"
@@ -204,11 +182,11 @@ export default async function MaintenancePage({
                             className={inputClass}
                           />
                         </Field>
-                        <Field label="Note" className="w-44">
+                        <Field label={t('noteLabel')} className="w-44">
                           <input type="text" name="note" className={inputClass} />
                         </Field>
-                        <Submit tone="quiet" busy="Closing…">
-                          Close
+                        <Submit tone="quiet" busy={t('closing')}>
+                          {t('close')}
                         </Submit>
                       </div>
                     </ActionForm>
@@ -221,25 +199,22 @@ export default async function MaintenancePage({
       </Panel>
 
       <Panel
-        title="Due, and about to be"
-        note="Thirty days ahead. A list of everything expiring this year is a list nobody reads."
+        title={t('dueTitle')}
+        note={t('dueNote')}
         flush
       >
         {report.items.length === 0 ? (
-          <Empty
-            what="Nothing is due in the next thirty days."
-            how="Service intervals, registration and insurance dates all feed this list."
-          />
+          <Empty what={t('dueEmptyWhat')} how={t('dueEmptyHow')} />
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full tabular">
               <thead className="border-b border-gray-200 dark:border-gray-800">
                 <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                  <th className="px-5 py-2.5 font-normal">Machine</th>
-                  <th className="px-5 py-2.5 font-normal">Station</th>
-                  <th className="px-5 py-2.5 font-normal">Why</th>
-                  <th className="px-5 py-2.5 font-normal">Detail</th>
-                  <th className="px-5 py-2.5 font-normal">When</th>
+                  <th className="px-5 py-2.5 font-normal">{t('colMachine')}</th>
+                  <th className="px-5 py-2.5 font-normal">{t('colStation')}</th>
+                  <th className="px-5 py-2.5 font-normal">{t('colWhy')}</th>
+                  <th className="px-5 py-2.5 font-normal">{t('colDetail')}</th>
+                  <th className="px-5 py-2.5 font-normal">{t('colWhen')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -260,7 +235,7 @@ export default async function MaintenancePage({
                       {item.stationName}
                     </td>
                     <td className="px-5 py-2.5 text-theme-xs text-gray-700 dark:text-gray-300">
-                      {REASON_WORD[item.reason] ?? item.reason}
+                      {t(`reasonWord.${item.reason}`)}
                     </td>
                     <td className="px-5 py-2.5 text-theme-xs text-gray-600 dark:text-gray-400">
                       {item.detail}
@@ -269,7 +244,7 @@ export default async function MaintenancePage({
                       {item.dueAt ? (
                         <When at={item.dueAt} mode="date" />
                       ) : (
-                        <span className="text-error-600 dark:text-error-300">now</span>
+                        <span className="text-error-600 dark:text-error-300">{t('now')}</span>
                       )}
                     </td>
                   </tr>

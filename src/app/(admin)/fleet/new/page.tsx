@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Empty, Panel } from '@/components/common/Panel';
 import { requireScreenPrincipal } from '@/lib/data-server';
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: 'Add a machine · Ascendry' };
 export default async function NewVehiclePage() {
   const principal = await requireScreenPrincipal();
   if (!canWrite(principal)) redirect('/fleet');
+  const t = await getTranslations('admin.fleet');
 
   const [types, stations] = await Promise.all([
     listVehicleTypes(principal),
@@ -27,18 +29,18 @@ export default async function NewVehiclePage() {
     return (
       <div className="max-w-2xl space-y-5">
         <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-          Add a machine
+          {t('form.addTitle')}
         </h1>
         <Panel>
           <Empty
             what={
               types.length === 0 && stations.length === 0
-                ? 'No types and no stations yet.'
+                ? t('new.noTypesNoStations')
                 : types.length === 0
-                  ? 'No vehicle types yet.'
-                  : 'No stations yet.'
+                  ? t('new.noTypes')
+                  : t('new.noStations')
             }
-            how="A machine has to belong to a station and be of some type, so those come first."
+            how={t('new.emptyHow')}
           />
           <div className="mt-4 flex justify-center gap-4">
             {stations.length === 0 && (
@@ -46,7 +48,7 @@ export default async function NewVehiclePage() {
                 href="/stations"
                 className="label-cap-sm text-brand-600 hover:underline dark:text-brand-300"
               >
-                Add a station
+                {t('new.addStation')}
               </Link>
             )}
             {types.length === 0 && (
@@ -54,7 +56,7 @@ export default async function NewVehiclePage() {
                 href="/fleet/types"
                 className="label-cap-sm text-brand-600 hover:underline dark:text-brand-300"
               >
-                Add a type
+                {t('new.addType')}
               </Link>
             )}
           </div>
@@ -68,11 +70,11 @@ export default async function NewVehiclePage() {
       <header>
         <nav className="label-cap">
           <Link href="/fleet" className="hover:underline">
-            Vehicles
+            {t('heading')}
           </Link>
         </nav>
         <h1 className="mt-1 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-          Add a machine
+          {t('form.addTitle')}
         </h1>
       </header>
       <VehicleForm types={types} stations={stations} />
