@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Panel, Readout } from '@/components/common/Panel';
 import { requireScreenPrincipal } from '@/lib/data-server';
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
  */
 export default async function RequestsPage() {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.rentals.requests');
   const now = new Date();
   const requests = await listRentals(principal, { status: 'requested', limit: 200 });
 
@@ -37,38 +39,36 @@ export default async function RequestsPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Requests</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">{t('heading')}</h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
-          A request holds nothing. No machine is reserved until one of these is
-          confirmed, so two requests can be chasing the same scooter — the second
-          to be confirmed will be told so.
+          {t('intro')}
         </p>
       </header>
 
-      <Panel title="The queue">
+      <Panel title={t('queueTitle')}>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
           <Readout
-            label="Waiting"
+            label={t('waiting')}
             value={requests.length}
-            against="on a decision"
+            against={t('waitingAgainst')}
             state={requests.length === 0 ? 'good' : 'warn'}
           />
           <Readout
-            label="Starting within a day"
+            label={t('startingWithinDay')}
             value={starting.length}
-            against="confirm these first"
+            against={t('confirmTheseFirst')}
             state={starting.length === 0 ? 'neutral' : 'warn'}
           />
           <Readout
-            label="Start time already passed"
+            label={t('startPassed')}
             value={lapsed.length}
-            against="the customer is waiting, or gone"
+            against={t('customerWaitingOrGone')}
             state={lapsed.length === 0 ? 'good' : 'breach'}
           />
           <Readout
-            label="Longest wait"
+            label={t('longestWait')}
             value={requests.length === 0 ? '—' : `${waitedHours} h`}
-            against={oldest ? `${oldest.reference}, still unanswered` : 'nothing waiting'}
+            against={oldest ? t('stillUnanswered', { reference: oldest.reference }) : t('nothingWaiting')}
             state={waitedHours > 12 ? 'breach' : waitedHours > 4 ? 'warn' : 'good'}
           />
         </div>
@@ -80,8 +80,8 @@ export default async function RequestsPage() {
           now={now}
           hide={['status']}
           empty={{
-            what: 'Nothing is waiting.',
-            how: 'Requests from the storefront and from partners land here. Confirming one assigns a machine and takes it out of availability.',
+            what: t('emptyWhat'),
+            how: t('emptyHow'),
           }}
         />
       </Panel>

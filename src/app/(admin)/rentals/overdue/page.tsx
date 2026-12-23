@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Money } from '@/components/common/Money';
 import { Empty, Panel, Readout } from '@/components/common/Panel';
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
  */
 export default async function OverduePage() {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.rentals.overdue');
   const now = new Date();
   const overdue = await listRentals(principal, { overdue: true, limit: 200 });
 
@@ -40,47 +42,42 @@ export default async function OverduePage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Overdue</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">{t('heading')}</h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
-          Longest overdue first. The late fee shown is what it would be if the
-          machine came back now — it is charged at return, from the rate in force
-          when the rental started, and capped at one day&rsquo;s rate per whole day.
+          {t('intro')}
         </p>
       </header>
 
-      <Panel title="Exposure">
+      <Panel title={t('exposureTitle')}>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
           <Readout
-            label="Overdue"
+            label={t('overdueLabel')}
             value={ordered.length}
-            against="machines past their return time"
+            against={t('overdueAgainst')}
             state={ordered.length === 0 ? 'good' : 'breach'}
           />
           <Readout
-            label="Over a day late"
+            label={t('overDayLabel')}
             value={beyondADay.length}
-            against="these rarely come back unprompted"
+            against={t('overDayAgainst')}
             state={beyondADay.length === 0 ? 'good' : 'breach'}
           />
           <Readout
-            label="Deposit not covering it"
+            label={t('depositNotCovering')}
             value={<Money cents={Math.max(0, exposure)} short />}
-            against="deposit due less money taken"
+            against={t('depositNotCoveringAgainst')}
           />
           <Readout
-            label="Documents held"
+            label={t('documentsHeld')}
             value={held}
-            against="collateral against these rentals"
+            against={t('documentsHeldAgainst')}
           />
         </div>
       </Panel>
 
       <Panel flush>
         {ordered.length === 0 ? (
-          <Empty
-            what="Nothing is late."
-            how="A rental appears here the minute it passes its due time without being returned."
-          />
+          <Empty what={t('emptyWhat')} how={t('emptyHow')} />
         ) : (
           <ul className="divide-y divide-gray-100 dark:divide-gray-800/60">
             {ordered.map((rental) => {
@@ -102,10 +99,10 @@ export default async function OverduePage() {
                           {rental.reference}
                         </Link>
                         <span className="ml-2 font-semibold text-gray-900 dark:text-white">
-                          {gap.text} late
+                          {t('lateBy', { text: gap.text })}
                         </span>
                         <span className="ml-2 text-gray-600 dark:text-gray-400">
-                          due <When at={rental.dueAt} />
+                          {t.rich('dueAt', { when: () => <When at={rental.dueAt} /> })}
                         </span>
                       </p>
                       <p className="mt-1 text-theme-sm text-gray-700 dark:text-gray-300">
@@ -122,19 +119,17 @@ export default async function OverduePage() {
                       </p>
                       {rental.heldDocuments > 0 && (
                         <p className="mt-1 text-theme-xs text-orange-600 dark:text-orange-300">
-                          {rental.heldDocuments} physical{' '}
-                          {rental.heldDocuments === 1 ? 'document' : 'documents'} held at the
-                          station against this rental.
+                          {t('heldDocuments', { count: rental.heldDocuments })}
                         </p>
                       )}
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="label-cap">Owing now</div>
+                      <div className="label-cap">{t('owingNow')}</div>
                       <div className="mt-0.5 font-mono text-theme-sm font-semibold tabular text-gray-900 dark:text-white">
                         <Money cents={Math.max(0, owing)} />
                       </div>
                       <div className="mt-0.5 font-mono text-[11px] text-gray-500 dark:text-gray-400">
-                        deposit <Money cents={rental.depositCents} />
+                        {t.rich('depositLine', { deposit: () => <Money cents={rental.depositCents} /> })}
                       </div>
                     </div>
                   </div>

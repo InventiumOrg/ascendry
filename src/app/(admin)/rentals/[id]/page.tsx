@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Money } from '@/components/common/Money';
 import { Empty, Panel, Readout } from '@/components/common/Panel';
@@ -30,27 +31,6 @@ import { CounterActions, PaymentForm } from './CounterActions';
 
 export const metadata: Metadata = { title: 'Rental · Ascendry' };
 
-const EVENT_WORD: Record<string, string> = {
-  requested: 'Requested',
-  confirmed: 'Confirmed, machine assigned',
-  declined: 'Declined',
-  assigned: 'Machine reassigned',
-  handed_out: 'Handed out',
-  extended: 'Extended',
-  returned: 'Returned',
-  cancelled: 'Cancelled',
-  no_show: 'Recorded as a no-show',
-  damaged: 'Came back damaged',
-};
-
-const STANDING_WORD: Record<string, string> = {
-  ok: 'Licence verified and in date',
-  expired: 'Licence has expired',
-  'wrong-class': 'Licence is for the wrong class of machine',
-  pending: 'Licence uploaded, not yet verified',
-  unknown: 'No licence on file — paper is checked at the counter',
-};
-
 /**
  * One rental, with the counter's work on the right and the record on the left.
  *
@@ -73,6 +53,9 @@ export default async function RentalPage({
 
   const rental = await getRental(principal, rentalId);
   if (!rental) notFound();
+
+  const t = await getTranslations('admin.rentals');
+  const td = await getTranslations('admin.rentals.detail');
 
   const now = new Date();
   const [events, paid, custody, stations, types, standing, documents, plan] =
@@ -128,7 +111,7 @@ export default async function RentalPage({
         <div>
           <nav className="label-cap">
             <Link href="/rentals" className="hover:underline">
-              Rentals
+              {t('heading')}
             </Link>
           </nav>
           <h1 className="mt-1 flex flex-wrap items-center gap-3 font-mono text-title-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -151,12 +134,16 @@ export default async function RentalPage({
             >
               {rental.stationName}
             </Link>
-            {rental.partnerName && <> · referred by {rental.partnerName}</>}
+            {rental.partnerName && td('referredBy', { name: rental.partnerName })}
           </p>
         </div>
         <div className="text-right">
           <div className="label-cap">
-            {rental.returnedAt ? 'Came back' : rental.status === 'out' ? 'Due back' : 'Starts'}
+            {rental.returnedAt
+              ? td('cameBackLabel')
+              : rental.status === 'out'
+                ? td('dueBackLabel')
+                : td('startsLabel')}
           </div>
           <div className="mt-1 font-mono text-theme-sm font-semibold tabular text-gray-900 dark:text-white">
             <When at={rental.returnedAt ?? (rental.status === 'out' ? rental.dueAt : rental.startAt)} />
@@ -169,27 +156,32 @@ export default async function RentalPage({
                   : 'text-gray-500 dark:text-gray-400'
               }`}
             >
-              {gap.late ? `${gap.text} late` : `${gap.text} to go`}
+              {gap.late
+                ? t('table.lateSuffix', { text: gap.text })
+                : t('table.toGoSuffix', { text: gap.text })}
             </div>
           )}
         </div>
       </header>
 
-      <Panel title="Money">
+      <Panel title={td('moneyTitle')}>
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
           <Readout
-            label="Priced"
+            label={td('pricedLabel')}
             value={<Money cents={rental.priceCents} />}
-            against={`${rental.vehicleTypeName}, ${Math.max(
-              1,
-              Math.ceil((rental.dueAt.getTime() - rental.startAt.getTime()) / 3_600_000),
-            )} h booked`}
+            against={td('pricedAgainst', {
+              type: rental.vehicleTypeName,
+              hours: Math.max(
+                1,
+                Math.ceil((rental.dueAt.getTime() - rental.startAt.getTime()) / 3_600_000),
+              ),
+            })}
           />
           <Readout
-            label="Delivery"
+            label={td('deliveryLabel')}
             value={
               rental.deliveryFeeCents === 0 ? (
-                rental.pickup === 'delivery' ? 'free' : '—'
+                rental.pickup === 'delivery' ? td('free') : '—'
               ) : (
                 <Money cents={rental.deliveryFeeCents} />
               )
@@ -197,13 +189,13 @@ export default async function RentalPage({
             against={
               rental.pickup === 'delivery'
                 ? rental.deliveryFeeCents === 0
-                  ? 'inside the free zone'
-                  : 'zone fee'
-                : 'collected at the station'
+                  ? td('insideFreeZone')
+                  : td('zoneFee')
+                : td('collectedAtStation')
             }
           />
           <Readout
-            label="Late fee"
+            label={td('lateFeeLabel')}
             value={
               rental.lateFeeCents > 0 ? (
                 <Money cents={rental.lateFeeCents} />
@@ -217,29 +209,29 @@ export default async function RentalPage({
             }
             against={
               rental.lateFeeCents > 0
-                ? 'charged at return'
+                ? td('chargedAtReturn')
                 : projected && projected.cents > 0
-                  ? `would be, ${projected.hoursLate} h late${projected.capped ? ', capped' : ''}`
-                  : 'nothing late'
+                  ? projected.capped
+                    ? td('wouldBeCapped', { hours: projected.hoursLate })
+                    : td('wouldBe', { hours: projected.hoursLate })
+                  : td('nothingLate')
             }
             state={rental.lateFeeCents > 0 || (projected?.cents ?? 0) > 0 ? 'warn' : 'neutral'}
           />
           <Readout
-            label="Taken"
+            label={td('takenLabel')}
             value={<Money cents={money.takenCents} />}
-            against={`${paid.length} ${paid.length === 1 ? 'entry' : 'entries'} on the ledger`}
+            against={td('entriesOnLedger', { count: paid.length })}
           />
           <Readout
-            label={money.owedCents > 0 ? 'Still owed' : 'Settled'}
+            label={money.owedCents > 0 ? td('stillOwed') : td('settledLabel')}
             value={<Money cents={Math.abs(money.owedCents)} />}
             against={
               money.depositHeldCents > 0
-                ? (
-                    <>
-                      plus a deposit of <Money cents={money.depositHeldCents} /> held
-                    </>
-                  )
-                : 'no deposit held'
+                ? td.rich('plusDepositHeld', {
+                    deposit: () => <Money cents={money.depositHeldCents} />,
+                  })
+                : td('noDepositHeld')
             }
             state={money.owedCents > 0 ? 'warn' : 'good'}
           />
@@ -249,14 +241,11 @@ export default async function RentalPage({
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <Panel
-            title="What happened"
-            note="Append-only. The status above is the fold of these rows, not a field somebody set."
+            title={td('whatHappenedTitle')}
+            note={td('whatHappenedNote')}
           >
             {events.length === 0 ? (
-              <Empty
-                what="No events."
-                how="Every rental has at least a request event, so an empty ledger here means something went wrong writing it."
-              />
+              <Empty what={td('noEventsWhat')} how={td('noEventsHow')} />
             ) : (
               <ol className="relative space-y-4 border-l border-gray-200 pl-5 dark:border-gray-800">
                 {events.map((event) => (
@@ -267,7 +256,7 @@ export default async function RentalPage({
                     />
                     <div className="flex flex-wrap items-baseline gap-x-3">
                       <span className="text-theme-sm font-medium text-gray-900 dark:text-white">
-                        {EVENT_WORD[event.kind] ?? event.kind}
+                        {td(`eventWord.${event.kind}`)}
                       </span>
                       <span className="font-mono text-[11px] text-gray-500 tabular dark:text-gray-400">
                         <When at={event.at} />
@@ -278,10 +267,10 @@ export default async function RentalPage({
                       event.chargePct !== null) && (
                       <p className="mt-0.5 font-mono text-[11px] text-gray-600 tabular dark:text-gray-400">
                         {event.odometerKm !== null && (
-                          <>{event.odometerKm.toLocaleString('en-GB')} km</>
+                          <>{td('odometerKm', { km: event.odometerKm.toLocaleString('en-GB') })}</>
                         )}
-                        {event.fuelPct !== null && <> · fuel {event.fuelPct}%</>}
-                        {event.chargePct !== null && <> · charge {event.chargePct}%</>}
+                        {event.fuelPct !== null && td('fuelSuffix', { pct: event.fuelPct })}
+                        {event.chargePct !== null && td('chargeSuffix', { pct: event.chargePct })}
                       </p>
                     )}
                     {event.note && (
@@ -295,21 +284,18 @@ export default async function RentalPage({
             )}
           </Panel>
 
-          <Panel title="Payments" flush>
+          <Panel title={td('paymentsTitle')} flush>
             {paid.length === 0 ? (
-              <Empty
-                what="No money recorded against this rental."
-                how="Record what is taken at the counter — Ascendry keeps the ledger, it does not take the card."
-              />
+              <Empty what={td('noPaymentsWhat')} how={td('noPaymentsHow')} />
             ) : (
               <table className="min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
                   <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                    <th className="px-5 py-2.5 font-normal">When</th>
-                    <th className="px-5 py-2.5 font-normal">For</th>
-                    <th className="px-5 py-2.5 font-normal">How</th>
-                    <th className="px-5 py-2.5 font-normal">Reference</th>
-                    <th className="px-5 py-2.5 text-right font-normal">Amount</th>
+                    <th className="px-5 py-2.5 font-normal">{td('colWhen')}</th>
+                    <th className="px-5 py-2.5 font-normal">{td('colFor')}</th>
+                    <th className="px-5 py-2.5 font-normal">{td('colHow')}</th>
+                    <th className="px-5 py-2.5 font-normal">{td('colReference')}</th>
+                    <th className="px-5 py-2.5 text-right font-normal">{td('colAmount')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -322,7 +308,7 @@ export default async function RentalPage({
                         <When at={payment.takenAt} />
                       </td>
                       <td className="px-5 py-2.5 text-theme-sm text-gray-900 dark:text-white">
-                        {payment.kind.replace('_', ' ')}
+                        {td(`paymentKind.${payment.kind}`)}
                       </td>
                       <td className="px-5 py-2.5 text-theme-xs text-gray-600 dark:text-gray-400">
                         {payment.method}
@@ -349,29 +335,22 @@ export default async function RentalPage({
 
           {custody.length > 0 && (
             <Panel
-              title="Documents in custody"
-              note={
-                openCustody.length > 0
-                  ? 'Somebody’s identity document is in a station drawer. It is theirs, and it has to go back.'
-                  : 'All handed back.'
-              }
+              title={td('documentsInCustodyTitle')}
+              note={openCustody.length > 0 ? td('stillInDrawerNote') : td('allHandedBack')}
             >
               <ul className="space-y-2.5">
                 {custody.map((row) => (
                   <li key={row.id} className="text-theme-sm">
                     <span className="text-gray-900 dark:text-white">
-                      {row.documentKind.replace('_', ' ')}
+                      {td(`documentKind.${row.documentKind}`)}
                     </span>
                     <span className="ml-2 font-mono text-[11px] text-gray-500 tabular dark:text-gray-400">
-                      taken <When at={row.takenAt} />
+                      {td.rich('takenOn', { when: () => <When at={row.takenAt} /> })}
                       {row.returnedAt ? (
-                        <>
-                          {' · returned '}
-                          <When at={row.returnedAt} />
-                        </>
+                        td.rich('returnedOn', { when: () => <When at={row.returnedAt!} /> })
                       ) : (
                         <span className="ml-1 text-orange-600 dark:text-orange-300">
-                          · still held
+                          {td('stillHeld')}
                         </span>
                       )}
                     </span>
@@ -385,14 +364,14 @@ export default async function RentalPage({
         <div className="space-y-5">
           {counter && (
             <Panel
-              title="At the counter"
+              title={td('atTheCounterTitle')}
               note={
                 rental.status === 'requested'
-                  ? 'Confirming assigns a machine and takes it out of availability.'
+                  ? td('confirmNote')
                   : rental.status === 'confirmed'
-                    ? 'Record the condition as it leaves. A dispute later argues with this reading.'
+                    ? td('handOutNote')
                     : rental.status === 'out'
-                      ? 'Taking it back computes the late fee and releases the machine.'
+                      ? td('returnNote')
                       : undefined
               }
             >
@@ -405,10 +384,10 @@ export default async function RentalPage({
             </Panel>
           )}
 
-          <Panel title="Rider">
+          <Panel title={td('riderTitle')}>
             <div className="space-y-3">
               <div>
-                <div className="label-cap">Licence standing</div>
+                <div className="label-cap">{td('licenceStandingLabel')}</div>
                 <p
                   className={`mt-1 text-theme-sm ${
                     standing.standing === 'ok'
@@ -418,7 +397,7 @@ export default async function RentalPage({
                         : 'text-error-600 dark:text-error-300'
                   }`}
                 >
-                  {STANDING_WORD[standing.standing]}
+                  {td(`standingWord.${standing.standing}`)}
                 </p>
                 <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
                   {standing.detail}
@@ -427,16 +406,20 @@ export default async function RentalPage({
 
               {type && (
                 <div className="border-t border-gray-200 pt-3 dark:border-gray-800">
-                  <div className="label-cap">This machine requires</div>
+                  <div className="label-cap">{td('machineRequiresLabel')}</div>
                   <p className="mt-1 text-theme-sm text-gray-800 dark:text-gray-200">
                     {type.licenceRequired
-                      ? `A licence${type.licenceClass ? `, class ${type.licenceClass}` : ''}`
-                      : 'No licence'}
-                    {type.engineCc !== null && ` · ${type.engineCc} cc`}
+                      ? type.licenceClass
+                        ? td('licenceWithClass', { licenceClass: type.licenceClass })
+                        : td('licenceNoClass')
+                      : td('noLicence')}
+                    {type.engineCc !== null && td('ccSuffix', { cc: type.engineCc })}
                   </p>
                   <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
-                    {type.helmetCount} {type.helmetCount === 1 ? 'helmet' : 'helmets'} handed
-                    out · deposit <Money cents={type.depositCents} />
+                    {td.rich('helmetsHandedOut', {
+                      count: type.helmetCount,
+                      deposit: () => <Money cents={type.depositCents} />,
+                    })}
                   </p>
                 </div>
               )}
@@ -446,7 +429,7 @@ export default async function RentalPage({
                   href={`/customers/${rental.customerId}`}
                   className="label-cap-sm text-brand-600 hover:underline dark:text-brand-300"
                 >
-                  This customer&rsquo;s history
+                  {td('customerHistoryLink')}
                 </Link>
               </div>
             </div>
@@ -454,23 +437,26 @@ export default async function RentalPage({
 
           {canViewDocuments(principal) && documents.length > 0 && (
             <Panel
-              title="Documents on file"
-              note="Only the last four digits are kept. Images are deleted on a schedule."
+              title={td('documentsOnFileTitle')}
+              note={td('documentsOnFileNote')}
             >
               <ul className="space-y-3">
                 {documents.map((document) => (
                   <li key={document.id}>
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-theme-sm text-gray-900 dark:text-white">
-                        {document.kind.replace('_', ' ')}
+                        {td(`documentKind.${document.kind}`)}
                       </span>
                       <DocumentStatusChip status={document.status} />
                     </div>
                     <p className="mt-0.5 font-mono text-[11px] text-gray-500 tabular dark:text-gray-400">
-                      {document.numberLast4 ? `···· ${document.numberLast4}` : 'no number recorded'}
-                      {document.licenceClass && ` · class ${document.licenceClass}`}
-                      {document.expiresAt && ` · expires ${document.expiresAt}`}
-                      {!document.hasImage && ' · image deleted'}
+                      {document.numberLast4
+                        ? td('last4', { last4: document.numberLast4 })
+                        : td('noNumberRecorded')}
+                      {document.licenceClass &&
+                        td('classSuffix', { licenceClass: document.licenceClass })}
+                      {document.expiresAt && td('expiresSuffix', { date: document.expiresAt })}
+                      {!document.hasImage && td('imageDeletedSuffix')}
                     </p>
                   </li>
                 ))}
@@ -479,7 +465,7 @@ export default async function RentalPage({
           )}
 
           {counter && rental.status !== 'declined' && rental.status !== 'cancelled' && (
-            <Panel title="Record money">
+            <Panel title={td('recordMoneyTitle')}>
               <PaymentForm
                 rental={rental}
                 owedCents={money.owedCents}

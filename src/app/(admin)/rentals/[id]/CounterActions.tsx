@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import {
@@ -39,6 +40,8 @@ export function CounterActions({
   electric: boolean;
 }) {
   const [showDecline, setShowDecline] = useState(false);
+  const t = useTranslations('admin.rentals.counter');
+  const tStatus = useTranslations('admin.status.rental');
 
   if (rental.status === 'requested') {
     return (
@@ -47,29 +50,25 @@ export function CounterActions({
           <input type="hidden" name="rentalId" value={rental.id} />
           <div className="space-y-3.5">
             <Field
-              label="Machine"
-              hint={
-                free.length === 0
-                  ? 'Nothing of this type is free for these dates. Confirming will be refused.'
-                  : 'Longest idle first. Leave on “whichever is free” to let the system pick.'
-              }
+              label={t('machineLabel')}
+              hint={free.length === 0 ? t('machineHintEmpty') : t('machineHint')}
             >
               <select name="vehicleId" className={inputClass} defaultValue="">
-                <option value="">Whichever is free ({free.length} available)</option>
+                <option value="">{t('whicheverFree', { count: free.length })}</option>
                 {free.map((vehicle) => (
                   <option key={vehicle.id} value={vehicle.id}>
                     {vehicle.plate ?? `#${vehicle.id}`}
                     {vehicle.lastMovedAt
-                      ? ` · last moved ${vehicle.lastMovedAt.toISOString().slice(0, 10)}`
-                      : ' · never moved'}
+                      ? t('lastMoved', { date: vehicle.lastMovedAt.toISOString().slice(0, 10) })
+                      : t('neverMoved')}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Note" hint="Goes on the event ledger, not to the customer.">
+            <Field label={t('noteLabel')} hint={t('noteHintEvent')}>
               <input type="text" name="note" className={inputClass} />
             </Field>
-            <Submit busy="Confirming…">Confirm and assign</Submit>
+            <Submit busy={t('confirming')}>{t('confirmAndAssign')}</Submit>
           </div>
         </ActionForm>
 
@@ -77,28 +76,25 @@ export function CounterActions({
           {showDecline ? (
             <ActionForm action={declineRental}>
               <input type="hidden" name="rentalId" value={rental.id} />
-              <Field
-                label="Why it is being declined"
-                hint="Required. The customer is told this, so write it for them."
-              >
+              <Field label={t('declineReasonLabel')} hint={t('declineReasonHint')}>
                 <input
                   type="text"
                   name="reason"
                   required
                   className={inputClass}
-                  placeholder="No 110 cc machine free on those dates"
+                  placeholder={t('declineReasonPlaceholder')}
                 />
               </Field>
               <div className="mt-3 flex gap-2">
-                <Submit tone="danger" busy="Declining…">
-                  Decline
+                <Submit tone="danger" busy={t('declining')}>
+                  {t('decline')}
                 </Submit>
                 <button
                   type="button"
                   onClick={() => setShowDecline(false)}
                   className="label-cap-sm px-3 py-2.5 text-gray-600 hover:underline dark:text-gray-400"
                 >
-                  Keep it
+                  {t('keepIt')}
                 </button>
               </div>
             </ActionForm>
@@ -108,7 +104,7 @@ export function CounterActions({
               onClick={() => setShowDecline(true)}
               className="label-cap-sm border border-error-300 px-4 py-2.5 font-medium text-error-700 hover:bg-error-50 dark:border-error-800 dark:text-error-300 dark:hover:bg-error-500/10"
             >
-              Decline
+              {t('decline')}
             </button>
           )}
         </div>
@@ -123,17 +119,17 @@ export function CounterActions({
           <input type="hidden" name="rentalId" value={rental.id} />
           <div className="space-y-3.5">
             <p className="text-theme-sm text-gray-700 dark:text-gray-300">
-              {rental.plate ?? `machine #${rental.vehicleId}`} is held for this rental.
-              Record its condition as it leaves, so a dispute later has a reading to
-              argue with.
+              {t('heldForRental', {
+                name: rental.plate ?? `#${rental.vehicleId}`,
+              })}
             </p>
 
             <div className="grid gap-3.5 sm:grid-cols-3">
-              <Field label="Distance (km)">
+              <Field label={t('distanceLabel')}>
                 <input type="number" name="odometerKm" min={0} className={inputClass} />
               </Field>
               {electric ? (
-                <Field label="Charge (%)">
+                <Field label={t('chargeLabel')}>
                   <input
                     type="number"
                     name="chargePct"
@@ -143,7 +139,7 @@ export function CounterActions({
                   />
                 </Field>
               ) : (
-                <Field label="Fuel (%)">
+                <Field label={t('fuelLabel')}>
                   <input
                     type="number"
                     name="fuelPct"
@@ -157,17 +153,16 @@ export function CounterActions({
 
             {rental.flow === 'traditional' ? (
               <fieldset>
-                <legend className="label-cap">Physical documents taken</legend>
+                <legend className="label-cap">{t('physicalDocsTaken')}</legend>
                 <p className="mt-1 mb-2 text-theme-xs text-gray-600 dark:text-gray-400">
-                  Each one ticked is logged into your custody and has to be handed
-                  back. An unreturned ID shows on the dashboard until it is.
+                  {t('physicalDocsNote')}
                 </p>
                 <div className="space-y-1.5">
                   {(
                     [
-                      ['national_id', 'National ID card'],
-                      ['driver_licence', 'Driver licence'],
-                      ['passport', 'Passport'],
+                      ['national_id', t('nationalId')],
+                      ['driver_licence', t('driverLicence')],
+                      ['passport', t('passport')],
                     ] as const
                   ).map(([value, label]) => (
                     <label
@@ -182,42 +177,41 @@ export function CounterActions({
               </fieldset>
             ) : (
               <p className="border border-gray-200 px-3 py-2.5 text-theme-xs text-gray-600 dark:border-gray-800 dark:text-gray-400">
-                Pre-paid online flow: documents were verified from uploads, so no
-                physical ID is taken. Do not keep paper against this rental.
+                {t('prepaidNote')}
               </p>
             )}
 
-            <Field label="Note">
+            <Field label={t('noteLabel')}>
               <input
                 type="text"
                 name="note"
                 className={inputClass}
-                placeholder="Scratch on the left panel, shown to the customer"
+                placeholder={t('notePlaceholderHandout')}
               />
             </Field>
 
-            <Submit busy="Handing out…">Hand out</Submit>
+            <Submit busy={t('handingOut')}>{t('handOut')}</Submit>
           </div>
         </ActionForm>
 
         <div className="border-t border-gray-200 pt-4 dark:border-gray-800">
           <ActionForm action={cancelRental}>
             <input type="hidden" name="rentalId" value={rental.id} />
-            <Field label="If they did not turn up">
+            <Field label={t('noShowLabel')}>
               <input
                 type="text"
                 name="reason"
                 className={inputClass}
-                placeholder="No contact, two hours past the start"
+                placeholder={t('noShowPlaceholder')}
               />
             </Field>
             <label className="mt-2 flex items-center gap-2 text-theme-sm text-gray-700 dark:text-gray-300">
               <input type="checkbox" name="noShow" defaultChecked />
-              <span>Record it as a no-show rather than a cancellation</span>
+              <span>{t('recordAsNoShow')}</span>
             </label>
             <div className="mt-3">
-              <Submit tone="danger" busy="Recording…">
-                Release the machine
+              <Submit tone="danger" busy={t('recording')}>
+                {t('releaseMachine')}
               </Submit>
             </div>
           </ActionForm>
@@ -233,11 +227,11 @@ export function CounterActions({
           <input type="hidden" name="rentalId" value={rental.id} />
           <div className="space-y-3.5">
             <div className="grid gap-3.5 sm:grid-cols-3">
-              <Field label="Distance (km)">
+              <Field label={t('distanceLabel')}>
                 <input type="number" name="odometerKm" min={0} className={inputClass} />
               </Field>
               {electric ? (
-                <Field label="Charge (%)">
+                <Field label={t('chargeLabel')}>
                   <input
                     type="number"
                     name="chargePct"
@@ -247,7 +241,7 @@ export function CounterActions({
                   />
                 </Field>
               ) : (
-                <Field label="Fuel (%)">
+                <Field label={t('fuelLabel')}>
                   <input
                     type="number"
                     name="fuelPct"
@@ -257,7 +251,7 @@ export function CounterActions({
                   />
                 </Field>
               )}
-              <Field label="Returned to" hint="Where it physically is now.">
+              <Field label={t('returnedToLabel')} hint={t('returnedToHint')}>
                 <select
                   name="stationId"
                   className={inputClass}
@@ -275,10 +269,9 @@ export function CounterActions({
             <label className="flex items-start gap-2 text-theme-sm text-gray-800 dark:text-gray-200">
               <input type="checkbox" name="damaged" className="mt-1" />
               <span>
-                It came back damaged
+                {t('cameBackDamaged')}
                 <span className="block text-theme-xs text-gray-500 dark:text-gray-400">
-                  Opens a workshop job and holds it off the road instead of
-                  returning it to availability.
+                  {t('damagedHint')}
                 </span>
               </span>
             </label>
@@ -286,8 +279,7 @@ export function CounterActions({
             {rental.heldDocuments > 0 && (
               <fieldset className="border border-orange-200 px-3 py-2.5 dark:border-orange-900/60">
                 <legend className="label-cap !text-orange-600 dark:!text-orange-300">
-                  {rental.heldDocuments} document
-                  {rental.heldDocuments === 1 ? '' : 's'} in your custody
+                  {t('docsInCustody', { count: rental.heldDocuments })}
                 </legend>
                 <label className="mt-1.5 flex items-start gap-2 text-theme-sm text-gray-800 dark:text-gray-200">
                   <input
@@ -297,35 +289,32 @@ export function CounterActions({
                     defaultChecked
                     className="mt-1"
                   />
-                  <span>Handed back to the customer now</span>
+                  <span>{t('handedBackNow')}</span>
                 </label>
                 <label className="mt-1 flex items-start gap-2 text-theme-sm text-gray-800 dark:text-gray-200">
                   <input type="radio" name="releaseCollateral" value="no" className="mt-1" />
                   <span>
-                    Still held
+                    {t('stillHeldLabel')}
                     <span className="block text-theme-xs text-gray-500 dark:text-gray-400">
-                      It stays on the dashboard as an open custody until released.
+                      {t('stillHeldHint')}
                     </span>
                   </span>
                 </label>
               </fieldset>
             )}
 
-            <Field label="Note">
+            <Field label={t('noteLabel')}>
               <input type="text" name="note" className={inputClass} />
             </Field>
 
-            <Submit busy="Closing…">Take it back</Submit>
+            <Submit busy={t('closing')}>{t('takeItBack')}</Submit>
           </div>
         </ActionForm>
 
         <div className="border-t border-gray-200 pt-4 dark:border-gray-800">
           <ActionForm action={extendRental}>
             <input type="hidden" name="rentalId" value={rental.id} />
-            <Field
-              label="Extend to"
-              hint="Repriced as one longer rental, not as a second one — so a week-long extension gets the weekly rate."
-            >
+            <Field label={t('extendToLabel')} hint={t('extendToHint')}>
               <input
                 type="datetime-local"
                 name="dueAt"
@@ -337,8 +326,8 @@ export function CounterActions({
               />
             </Field>
             <div className="mt-3">
-              <Submit tone="quiet" busy="Extending…">
-                Extend
+              <Submit tone="quiet" busy={t('extending')}>
+                {t('extend')}
               </Submit>
             </div>
           </ActionForm>
@@ -349,8 +338,7 @@ export function CounterActions({
 
   return (
     <p className="text-theme-sm text-gray-600 dark:text-gray-400">
-      Nothing left to do: this rental is {rental.status.replace('_', '-')}. Its
-      events below are the record of what happened.
+      {t('nothingLeftToDo', { status: tStatus(rental.status) })}
     </p>
   );
 }
@@ -373,24 +361,25 @@ export function PaymentForm({
   depositCents: number;
 }) {
   const suggestion = owedCents > 0 ? owedCents : depositCents;
+  const t = useTranslations('admin.rentals.counter');
 
   return (
     <ActionForm action={takePayment}>
       <input type="hidden" name="rentalId" value={rental.id} />
       <div className="grid gap-3.5 sm:grid-cols-2">
-        <Field label="What for">
+        <Field label={t('paymentWhatFor')}>
           <select
             name="kind"
             className={inputClass}
             defaultValue={owedCents > 0 ? 'balance' : 'deposit'}
           >
-            <option value="balance">Balance</option>
-            <option value="deposit">Deposit</option>
-            <option value="late_fee">Late fee</option>
-            <option value="refund">Refund (deposit back)</option>
+            <option value="balance">{t('balance')}</option>
+            <option value="deposit">{t('deposit')}</option>
+            <option value="late_fee">{t('lateFee')}</option>
+            <option value="refund">{t('refund')}</option>
           </select>
         </Field>
-        <Field label="Amount (USD)" hint="Stored as whole cents, whatever the display currency.">
+        <Field label={t('amountLabel')} hint={t('amountHint')}>
           <input
             type="number"
             name="amountUsd"
@@ -401,23 +390,23 @@ export function PaymentForm({
             className={inputClass}
           />
         </Field>
-        <Field label="How">
+        <Field label={t('howLabel')}>
           <select name="method" className={inputClass} defaultValue="cash">
-            <option value="cash">Cash</option>
-            <option value="card">Card</option>
-            <option value="transfer">Transfer</option>
-            <option value="online">Online</option>
+            <option value="cash">{t('cash')}</option>
+            <option value="card">{t('card')}</option>
+            <option value="transfer">{t('transfer')}</option>
+            <option value="online">{t('online')}</option>
           </select>
         </Field>
-        <Field label="Reference" hint="Transfer note or receipt number, if there is one.">
+        <Field label={t('referenceLabel')} hint={t('referenceHint')}>
           <input type="text" name="reference" className={inputClass} />
         </Field>
       </div>
       <div className="mt-4">
-        <Submit busy="Recording…">Record payment</Submit>
+        <Submit busy={t('recording')}>{t('recordPayment')}</Submit>
       </div>
       <p className="mt-2 text-theme-xs text-gray-500 dark:text-gray-400">
-        Recording is not charging. Ascendry keeps the ledger; no card is taken here.
+        {t('recordingNotCharging')}
       </p>
     </ActionForm>
   );

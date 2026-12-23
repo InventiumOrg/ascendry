@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Panel } from '@/components/common/Panel';
 import { requireScreenPrincipal } from '@/lib/data-server';
@@ -12,15 +13,15 @@ export const metadata: Metadata = {
   description: 'Every rental, and what is still owed on it.',
 };
 
-const STATUSES: { key: RentalStatus | 'any'; label: string }[] = [
-  { key: 'any', label: 'All' },
-  { key: 'requested', label: 'Requested' },
-  { key: 'confirmed', label: 'Confirmed' },
-  { key: 'out', label: 'On the road' },
-  { key: 'returned', label: 'Returned' },
-  { key: 'cancelled', label: 'Cancelled' },
-  { key: 'declined', label: 'Declined' },
-  { key: 'no_show', label: 'No-show' },
+const STATUS_KEYS: (RentalStatus | 'any')[] = [
+  'any',
+  'requested',
+  'confirmed',
+  'out',
+  'returned',
+  'cancelled',
+  'declined',
+  'no_show',
 ];
 
 export default async function RentalsPage({
@@ -29,7 +30,14 @@ export default async function RentalsPage({
   searchParams: Promise<{ status?: string; q?: string }>;
 }) {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.rentals');
+  const tStatus = await getTranslations('admin.status.rental');
   const params = await searchParams;
+
+  const STATUSES = STATUS_KEYS.map((key) => ({
+    key,
+    label: key === 'any' ? t('all') : tStatus(key),
+  }));
 
   const status = STATUSES.find((s) => s.key === params.status && s.key !== 'any')?.key;
   const rentals = await listRentals(principal, {
@@ -41,10 +49,9 @@ export default async function RentalsPage({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Rentals</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">{t('heading')}</h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-          {rentals.length} shown, newest first. A rental&rsquo;s state is the fold of
-          its event ledger — open one to read the events themselves.
+          {t('listNote', { count: rentals.length })}
         </p>
       </header>
 
@@ -76,12 +83,12 @@ export default async function RentalsPage({
           <form className="flex items-end gap-2">
             {params.status && <input type="hidden" name="status" value={params.status} />}
             <label className="block">
-              <span className="label-cap">Search</span>
+              <span className="label-cap">{t('searchLabel')}</span>
               <input
                 type="search"
                 name="q"
                 defaultValue={params.q ?? ''}
-                placeholder="Reference, name or phone"
+                placeholder={t('searchPlaceholder')}
                 className="mt-1.5 w-56 border border-gray-300 px-3 py-2 text-theme-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
               />
             </label>
@@ -89,7 +96,7 @@ export default async function RentalsPage({
               type="submit"
               className="label-cap-sm border border-gray-300 px-4 py-2.5 font-medium hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-white/5"
             >
-              Find
+              {t('find')}
             </button>
           </form>
         </div>
@@ -97,8 +104,8 @@ export default async function RentalsPage({
         <RentalTable
           rentals={rentals}
           empty={{
-            what: 'No rental matches.',
-            how: 'Clear the filter, or take a booking — requests arrive here from the storefront and from partners.',
+            what: t('emptyWhat'),
+            how: t('emptyHow'),
           }}
         />
       </Panel>
