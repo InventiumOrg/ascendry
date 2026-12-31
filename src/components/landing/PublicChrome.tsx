@@ -1,4 +1,7 @@
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+
+import LanguageToggleButton from '@/components/common/LanguageToggleButton';
 
 /**
  * The chrome both public surfaces share.
@@ -8,11 +11,21 @@ import Link from 'next/link';
  * landing record and the rate schedule read as two sheets of one set rather
  * than two websites. The nav items differ per surface, which is why they are
  * passed in: each page lists its own sheets, then the sibling surface.
+ *
+ * The four words the chrome says itself — the two doors, the sibling link, and
+ * "open the app" — live under `landing.chrome` and are read from there by both
+ * surfaces. They are one set of words on one piece of furniture, so the rate
+ * schedule reads them out of the landing namespace rather than keeping a second
+ * copy that could drift.
+ *
+ * The language toggle sits here, next to the doors, for the same reason the
+ * storefront puts it in its own header: it is the one control that changes
+ * every other word on the page, so it belongs where a reader looks first.
  */
 
 export type NavItem = [href: string, label: string];
 
-export function PublicHeader({
+export async function PublicHeader({
   nav,
   navLabel,
   authed = false,
@@ -22,6 +35,8 @@ export function PublicHeader({
   /** A signed-in visitor is offered the app, not a second account. */
   authed?: boolean;
 }) {
+  const t = await getTranslations('landing.chrome');
+
   return (
     <header className="sticky top-0 z-20 border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-dark">
       <div className="mx-auto flex h-14 max-w-[1536px] items-center gap-4 px-4 sm:gap-8 sm:px-6">
@@ -44,12 +59,13 @@ export function PublicHeader({
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <LanguageToggleButton />
           {authed ? (
             <Link
               href="/go"
               className="flex h-9 items-center rounded-sm bg-gray-50 px-3 text-[13px] font-semibold text-brand-900 transition-colors hover:bg-white sm:px-4"
             >
-              Open the app
+              {t('openApp')}
             </Link>
           ) : (
             <>
@@ -57,13 +73,13 @@ export function PublicHeader({
                 href="/sign-in"
                 className="flex h-9 items-center rounded-sm border border-white/25 px-3 text-[13px] font-semibold text-white transition-colors hover:bg-white/10 sm:px-4"
               >
-                Sign in
+                {t('signIn')}
               </Link>
               <Link
                 href="/sign-up"
                 className="flex h-9 items-center rounded-sm bg-gray-50 px-3 text-[13px] font-semibold text-brand-900 transition-colors hover:bg-white sm:px-4"
               >
-                Create account
+                {t('createAccount')}
               </Link>
             </>
           )}
@@ -73,7 +89,7 @@ export function PublicHeader({
   );
 }
 
-export function PublicFooter({
+export async function PublicFooter({
   formIndex,
   note,
   authed = false,
@@ -83,6 +99,8 @@ export function PublicFooter({
   note: string;
   authed?: boolean;
 }) {
+  const t = await getTranslations('landing.chrome');
+
   return (
     <footer className="border-t border-gray-200 dark:border-gray-800">
       <div className="mx-auto flex max-w-[1536px] flex-wrap items-center gap-x-8 gap-y-2 px-4 py-5 sm:px-6">
@@ -96,14 +114,14 @@ export function PublicFooter({
             href="/pricing"
             className="text-theme-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
           >
-            Pricing
+            {t('pricing')}
           </Link>
           {authed ? (
             <Link
               href="/go"
               className="text-theme-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
             >
-              Open the app
+              {t('openApp')}
             </Link>
           ) : (
             <>
@@ -111,13 +129,13 @@ export function PublicFooter({
                 href="/sign-in"
                 className="text-theme-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
               >
-                Sign in
+                {t('signIn')}
               </Link>
               <Link
                 href="/sign-up"
                 className="text-theme-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
               >
-                Create account
+                {t('createAccount')}
               </Link>
             </>
           )}

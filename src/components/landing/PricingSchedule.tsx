@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import PlanRates from './PlanRates';
@@ -8,12 +9,11 @@ import { EnvelopeTrace } from '@/components/trace/EnvelopeTrace';
 import {
   CAPACITY_BAND,
   CAPACITY_MONTHS,
-  CAPACITY_READOUT,
-  CAPACITY_TOTALS,
+  CAPACITY_TOTAL_KEYS,
   INCLUSIONS,
   NOT_CLAIMED_PRICING,
-  QUESTIONS,
-  RATE_FIELDS,
+  QUESTION_KEYS,
+  RATE_FIELD_KEYS,
   type Cell,
 } from './pricing-data';
 
@@ -27,24 +27,23 @@ import {
  * showing what outgrowing one actually looks like before an invoice says it.
  * The amounts come from Clerk Billing (see ./pricing-data.ts), and NB-01
  * says so on the page rather than leaving a visitor to assume otherwise.
+ *
+ * The words are in `messages/*.json` under `pricing`; `pricing-data.ts` keeps
+ * the structure and the keys. Three plan names stay in code because they are
+ * the Clerk Billing slugs and a reader looking at either language is buying the
+ * same "Growth".
  */
 
-const NAV: NavItem[] = [
-  ['#rs-01', 'Charges'],
-  ['#rs-02', 'Inclusions'],
-  ['#rs-03', 'Capacity'],
-  ['#nb-01', 'Not claimed'],
-  ['/', 'The record'],
-];
+type Translate = Awaited<ReturnType<typeof getTranslations>>;
 
 /** A schedule cell: a mark, an em-dash, a measure, or a labelled absence. */
-function Inclusion({ cell }: { cell: Cell }) {
+function Inclusion({ cell, t }: { cell: Cell; t: Translate }) {
   switch (cell.kind) {
     case 'yes':
       return (
         <>
           <span aria-hidden="true" className="inline-block h-2 w-2 bg-gray-900 dark:bg-gray-100" />
-          <span className="sr-only">Included</span>
+          <span className="sr-only">{t('inclusions.included')}</span>
         </>
       );
     case 'no':
@@ -53,17 +52,21 @@ function Inclusion({ cell }: { cell: Cell }) {
           <span aria-hidden="true" className="font-mono text-[13px] text-gray-400">
             —
           </span>
-          <span className="sr-only">Not included</span>
+          <span className="sr-only">{t('inclusions.notIncluded')}</span>
         </>
       );
     case 'measure':
       return (
         <span className="font-mono text-[12px] tabular text-gray-900 dark:text-gray-100">
-          {cell.v}
+          {t(`inclusions.measures.${cell.key}`)}
         </span>
       );
     case 'absent':
-      return <span className="label-cap-sm text-gray-600 dark:text-gray-400">{cell.v}</span>;
+      return (
+        <span className="label-cap-sm text-gray-600 dark:text-gray-400">
+          {t(`inclusions.measures.${cell.key}`)}
+        </span>
+      );
   }
 }
 
@@ -73,29 +76,27 @@ function Inclusion({ cell }: { cell: Cell }) {
  * plan; the crossing is the month you outgrew it. Lettering is HTML laid over
  * the plot so a label never stretches with the viewBox.
  */
-function CapacityRegion() {
+function CapacityRegion({ t }: { t: Translate }) {
   return (
     <div className="mx-4 mb-7 border border-gray-200 sm:mx-5 dark:border-gray-800">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-gray-200 px-4 py-2.5 dark:border-gray-800">
-        <span className="label-cap">Sample operator · position readings recorded · 12 months</span>
-        <span className="label-cap hidden sm:inline">
-          Recorded in orange · plan allowance in green · crossing in red
-        </span>
+        <span className="label-cap">{t('capacity.stripLeft')}</span>
+        <span className="label-cap hidden sm:inline">{t('capacity.stripRight')}</span>
       </div>
       <div className="flex flex-col gap-5 px-4 py-5 lg:flex-row lg:items-start lg:gap-8">
         <div className="lg:w-[250px] lg:shrink-0">
-          <span className="label-cap">Month 12</span>
+          <span className="label-cap">{t('capacity.monthLabel')}</span>
           <b className="mt-1.5 block text-[44px] leading-none font-bold tracking-[-0.035em] tabular text-gray-900 sm:text-[54px] dark:text-white">
-            {CAPACITY_READOUT.now}
+            {t('capacity.readingNow')}
             <i className="ml-2 font-mono text-[16px] not-italic tracking-normal text-gray-600 dark:text-gray-400">
-              {CAPACITY_READOUT.unit}
+              {t('capacity.unit')}
             </i>
           </b>
           <span className="mt-2.5 block">
-            <StateMark label="Above plan" tone="breach" />
+            <StateMark label={t('capacity.abovePlan')} tone="breach" />
           </span>
           <span className="mt-2.5 block font-mono text-[11px] tabular text-gray-600 dark:text-gray-400">
-            Growth includes {CAPACITY_READOUT.bound}
+            {t('capacity.growthIncludes', { bound: t('capacity.bound') })}
           </span>
         </div>
         <div className="min-w-0 flex-1">
@@ -108,21 +109,21 @@ function CapacityRegion() {
               width={760}
               height={160}
               showBreach
-              title="A sample operator's recorded position readings per month over twelve months against the 6,000 a month included on Growth. The reading crossed the allowance in month eleven at 6,220 and stands at 6,900 in month twelve, 900 over."
+              title={t('capacity.traceTitle')}
             />
             <span className="label-cap-sm absolute top-0 right-0 text-error-600 dark:text-error-300">
-              {CAPACITY_READOUT.crossing}
+              {t('capacity.crossing')}
             </span>
             {/* The bound that matters on this plot is the ceiling, so the
                 label sits just above it rather than on the baseline. */}
             <span className="label-cap-sm absolute top-[52px] left-0 text-success-700 dark:text-success-300">
-              {CAPACITY_READOUT.ceiling}
+              {t('capacity.ceiling')}
             </span>
           </div>
           <div className="mt-2 flex justify-between">
-            <span className="label-cap">Month 1</span>
-            <span className="label-cap">Month 6</span>
-            <span className="label-cap">Month 12</span>
+            <span className="label-cap">{t('capacity.axisStart')}</span>
+            <span className="label-cap">{t('capacity.axisMid')}</span>
+            <span className="label-cap">{t('capacity.axisEnd')}</span>
           </div>
         </div>
       </div>
@@ -130,68 +131,66 @@ function CapacityRegion() {
   );
 }
 
-export default function PricingSchedule({ authed = false }: { authed?: boolean }) {
+export default async function PricingSchedule({ authed = false }: { authed?: boolean }) {
+  const t = await getTranslations('pricing');
+
+  const nav: NavItem[] = [
+    ['#rs-01', t('nav.charges')],
+    ['#rs-02', t('nav.inclusions')],
+    ['#rs-03', t('nav.capacity')],
+    ['#nb-01', t('nav.notClaimed')],
+    ['/', t('nav.record')],
+  ];
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <PublicHeader nav={NAV} navLabel="Sections of this schedule" authed={authed} />
+      <PublicHeader nav={nav} navLabel={t('nav.label')} authed={authed} />
 
       <main className="mx-auto max-w-[1536px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-        <Sheet
-          id="rs-01"
-          form="Form RS-01 · what it costs"
-          note="Charged in US dollars · ₫ at the rate on this sheet"
-        >
+        <Sheet id="rs-01" form={t('rates.caption')} note={t('rates.note')}>
           <PlanRates />
           <dl className="grid grid-cols-2 border-t border-gray-200 lg:grid-cols-5 dark:border-gray-800">
-            {RATE_FIELDS.map(([k, v], i) => (
+            {RATE_FIELD_KEYS.map((field, i) => (
               <div
-                key={k}
+                key={field}
                 className={`border-r border-gray-100 px-4 py-3 even:border-r-0 last:border-r-0 sm:px-5 lg:even:border-r lg:last:border-r-0 dark:border-gray-800 ${
-                  i < RATE_FIELDS.length - 1 ? 'border-b lg:border-b-0' : ''
+                  i < RATE_FIELD_KEYS.length - 1 ? 'border-b lg:border-b-0' : ''
                 } ${
-                  i === RATE_FIELDS.length - 1
+                  i === RATE_FIELD_KEYS.length - 1
                     ? 'col-span-2 flex items-baseline justify-between gap-4 lg:col-span-1 lg:block'
                     : ''
                 }`}
               >
-                <dt className="label-cap">{k}</dt>
+                <dt className="label-cap">{t(`rateFields.${field}.label`)}</dt>
                 <dd
                   className={`font-mono text-[13px] tabular text-gray-900 dark:text-gray-100 ${
-                    i === RATE_FIELDS.length - 1 ? 'lg:mt-1.5' : 'mt-1.5'
+                    i === RATE_FIELD_KEYS.length - 1 ? 'lg:mt-1.5' : 'mt-1.5'
                   }`}
                 >
-                  {v}
+                  {t(`rateFields.${field}.value`)}
                 </dd>
               </div>
             ))}
           </dl>
         </Sheet>
 
-        <Sheet
-          id="rs-02"
-          form="Form RS-02 · what is included"
-          note="What each plan includes"
-        >
+        <Sheet id="rs-02" form={t('inclusions.caption')} note={t('inclusions.note')}>
           <div className="px-4 py-7 sm:px-5">
             <h2 className="max-w-[32ch] text-[26px] leading-[1.06] font-bold tracking-[-0.025em] text-gray-900 sm:text-[34px] dark:text-white">
-              Line by line, in one table.
+              {t('inclusions.title')}
             </h2>
             <p className="mt-3 max-w-[62ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
-              A filled square means the line is included, an em-dash means it is not, and a figure
-              means the plan bounds it. Where something does not exist in the product yet, the row
-              says so on every plan instead of selling it on one.
+              {t('inclusions.body')}
             </p>
           </div>
           {/* Fixed layout: a comparison table must stay whole at 390px, so the
               columns are declared and the copy wraps inside them rather than
               the sheet growing past the screen. */}
           <table className="w-full table-fixed border-collapse">
-            <caption className="sr-only">
-              What each plan includes. The bounds are authored here; the amounts are Clerk&rsquo;s.
-            </caption>
+            <caption className="sr-only">{t('inclusions.tableCaption')}</caption>
             <thead>
               <tr>
-                <Th className="w-[40%] pl-4 sm:w-[34%] sm:pl-5">Line</Th>
+                <Th className="w-[40%] pl-4 sm:w-[34%] sm:pl-5">{t('inclusions.line')}</Th>
                 {/* The plan heads wrap rather than force the table wider than
                     the viewport: at 390px the schedule stays whole. */}
                 {(
@@ -225,30 +224,32 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
                     colSpan={4}
                     className="label-cap border-b border-gray-200 bg-gray-50 px-4 py-2 text-left font-normal sm:px-5 dark:border-gray-800 dark:bg-white/4"
                   >
-                    {section.group}
+                    {t(`inclusions.groups.${section.group}`)}
                   </th>
                 </tr>
                 {section.rows.map((row) => (
                   <tr
-                    key={row.label}
+                    key={row.id}
                     className="transition-colors hover:bg-gray-50 dark:hover:bg-white/3"
                   >
                     <th scope="row" className={`${CELL} pl-4 text-left font-normal sm:pl-5`}>
                       <span className="block text-[14px] text-gray-900 dark:text-gray-100">
-                        {row.label}
+                        {t(`inclusions.rows.${row.id}.label`)}
                       </span>
                       {/* Priority step-aside: the detail leaves the phone layout but
                           never leaves the document. */}
-                      <span className={`${SUB} sr-only sm:not-sr-only sm:block`}>{row.detail}</span>
+                      <span className={`${SUB} sr-only sm:not-sr-only sm:block`}>
+                        {t(`inclusions.rows.${row.id}.detail`)}
+                      </span>
                     </th>
                     <td className={`${CELL} px-1.5 text-center sm:px-2`}>
-                      <Inclusion cell={row.free} />
+                      <Inclusion cell={row.free} t={t} />
                     </td>
                     <td className={`${CELL} bg-brand-25 px-1.5 text-center sm:px-2 dark:bg-white/4`}>
-                      <Inclusion cell={row.business} />
+                      <Inclusion cell={row.business} t={t} />
                     </td>
                     <td className={`${CELL} px-1.5 pr-4 text-center sm:px-2 sm:pr-5`}>
-                      <Inclusion cell={row.enterprise} />
+                      <Inclusion cell={row.enterprise} t={t} />
                     </td>
                   </tr>
                 ))}
@@ -257,100 +258,99 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
           </table>
         </Sheet>
 
-        <Sheet
-          id="rs-03"
-          form="Form RS-03 · capacity envelope"
-          note="12 months · sample operator"
-        >
+        <Sheet id="rs-03" form={t('capacity.caption')} note={t('capacity.note')}>
           <div className="px-4 py-7 sm:px-5">
             <h2 className="max-w-[32ch] text-[26px] leading-[1.06] font-bold tracking-[-0.025em] text-gray-900 sm:text-[34px] dark:text-white">
-              You can see the bound before you cross it.
+              {t('capacity.title')}
             </h2>
             <p className="mt-3 max-w-[62ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
-              The same mark the product draws availability with, drawn against a plan: green is what the
-              plan includes, orange is what you actually recorded, red is the month you went past.
-              Growing out of a plan is a reading you watch arrive, not a line on a bill you did not
-              expect.
+              {t('capacity.body')}
             </p>
           </div>
-          <CapacityRegion />
+          <CapacityRegion t={t} />
           <div className="flex flex-wrap items-end gap-x-10 gap-y-5 bg-brand-900 px-4 py-5 sm:px-5">
-            {CAPACITY_TOTALS.map(([k, v]) => (
-              <div key={k}>
-                <span className="label-cap !text-brand-300">{k}</span>
+            {CAPACITY_TOTAL_KEYS.map((total) => (
+              <div key={total}>
+                <span className="label-cap !text-brand-300">
+                  {t(`capacity.totals.${total}.label`)}
+                </span>
                 <span className="mt-1 block text-[26px] font-bold tabular tracking-[-0.02em] text-white">
-                  {v}
+                  {t(`capacity.totals.${total}.value`)}
                 </span>
               </div>
             ))}
             <p className="ml-auto max-w-[36ch] text-[12px] leading-[17px] text-brand-100">
-              Crossing a bound starts a conversation, not an overage.
+              {t('capacity.footNote')}
             </p>
           </div>
         </Sheet>
 
-        <Sheet id="rs-04" form="Form RS-04 · questions on pricing" note="Answered in plain terms">
+        <Sheet id="rs-04" form={t('questions.caption')} note={t('questions.note')}>
           <dl className="grid grid-cols-1 border-t border-gray-200 lg:grid-cols-2 dark:border-gray-800">
-            {QUESTIONS.map(([q, a], i) => (
+            {QUESTION_KEYS.map((question, i) => (
               <div
-                key={q}
+                key={question}
                 className={`border-gray-100 px-4 py-5 sm:px-5 dark:border-gray-800 ${
-                  i < QUESTIONS.length - 1 ? 'border-b' : ''
+                  i < QUESTION_KEYS.length - 1 ? 'border-b' : ''
                 } ${i % 2 === 0 ? 'lg:border-r' : ''} ${
-                  i >= QUESTIONS.length - 2 ? 'lg:border-b-0' : 'lg:border-b'
+                  i >= QUESTION_KEYS.length - 2 ? 'lg:border-b-0' : 'lg:border-b'
                 }`}
               >
-                <dt className="text-[14px] font-semibold text-gray-900 dark:text-gray-100">{q}</dt>
+                <dt className="text-[14px] font-semibold text-gray-900 dark:text-gray-100">
+                  {t(`questions.items.${question}.q`)}
+                </dt>
                 <dd className="mt-2 max-w-[58ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
-                  {a}
+                  {t(`questions.items.${question}.a`)}
                 </dd>
               </div>
             ))}
           </dl>
         </Sheet>
 
-        <Sheet id="nb-01" form="Form NB-01 · not claimed" note="Read this one before you compare">
+        <Sheet id="nb-01" form={t('notClaimed.caption')} note={t('notClaimed.note')}>
           <div className="px-4 py-7 sm:px-5">
             <h2 className="max-w-[32ch] text-[26px] leading-[1.06] font-bold tracking-[-0.025em] text-gray-900 sm:text-[34px] dark:text-white">
-              What this schedule does not claim.
+              {t('notClaimed.title')}
             </h2>
             <p className="mt-3 max-w-[62ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
-              The amounts are real and Clerk Billing charges them. What this sheet is careful about
-              is which figure is the fact: your card is debited in US dollars, and every đồng amount
-              here is that dollar amount converted at the rate named above — stated in the same
-              tracked caps the surface uses for a missing par level, because a sheet that blurs one
-              figure is not trustworthy about the rest.
+              {t('notClaimed.body')}
             </p>
           </div>
           <table className="w-full border-collapse">
-            <caption className="sr-only">Facts this schedule does not assert.</caption>
+            <caption className="sr-only">{t('notClaimed.tableCaption')}</caption>
             <thead>
               <tr>
-                <Th className="hidden pl-4 sm:table-cell sm:pl-5">№</Th>
-                <Th className="pl-4 sm:pl-3">Subject</Th>
-                <Th>Answer on file</Th>
-                <Th className="hidden pr-4 md:table-cell sm:pr-5">What the surface does instead</Th>
+                <Th className="hidden pl-4 sm:table-cell sm:pl-5">
+                  {t('notClaimed.columns.number')}
+                </Th>
+                <Th className="pl-4 sm:pl-3">{t('notClaimed.columns.subject')}</Th>
+                <Th>{t('notClaimed.columns.answer')}</Th>
+                <Th className="hidden pr-4 md:table-cell sm:pr-5">
+                  {t('notClaimed.columns.instead')}
+                </Th>
               </tr>
             </thead>
             <tbody>
-              {NOT_CLAIMED_PRICING.map((c) => (
-                <tr key={c.n} className="transition-colors hover:bg-gray-50 dark:hover:bg-white/3">
+              {NOT_CLAIMED_PRICING.map((claim) => (
+                <tr key={claim.n} className="transition-colors hover:bg-gray-50 dark:hover:bg-white/3">
                   <td
                     className={`${CELL} hidden pl-4 font-mono text-[12px] tabular text-gray-600 sm:table-cell sm:pl-5 dark:text-gray-400`}
                   >
-                    {c.n}
+                    {claim.n}
                   </td>
                   <td className={`${CELL} pl-4 text-[14px] sm:pl-3`}>
-                    {c.subject}
-                    <span className={`${SUB} md:hidden`}>{c.note}</span>
+                    {t(`notClaimed.rows.${claim.id}.subject`)}
+                    <span className={`${SUB} md:hidden`}>
+                      {t(`notClaimed.rows.${claim.id}.note`)}
+                    </span>
                   </td>
                   <td className={`${CELL} label-cap-sm whitespace-nowrap text-gray-600 dark:text-gray-400`}>
-                    {c.answer}
+                    {t(`notClaimed.rows.${claim.id}.answer`)}
                   </td>
                   <td
                     className={`${CELL} hidden pr-4 font-mono text-[12px] text-gray-600 md:table-cell sm:pr-5 dark:text-gray-400`}
                   >
-                    {c.note}
+                    {t(`notClaimed.rows.${claim.id}.note`)}
                   </td>
                 </tr>
               ))}
@@ -360,17 +360,16 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
 
         <section className="border border-gray-200 bg-brand-900 dark:border-gray-800">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-white/15 px-4 py-2.5 sm:px-5">
-            <span className="text-theme-sm text-brand-200">Ready when you are</span>
-            <span className="label-cap !text-brand-300">Free needs no card</span>
+            <span className="text-theme-sm text-brand-200">{t('cta.ready')}</span>
+            <span className="label-cap !text-brand-300">{t('cta.noCard')}</span>
           </div>
           <div className="flex flex-col gap-8 px-4 py-8 sm:px-5 lg:flex-row lg:items-end lg:gap-12">
             <div className="lg:flex-1">
               <h2 className="max-w-[22ch] text-[26px] leading-[1.04] font-bold tracking-[-0.03em] text-white sm:text-[34px]">
-                Start inside the band.
+                {t('cta.title')}
               </h2>
               <p className="mt-3 max-w-[58ch] text-[14px] leading-5 text-brand-100">
-                One station, one counter, and the full ledger underneath it. When a second station
-                arrives you will see it on the trace first, and you can decide then.
+                {t('cta.body')}
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
@@ -385,24 +384,20 @@ export default function PricingSchedule({ authed = false }: { authed?: boolean }
                 href="/sign-up?plan=starter"
                 className="flex h-12 items-center justify-center rounded-sm bg-gray-50 px-7 text-[14px] font-semibold text-brand-900 transition-colors hover:bg-white"
               >
-                Start on Starter
+                {t('cta.startStarter')}
               </Link>
               <Link
                 href="/sign-up?plan=fleet"
                 className="flex h-12 items-center justify-center rounded-sm border border-white/30 px-6 text-[14px] font-semibold text-white transition-colors hover:bg-white/10"
               >
-                Start on Fleet
+                {t('cta.startFleet')}
               </Link>
             </div>
           </div>
         </section>
       </main>
 
-      <PublicFooter
-        formIndex="Form index · RS-01 · RS-02 · RS-03 · RS-04 · NB-01 · SO-02"
-        note="Charged in US dollars; đồng figures are conversions"
-        authed={authed}
-      />
+      <PublicFooter formIndex={t('footer.index')} note={t('footer.note')} authed={authed} />
     </div>
   );
 }

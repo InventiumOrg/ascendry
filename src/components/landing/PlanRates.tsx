@@ -1,12 +1,13 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
 
 import { type Currency } from '@/lib/currency';
 import { configuredRateSync } from '@/lib/exchange-rate';
 
-import { PLANS, type Plan } from './pricing-data';
+import { LIMIT_KEYS, PLANS, type Plan } from './pricing-data';
 
 /**
  * The schedule of charges: three plans as three columns of one sheet.
@@ -20,6 +21,10 @@ import { PLANS, type Plan } from './pricing-data';
  * Enterprise carries no amount, so its figure slot holds an em-dash and says
  * why in the same tracked caps every other absence on this surface uses. The
  * sheet does not derive a price to fill the column.
+ *
+ * This is a Client Component and reads its words through `useTranslations`,
+ * which works because the page is wrapped in a `LocaleBoundary` — the same
+ * provider the storefront chrome puts above its own client parts.
  */
 
 type Period = 'monthly' | 'yearly';
@@ -39,6 +44,13 @@ type Period = 'monthly' | 'yearly';
  */
 const RATE = configuredRateSync();
 
+/*
+ * shortcut: the three formatters below are pinned to `en-US`, so a ₫ figure
+ * groups as ₫390,000 rather than ₫390.000 in Vietnamese. That is the currency
+ * seam's business, not this page's — `src/lib/currency.ts` holds the one
+ * deliberate rule about đồng grouping, and both should move together when the
+ * number locale is addressed.
+ */
 const dong = (v: number) => `₫${v.toLocaleString('en-US')}`;
 
 /** The figure Clerk charges, written as it appears on a card statement. */
@@ -62,10 +74,12 @@ function CurrencyToggle({
   currency: Currency;
   onChange: (c: Currency) => void;
 }) {
+  const t = useTranslations('pricing.rates');
+
   return (
     <div
       role="group"
-      aria-label="Currency"
+      aria-label={t('currency')}
       className="inline-flex border border-gray-200 dark:border-gray-700"
     >
       {(['VND', 'USD'] as Currency[]).map((value, i) => {
@@ -99,17 +113,16 @@ function PeriodToggle({
   period: Period;
   onChange: (p: Period) => void;
 }) {
-  const options: [Period, string][] = [
-    ['monthly', 'Monthly'],
-    ['yearly', 'Yearly · 2 months off'],
-  ];
+  const t = useTranslations('pricing.rates');
+  const options: Period[] = ['monthly', 'yearly'];
+
   return (
     <div
       role="group"
-      aria-label="Billing period"
+      aria-label={t('period')}
       className="inline-flex border border-gray-200 dark:border-gray-700"
     >
-      {options.map(([value, label], i) => {
+      {options.map((value, i) => {
         const on = period === value;
         return (
           <button
@@ -125,7 +138,7 @@ function PeriodToggle({
                 : 'bg-white text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-white/8'
             }`}
           >
-            {label}
+            {t(value)}
           </button>
         );
       })}
@@ -144,6 +157,7 @@ function Amount({
   currency: Currency;
   lead: boolean;
 }) {
+  const t = useTranslations('pricing.rates');
   const figure = lead ? 'text-white' : 'text-gray-900 dark:text-white';
   const unit = lead ? 'text-brand-100 dark:text-gray-400' : 'text-gray-600 dark:text-gray-400';
 
@@ -159,14 +173,13 @@ function Amount({
           —
         </b>
         <span className={`label-cap-sm mt-3 block ${lead ? 'text-brand-100 dark:text-gray-400' : 'text-gray-600 dark:text-gray-400'}`}>
-          Priced per estimate
+          {t('perEstimate')}
         </span>
       </>
     );
   }
 
   const amount = period === 'yearly' ? plan.yearly! : plan.monthly;
-  const per = period === 'yearly' ? '/ station / year' : '/ station / month';
 
   return (
     <>
@@ -177,21 +190,23 @@ function Amount({
       </b>
       <span className={`mt-3 block font-mono text-[11px] tabular ${unit}`}>
         {plan.monthly === 0
-          ? 'no charge, no card'
+          ? t('noCharge')
           : period === 'yearly'
-            ? `${per} · ${show(Math.round(plan.yearly! / 12), currency)} / month`
-            : per}
+            ? t('perYearWithMonthly', {
+                monthly: show(Math.round(plan.yearly! / 12), currency),
+              })
+            : t('perMonth')}
       </span>
       {/*
         The debited amount, named where the reader is looking at đồng. A quote
         of ₫390,000 that arrives on a statement as $15.16 is a surprise this
         sheet is built not to spring.
       */}
-      {plan.monthly !== null && plan.monthly > 0 && currency === 'VND' && (
+      {plan.monthly > 0 && currency === 'VND' && (
         <span className={`mt-1 block font-mono text-[11px] tabular ${unit}`}>
-          {`debited ${chargedUsd(
-            period === 'yearly' ? plan.annualUsdCents : plan.usdCents,
-          )} / month`}
+          {t('debited', {
+            amount: chargedUsd(period === 'yearly' ? plan.annualUsdCents : plan.usdCents),
+          })}
         </span>
       )}
     </>
@@ -199,29 +214,19 @@ function Amount({
 }
 
 export default function PlanRates() {
+  const t = useTranslations('pricing');
   const [period, setPeriod] = useState<Period>('monthly');
   const [currency, setCurrency] = useState<Currency>('VND');
-  // The note sits on đồng, which is the converted reading. Dollars need none:
-  // that figure is what Clerk charges, not a conversion of anything.
-  const note =
-    currency === 'VND'
-      ? `Charged in US dollars. Converted at ₫${RATE.vndPerUsd.toLocaleString('en-US', {
-          maximumFractionDigits: 0,
-        })} to $1${
-          RATE.asOf ? `, the rate on ${RATE.asOf}` : ''
-        }${RATE.source === 'fallback' ? ' — a placeholder rate' : ''}.`
-      : null;
 
   return (
     <>
       <div className="flex flex-col gap-8 px-4 py-7 sm:px-5 lg:flex-row lg:items-start lg:gap-12">
         <div className="lg:flex-1">
           <h1 className="max-w-[22ch] text-[34px] leading-[1.02] font-bold tracking-[-0.03em] text-gray-900 sm:text-[44px] dark:text-white">
-            A plan is a band, not a surprise.
+            {t('rates.title')}
           </h1>
           <p className="mt-4 max-w-[52ch] text-[14px] leading-5 text-gray-600 dark:text-gray-400">
-            Every plan states its four limits. You see one coming before you
-            hit it, and crossing a line costs nothing.
+            {t('rates.body')}
           </p>
         </div>
         <div className="lg:shrink-0 lg:pt-1">
@@ -229,9 +234,21 @@ export default function PlanRates() {
             <PeriodToggle period={period} onChange={setPeriod} />
             <CurrencyToggle currency={currency} onChange={setCurrency} />
           </div>
+          {/* Two whole sentences, not one assembled from halves: the second only
+              applies to đồng, which is the converted reading. Dollars need none —
+              that figure is what Clerk charges, not a conversion of anything. */}
           <p className="mt-3 max-w-[34ch] text-[12px] leading-[17px] text-gray-600 dark:text-gray-400">
-            Yearly is ten months paid for twelve, charged once per station.
-            {note ? ` ${note}` : ''}
+            {t('rates.noteYearly')}
+            {currency === 'VND' ? (
+              <>
+                {' '}
+                {t('rates.noteConverted', {
+                  rate: RATE.vndPerUsd.toLocaleString('en-US', { maximumFractionDigits: 0 }),
+                  asOf: RATE.asOf ?? 'none',
+                  placeholder: RATE.source === 'fallback' ? 'yes' : 'no',
+                })}
+              </>
+            ) : null}
           </p>
         </div>
       </div>
@@ -242,7 +259,7 @@ export default function PlanRates() {
           return (
             <section
               key={plan.key}
-              aria-label={`${plan.name} plan`}
+              aria-label={t('rates.planLabel', { name: plan.name })}
               className={`flex flex-col border-gray-200 dark:border-gray-800 ${
                 i < PLANS.length - 1 ? 'border-b lg:border-r lg:border-b-0' : ''
               } ${lead ? 'bg-brand-900 dark:bg-white/[0.10]' : ''}`}
@@ -257,7 +274,9 @@ export default function PlanRates() {
                     {plan.name}
                   </h2>
                   {lead ? (
-                    <span className="label-cap-sm text-brand-300 dark:text-gray-400">Default plan</span>
+                    <span className="label-cap-sm text-brand-300 dark:text-gray-400">
+                      {t('rates.defaultPlan')}
+                    </span>
                   ) : null}
                 </div>
 
@@ -272,25 +291,25 @@ export default function PlanRates() {
                     lead ? 'text-brand-100 dark:text-gray-400' : 'text-gray-600 dark:text-gray-400'
                   }`}
                 >
-                  {plan.who}
+                  {t(`plans.${plan.key}.who`)}
                 </p>
 
                 <Link
-                  href={plan.cta.href}
+                  href={plan.href}
                   className={`mt-6 flex h-11 items-center justify-center rounded-sm px-5 text-[14px] font-semibold transition-colors ${
                     lead
                       ? 'bg-gray-50 text-brand-900 hover:bg-white'
                       : 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-100 dark:border-gray-700 dark:bg-transparent dark:text-gray-100 dark:hover:bg-white/8'
                   }`}
                 >
-                  {plan.cta.label}
+                  {t(`plans.${plan.key}.cta`)}
                 </Link>
                 <p
                   className={`mt-3 text-[12px] leading-[17px] ${
                     lead ? 'text-brand-200 dark:text-gray-400' : 'text-gray-600 dark:text-gray-400'
                   }`}
                 >
-                  {plan.aside}
+                  {t(`plans.${plan.key}.aside`)}
                 </p>
               </div>
 
@@ -300,9 +319,9 @@ export default function PlanRates() {
                   lead ? 'border-white/15' : 'border-gray-200 dark:border-gray-800'
                 }`}
               >
-                {plan.limits.map(([k, v], j) => (
+                {LIMIT_KEYS.map((limit, j) => (
                   <div
-                    key={k}
+                    key={limit}
                     className={`flex items-baseline justify-between gap-4 px-4 py-2.5 sm:px-5 ${
                       j > 0
                         ? lead
@@ -311,13 +330,15 @@ export default function PlanRates() {
                         : ''
                     }`}
                   >
-                    <dt className={`label-cap ${lead ? '!text-brand-300 dark:!text-gray-400' : ''}`}>{k}</dt>
+                    <dt className={`label-cap ${lead ? '!text-brand-300 dark:!text-gray-400' : ''}`}>
+                      {t(`limits.${limit}`)}
+                    </dt>
                     <dd
                       className={`font-mono text-[13px] tabular ${
                         lead ? 'text-white' : 'text-gray-900 dark:text-gray-100'
                       }`}
                     >
-                      {v}
+                      {t(`plans.${plan.key}.limits.${limit}`)}
                     </dd>
                   </div>
                 ))}

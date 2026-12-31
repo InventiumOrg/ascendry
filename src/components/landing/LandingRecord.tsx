@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { PublicFooter, PublicHeader, type NavItem } from './PublicChrome';
@@ -14,14 +15,13 @@ import { PublicFooter, PublicHeader, type NavItem } from './PublicChrome';
  * shape of a real one — a plate, a fix with its age and source, a rental's
  * event chain — and the preview is labelled as sample throughout, because a
  * page that invents a customer is worse than a page with no numbers on it.
+ *
+ * Every word of it comes from `messages/*.json` under `landing`, including the
+ * sample readings: a delta reads "Overdue 1h 42m" in English and "Trễ 1g 42p"
+ * in Vietnamese, so each row's own phrase is a message rather than a sentence
+ * this file assembles out of pieces. Plates and model names are not — a plate
+ * is a plate and a Honda Vision is a Honda Vision in either language.
  */
-
-const NAV: NavItem[] = [
-  ['#track', 'Tracking'],
-  ['#rent', 'Rentals'],
-  ['#plan', 'Capacity'],
-  ['/pricing', 'Pricing'],
-];
 
 /* ── drawn marks ──────────────────────────────────────────────────────────
    One stroke weight, one grid. An emoji is not an icon system.            */
@@ -50,21 +50,20 @@ const CHART = 'M4 20V9 M10 20V4 M16 20v-7 M22 20H2';
 /* ── the console preview ─────────────────────────────────────────────── */
 
 type Machine = {
+  /** A key under `landing.preview.rows`. */
+  id: string;
   plate: string;
   model: string;
-  renter: string;
   state: 'overdue' | 'due' | 'out' | 'free';
-  delta: string;
-  fix: string;
   pct: number;
 };
 
 const MACHINES: Machine[] = [
-  { plate: '59H2-337.90', model: 'Honda Vision 110', renter: 'ref X6QANT', state: 'overdue', delta: 'Overdue 1h 42m', fix: '4m ago · magnet tag', pct: 100 },
-  { plate: '59P1-884.21', model: 'Yamaha Janus', renter: 'ref K2WPLD', state: 'overdue', delta: 'Overdue 18m', fix: '12m ago · magnet tag', pct: 100 },
-  { plate: '59H1-204.77', model: 'Honda Vision 110', renter: 'ref M9TRZB', state: 'due', delta: 'Due in 18m', fix: '2m ago · magnet tag', pct: 94 },
-  { plate: '59V3-119.08', model: 'Pega Aura e-bike', renter: 'ref P4LSVC', state: 'out', delta: '3h 05m left · 84%', fix: '1m ago · magnet tag', pct: 62 },
-  { plate: '59K2-660.14', model: 'Honda Air Blade', renter: 'ref T8HQRM', state: 'out', delta: '6h 40m left', fix: '41m ago · station', pct: 38 },
+  { id: 'm1', plate: '59H2-337.90', model: 'Honda Vision 110', state: 'overdue', pct: 100 },
+  { id: 'm2', plate: '59P1-884.21', model: 'Yamaha Janus', state: 'overdue', pct: 100 },
+  { id: 'm3', plate: '59H1-204.77', model: 'Honda Vision 110', state: 'due', pct: 94 },
+  { id: 'm4', plate: '59V3-119.08', model: 'Pega Aura e-bike', state: 'out', pct: 62 },
+  { id: 'm5', plate: '59K2-660.14', model: 'Honda Air Blade', state: 'out', pct: 38 },
 ];
 
 const TONE: Record<Machine['state'], { bar: string; text: string; pin: string }> = {
@@ -101,14 +100,16 @@ function Stat({ n, label, tone }: { n: string; label: string; tone: string }) {
   );
 }
 
-function ConsolePreview() {
+async function ConsolePreview() {
+  const t = await getTranslations('landing.preview');
+
   return (
     <figure className="card-surface overflow-hidden">
       <div className="flex flex-wrap divide-x divide-gray-200 border-b border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-        <Stat n="12" label="Free to rent" tone="bg-success-500" />
-        <Stat n="23" label="On the road" tone="bg-brand-500" />
-        <Stat n="2" label="Overdue now" tone="bg-error-500" />
-        <Stat n="3" label="In the shop" tone="bg-warning-500" />
+        <Stat n="12" label={t('free')} tone="bg-success-500" />
+        <Stat n="23" label={t('onRoad')} tone="bg-brand-500" />
+        <Stat n="2" label={t('overdueNow')} tone="bg-error-500" />
+        <Stat n="3" label={t('inShop')} tone="bg-warning-500" />
       </div>
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -148,32 +149,35 @@ function ConsolePreview() {
             />
           ))}
           <figcaption className="absolute bottom-3 left-3 rounded-md bg-white/95 px-2.5 py-1.5 text-[12px] text-gray-600 shadow-theme-sm dark:bg-gray-dark/95 dark:text-gray-400">
-            Sample fleet · every pin carries its own last fix
+            {t('mapNote')}
           </figcaption>
         </div>
 
         <ul className="divide-y divide-gray-200 border-t border-gray-200 lg:border-t-0 lg:border-l dark:divide-gray-800 dark:border-gray-800">
-          {MACHINES.map((m) => (
-            <li key={m.plate} className="px-4 py-3">
+          {MACHINES.map((machine) => (
+            <li key={machine.plate} className="px-4 py-3">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="truncate text-[13.5px] font-semibold text-gray-900 tabular dark:text-gray-100">
-                  {m.plate}
+                  {machine.plate}
                 </span>
-                <span className={`shrink-0 text-[12px] font-semibold ${TONE[m.state].text}`}>
-                  {m.delta}
+                <span className={`shrink-0 text-[12px] font-semibold ${TONE[machine.state].text}`}>
+                  {t(`rows.${machine.id}.delta`)}
                 </span>
               </div>
               <div className="mt-0.5 truncate text-[12.5px] text-gray-500 dark:text-gray-400">
-                {m.model} · {m.renter}
+                {t('machineLine', {
+                  model: machine.model,
+                  renter: t(`rows.${machine.id}.renter`),
+                })}
               </div>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-white/10">
                 <span
-                  className={`block h-full rounded-full ${TONE[m.state].bar}`}
-                  style={{ width: `${m.pct}%` }}
+                  className={`block h-full rounded-full ${TONE[machine.state].bar}`}
+                  style={{ width: `${machine.pct}%` }}
                 />
               </div>
               <div className="mt-1.5 text-[12px] text-gray-500 dark:text-gray-400">
-                Last fix {m.fix}
+                {t('lastFix', { fix: t(`rows.${machine.id}.fix`) })}
               </div>
             </li>
           ))}
@@ -218,50 +222,71 @@ function Feature({
   );
 }
 
-const EVENTS = [
-  { word: 'Handed out', when: 'Bến Thành · 14 Dec, 09:12', note: '4.1 L fuel · licence A1 checked', tone: 'bg-success-500' },
-  { word: 'Position recorded', when: 'Magnet tag · 11:38', note: 'accuracy ±11 m', tone: 'bg-success-500' },
-  { word: 'Due back', when: '10:00 · missed', note: 'late fee accruing at $0.75/h', tone: 'bg-error-500' },
+/** The provenance table on RC-track. Plates are data; the rest is copy. */
+const TRACK_ROWS: { id: string; plate: string }[] = [
+  { id: 't1', plate: '59V3-119.08' },
+  { id: 't2', plate: '59K2-660.14' },
+  { id: 't3', plate: '59H2-337.90' },
+  { id: 't4', plate: '59P1-884.21' },
 ];
 
-export default function LandingRecord() {
+/** Keys under `landing.rent.events`, in the order they happened. */
+const EVENT_IDS = ['handedOut', 'position', 'dueBack'] as const;
+
+const EVENT_TONE: Record<(typeof EVENT_IDS)[number], string> = {
+  handedOut: 'bg-success-500',
+  position: 'bg-success-500',
+  dueBack: 'bg-error-500',
+};
+
+/** How many machines the seven-day scale is read against. */
+const FLEET_SIZE = 40;
+
+export default async function LandingRecord() {
+  const t = await getTranslations('landing');
+
+  const nav: NavItem[] = [
+    ['#track', t('nav.track')],
+    ['#rent', t('nav.rent')],
+    ['#plan', t('nav.plan')],
+    ['/pricing', t('nav.pricing')],
+  ];
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <PublicHeader nav={NAV} navLabel="Sections of this page" />
+      <PublicHeader nav={nav} navLabel={t('nav.label')} />
 
       <main>
         <section className="mx-auto max-w-[1536px] px-4 pt-12 pb-10 sm:px-6">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-center lg:gap-14">
             <div>
               <h1 className="max-w-[17ch] text-title-xl leading-[1.08] font-bold tracking-tight text-gray-900 sm:text-title-2xl dark:text-gray-100">
-                Hand out a scooter. Your availability follows by itself.
+                {t('hero.title')}
               </h1>
               <p className="mt-5 max-w-[50ch] text-theme-xl leading-7 text-gray-600 dark:text-gray-400">
-                Ascendry keeps a rental fleet and the money it makes in
-                agreement. Every machine has a recorded position, every rental
-                is a chain of recorded events, and nobody types a count.
+                {t('hero.body')}
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   href="/sign-up"
                   className="btn-label flex h-11 items-center justify-center bg-brand-500 px-6 text-white shadow-theme-sm transition-colors hover:bg-brand-600"
                 >
-                  Create account
+                  {t('hero.createAccount')}
                 </Link>
                 <Link
                   href="/pricing"
                   className="btn-label flex h-11 items-center justify-center border border-gray-300 bg-white px-6 text-gray-700 transition-colors hover:bg-gray-100 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-white/5"
                 >
-                  See pricing
+                  {t('hero.seePricing')}
                 </Link>
               </div>
               <p className="mt-4 text-theme-sm text-gray-500 dark:text-gray-400">
-                Already have an account?{' '}
+                {t('hero.haveAccount')}{' '}
                 <Link
                   href="/sign-in"
                   className="font-semibold text-brand-600 underline dark:text-brand-400"
                 >
-                  Sign in
+                  {t('hero.signIn')}
                 </Link>
               </p>
             </div>
@@ -272,87 +297,74 @@ export default function LandingRecord() {
         </section>
 
         <div className="mx-auto max-w-[1536px] divide-y divide-gray-200 px-4 sm:px-6 dark:divide-gray-800">
-          <Feature
-            id="track"
-            icon={PIN}
-            title="A position is a reading, not a guess."
-            body="A machine's location is the latest row of an append-only ledger, so every pin leads back to the reading that put it there — and says which source reported it and how long ago. A fix that has gone stale says so rather than quietly standing in for the truth."
-          >
+          <Feature id="track" icon={PIN} title={t('track.title')} body={t('track.body')}>
             <div className="card-surface overflow-hidden">
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-800">
-                    {['Plate', 'Source', 'Accuracy', 'Age'].map((h, i) => (
+                    {(['plate', 'source', 'accuracy', 'age'] as const).map((column, i) => (
                       <th
-                        key={h}
+                        key={column}
                         className={`px-4 py-2.5 text-[12.5px] font-medium text-gray-500 dark:text-gray-400 ${i > 1 ? 'text-right' : ''}`}
                       >
-                        {h}
+                        {t(`track.columns.${column}`)}
                       </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
-                  {[
-                    ['59V3-119.08', 'Magnet tag', '6 m', '1m'],
-                    ['59K2-660.14', 'Magnet tag', '8 m', '2m'],
-                    ['59H2-337.90', 'Magnet tag', '11 m', '4m'],
-                    ['59P1-884.21', 'Station', '340 m', '41m'],
-                  ].map((r, i) => (
-                    <tr key={r[0]} className={i === 3 ? 'opacity-55' : ''}>
+                  {TRACK_ROWS.map((row, i) => (
+                    <tr key={row.plate} className={i === 3 ? 'opacity-55' : ''}>
                       <td className="px-4 py-3 text-theme-sm font-semibold text-gray-900 tabular dark:text-gray-100">
-                        {r[0]}
+                        {row.plate}
                       </td>
                       <td className="px-4 py-3 text-theme-sm text-gray-600 dark:text-gray-400">
-                        {r[1]}
+                        {t(`track.rows.${row.id}.source`)}
                       </td>
                       <td className="px-4 py-3 text-right text-theme-sm text-gray-600 tabular dark:text-gray-400">
-                        {r[2]}
+                        {t(`track.rows.${row.id}.accuracy`)}
                       </td>
                       <td className="px-4 py-3 text-right text-theme-sm text-gray-600 tabular dark:text-gray-400">
-                        {r[3]}
+                        {t(`track.rows.${row.id}.age`)}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               <p className="border-t border-gray-200 px-4 py-3 text-[12.5px] text-gray-500 dark:border-gray-800 dark:text-gray-400">
-                The last row is dimmed because its fix is 41 minutes old and came
-                from the station, not the machine. Sample data.
+                {t('track.note')}
               </p>
             </div>
           </Feature>
 
-          <Feature
-            id="rent"
-            icon={CLOCK}
-            title="A rental is the chain of what happened to it."
-            body="Status is not a field somebody edits — it is the fold of an event ledger. Handed out, extended, returned late: each one is a row, with who did it, when, and the fuel or charge at the time. The counter writes history; the screens read it."
-          >
+          <Feature id="rent" icon={CLOCK} title={t('rent.title')} body={t('rent.body')}>
             <div className="card-surface p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-3 pb-4">
                 <span className="text-theme-xl font-semibold text-gray-900 tabular dark:text-gray-100">
                   59H2-337.90
                 </span>
                 <span className="rounded-full bg-error-50 px-2.5 py-1 text-[12.5px] font-medium text-error-700 dark:bg-error-500/15 dark:text-error-400">
-                  Overdue 1h 42m
+                  {t('rent.state')}
                 </span>
               </div>
               <ol className="relative">
-                {EVENTS.map((e, i) => (
-                  <li key={e.word} className="relative flex gap-3.5 pb-5 last:pb-0">
-                    {i < EVENTS.length - 1 && (
+                {EVENT_IDS.map((event, i) => (
+                  <li key={event} className="relative flex gap-3.5 pb-5 last:pb-0">
+                    {i < EVENT_IDS.length - 1 && (
                       <span className="absolute top-4 bottom-0 left-[5px] w-px border-l border-dashed border-gray-300 dark:border-gray-700" />
                     )}
                     <span
-                      className={`relative mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${e.tone}`}
+                      className={`relative mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${EVENT_TONE[event]}`}
                     />
                     <span className="min-w-0">
                       <span className="block text-theme-sm font-semibold text-gray-900 dark:text-gray-100">
-                        {e.word}
+                        {t(`rent.events.${event}.word`)}
                       </span>
                       <span className="mt-0.5 block text-[12.5px] text-gray-500 dark:text-gray-400">
-                        {e.when} · {e.note}
+                        {t('rent.eventLine', {
+                          when: t(`rent.events.${event}.when`),
+                          note: t(`rent.events.${event}.note`),
+                        })}
                       </span>
                     </span>
                   </li>
@@ -361,19 +373,14 @@ export default function LandingRecord() {
             </div>
           </Feature>
 
-          <Feature
-            id="plan"
-            icon={CHART}
-            title="What is free tomorrow is a query, not a hunch."
-            body="A machine is available for a window when nothing overlaps it, no maintenance job is open on it, and an electric one has the charge to go. One rule, in one place, answering the counter, the storefront and the forecast with the same number."
-          >
+          <Feature id="plan" icon={CHART} title={t('plan.title')} body={t('plan.body')}>
             <div className="card-surface p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-theme-sm text-gray-500 dark:text-gray-400">
-                  Free to rent, next seven days
+                  {t('plan.scale')}
                 </span>
                 <span className="text-theme-sm text-gray-500 dark:text-gray-400">
-                  of 40 machines
+                  {t('plan.ofMachines', { count: FLEET_SIZE })}
                 </span>
               </div>
               <div className="mt-5 flex items-end gap-2.5" aria-hidden="true">
@@ -390,12 +397,11 @@ export default function LandingRecord() {
                 ))}
               </div>
               <div className="mt-3 flex justify-between text-[12px] text-gray-500 dark:text-gray-400">
-                <span>Mon</span>
-                <span>Sun</span>
+                <span>{t('plan.weekStart')}</span>
+                <span>{t('plan.weekEnd')}</span>
               </div>
               <p className="mt-4 border-t border-gray-200 pt-3 text-[12.5px] text-gray-500 dark:border-gray-800 dark:text-gray-400">
-                Thursday and Friday fall under the ten you need for a normal
-                weekend. Sample data.
+                {t('plan.note')}
               </p>
             </div>
           </Feature>
@@ -405,11 +411,10 @@ export default function LandingRecord() {
           <div className="flex flex-col gap-6 rounded-md bg-brand-600 px-6 py-10 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="max-w-[20ch] text-title-md font-semibold tracking-tight text-white">
-                Start your own record.
+                {t('cta.title')}
               </h2>
               <p className="mt-2.5 max-w-[48ch] text-theme-sm leading-6 text-brand-100">
-                Add your stations and your machines. Stop counting keys in a
-                drawer.
+                {t('cta.body')}
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
@@ -417,23 +422,20 @@ export default function LandingRecord() {
                 href="/sign-up"
                 className="btn-label flex h-11 items-center justify-center bg-white px-7 text-brand-700 transition-colors hover:bg-gray-100"
               >
-                Create account
+                {t('cta.createAccount')}
               </Link>
               <Link
                 href="/pricing"
                 className="btn-label flex h-11 items-center justify-center border border-white/35 px-7 text-white transition-colors hover:bg-white/10"
               >
-                See pricing
+                {t('cta.seePricing')}
               </Link>
             </div>
           </div>
         </section>
       </main>
 
-      <PublicFooter
-        formIndex="Fleet tracking · rentals · capacity planning"
-        note="Every figure on this page is sample data, not a customer record"
-      />
+      <PublicFooter formIndex={t('footer.index')} note={t('footer.note')} />
     </div>
   );
 }
