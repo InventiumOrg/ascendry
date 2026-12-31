@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   if (!ingestConfigured()) {
     // Said plainly: the door exists and nothing has the key yet.
     return NextResponse.json(
-      { error: 'Position ingest is not configured on this deployment' },
+      { error: 'POSITION_INGEST_NOT_CONFIGURED' },
       { status: 503 },
     );
   }
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     : null;
 
   if (!tokenAccepted(presented)) {
-    return NextResponse.json({ error: 'Bad token' }, { status: 401 });
+    return NextResponse.json({ error: 'TAG_BAD_TOKEN' }, { status: 401 });
   }
 
   const body = await request.json().catch(() => null);
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   if (!vehicle) {
     // Not 404: a tag nobody has fitted is an unauthorised device, and telling it
     // apart from a mistyped id is not this endpoint's job.
-    return NextResponse.json({ error: 'Unknown tag' }, { status: 401 });
+    return NextResponse.json({ error: 'TAG_UNKNOWN' }, { status: 401 });
   }
 
   const id = await record(vehicle.tenantId, {
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
   });
 
   if (id === null) {
-    return NextResponse.json({ error: 'Coordinates refused' }, { status: 400 });
+    return NextResponse.json({ error: 'TAG_COORDINATES_REFUSED' }, { status: 400 });
   }
 
   return NextResponse.json({ data: { recorded: id } }, { status: 201 });

@@ -2,6 +2,20 @@
   "common": {
     "toggleSidebar": "Ẩn/hiện thanh bên"
   },
+  "errors": {
+    "BAD_WINDOW": "Thời gian nhận và trả không hợp lệ",
+    "BOOKING_NAME_PHONE_REQUIRED": "Đơn đặt cần có tên và số điện thoại",
+    "OPERATOR_NOT_FOUND": "Không có nhà cho thuê này",
+    "OPERATOR_REQUIRED": "Cần cho biết nhà cho thuê",
+    "POSITION_INGEST_NOT_CONFIGURED": "Bản triển khai này chưa bật tính năng nhận vị trí",
+    "STATION_AND_MACHINE_REQUIRED": "Hãy chọn trạm và loại xe",
+    "TAG_BAD_TOKEN": "Token không hợp lệ",
+    "TAG_COORDINATES_REFUSED": "Tọa độ bị từ chối",
+    "TAG_UNKNOWN": "Thẻ định vị không xác định",
+    "TIME_REQUIRED": "Hãy chọn thời gian bạn muốn thuê",
+    "WEBHOOK_HANDLER_FAILED": "Xử lý thất bại",
+    "WEBHOOK_SIGNATURE_FAILED": "Xác minh chữ ký thất bại"
+  },
   "nav": {
     "reading": "Báo cáo",
     "fleet": "Đội xe",

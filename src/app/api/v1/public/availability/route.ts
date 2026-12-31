@@ -21,16 +21,16 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const slug = url.searchParams.get('operator');
   if (!slug) {
-    return NextResponse.json({ error: 'operator is required' }, { status: 400 });
+    return NextResponse.json({ error: 'OPERATOR_REQUIRED' }, { status: 400 });
   }
 
   const tenant = await tenantBySlug(slug);
-  if (!tenant) return NextResponse.json({ error: 'No such operator' }, { status: 404 });
+  if (!tenant) return NextResponse.json({ error: 'OPERATOR_NOT_FOUND' }, { status: 404 });
 
   const startAt = new Date(url.searchParams.get('from') ?? '');
   const dueAt = new Date(url.searchParams.get('to') ?? '');
   if (Number.isNaN(startAt.getTime()) || Number.isNaN(dueAt.getTime()) || dueAt <= startAt) {
-    return NextResponse.json({ error: 'from and to must be a valid window' }, { status: 400 });
+    return NextResponse.json({ error: 'BAD_WINDOW' }, { status: 400 });
   }
 
   const p = storefrontPrincipal(tenant.id);

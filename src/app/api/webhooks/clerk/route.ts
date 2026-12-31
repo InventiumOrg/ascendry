@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     // An unverifiable body is not a Clerk event, whatever it claims to be.
     console.error('Clerk webhook signature did not verify:', error);
-    return NextResponse.json({ error: 'Signature verification failed' }, { status: 400 });
+    return NextResponse.json({ error: 'WEBHOOK_SIGNATURE_FAILED' }, { status: 400 });
   }
 
   if (!(HANDLED as readonly string[]).includes(event.type)) {
@@ -200,7 +200,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     // A 500 asks Clerk to retry, which is what we want for a transient fault.
     console.error(`Clerk webhook ${event.type} failed:`, error);
-    return NextResponse.json({ error: 'Handler failed' }, { status: 500 });
+    return NextResponse.json({ error: 'WEBHOOK_HANDLER_FAILED' }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true, handled: event.type });
