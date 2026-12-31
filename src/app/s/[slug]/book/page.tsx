@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -15,7 +16,10 @@ import { DAY_MS } from '@/server/shared';
 import StorefrontChrome from '../StorefrontChrome';
 import BookingForm from './BookingForm';
 
-export const metadata: Metadata = { title: 'Book · Ascendry' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('booking');
+  return { title: t('metaTitle') };
+}
 
 /**
  * The booking form, with a real quote in it.
@@ -38,22 +42,25 @@ export default async function BookPage({
   const tenant = await tenantBySlug(slug);
   if (!tenant) notFound();
 
+  const [t, tu, ts] = await Promise.all([
+    getTranslations('booking'),
+    getTranslations('units'),
+    getTranslations('storefront'),
+  ]);
+
   const principal = storefrontPrincipal(tenant.id);
   const stationId = Number(query.station);
   if (!Number.isFinite(stationId)) {
     return (
       <StorefrontChrome tenantName={tenant.name} slug={slug}>
         <Panel>
-          <Empty
-            what="No station chosen."
-            how="Pick what you want from the list of what is free, and this form arrives filled in."
-          />
+          <Empty what={t('noStationWhat')} how={t('noStationHow')} />
           <div className="mt-4 text-center">
             <Link
               href={`/s/${slug}`}
               className="label-cap-sm text-brand-600 hover:underline dark:text-brand-300"
             >
-              See what&rsquo;s free
+              {t('seeWhatsFree')}
             </Link>
           </div>
         </Panel>
@@ -100,32 +107,32 @@ export default async function BookPage({
       .toISOString()
       .slice(0, 16);
 
+  const LINE_KEY = { hour: 'lineHour', day: 'lineDay', week: 'lineWeek' } as const;
+  const EACH_KEY = { hour: 'eachHour', day: 'eachDay', week: 'eachWeek' } as const;
+
   return (
     <StorefrontChrome tenantName={tenant.name} slug={slug}>
       <div className="mx-auto max-w-2xl space-y-5">
         <header>
           <nav className="label-cap">
             <Link href={`/s/${slug}`} className="hover:underline">
-              What&rsquo;s free
+              {ts('whatsFree')}
             </Link>
           </nav>
           <h1 className="mt-1 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-            Book at {station.name}
+            {t('bookAtStation', { station: station.name })}
           </h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
             {[station.address, station.ward, station.district, station.city]
               .filter(Boolean)
               .join(', ')}{' '}
-            · open {station.opensAt}–{station.closesAt}
+            · {t('openHours', { from: station.opensAt, to: station.closesAt })}
           </p>
         </header>
 
         <Panel>
           {types.length === 0 ? (
-            <Empty
-              what="Nothing free at this station for those dates."
-              how="Go back and try another date or another station — these counts are real availability, not a catalogue."
-            />
+            <Empty what={t('nothingHereWhat')} how={t('nothingHereHow')} />
           ) : (
             <BookingForm
               slug={slug}
@@ -148,27 +155,23 @@ export default async function BookPage({
         <RateNote />
 
         {priced?.ok && (
-          <Panel title="How that price is built" note="The cheapest way the rate card can express your window.">
+          <Panel title={t('breakdownTitle')} note={t('breakdownNote')}>
             <ul className="space-y-1.5">
               {priced.lines.map((line, index) => (
                 <li
                   key={index}
                   className="flex items-baseline justify-between font-mono text-[12px] text-gray-700 tabular dark:text-gray-300"
                 >
+                  <span>{tu(LINE_KEY[line.unit], { count: line.count })}</span>
                   <span>
-                    {line.count} × {line.unit}
-                    {line.count === 1 ? '' : 's'}
-                  </span>
-                  <span>
-                    <Money cents={line.eachCents} /> each ·{' '}
+                    <Money cents={line.eachCents} /> {tu(EACH_KEY[line.unit])} ·{' '}
                     <Money cents={line.eachCents * line.count} />
                   </span>
                 </li>
               ))}
             </ul>
             <p className="mt-3 text-theme-xs text-gray-500 dark:text-gray-400">
-              {priced.hours} hours booked. If a longer bracket came to less, that
-              is the one you have been given.
+              {t('breakdownHours', { hours: priced.hours })}
             </p>
           </Panel>
         )}
@@ -176,11 +179,11 @@ export default async function BookPage({
         {priced && !priced.ok && (
           <Panel>
             <Empty
-              what="That machine is not priced for this window."
+              what={t('notPricedWhat')}
               how={
                 priced.reason === 'no-plan'
-                  ? 'Nobody has set a rate for it at this station yet. Ring the station instead.'
-                  : 'The rate card has no bracket covering a rental this long. Try a different length.'
+                  ? t('notPricedNoPlan')
+                  : t('notPricedNoBracket')
               }
             />
           </Panel>

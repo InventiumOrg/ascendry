@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -52,6 +53,7 @@ export function BookingForm({
   to: string;
   quoted: { priceCents: number; depositCents: number } | null;
 }) {
+  const t = useTranslations('booking');
   const onlinePayments = useFlag('renterOnlinePayments');
   const [pickup, setPickup] = useState<'station' | 'delivery'>('station');
   const [dropoff, setDropoff] = useState<'station' | 'collection'>('station');
@@ -69,7 +71,7 @@ export function BookingForm({
 
   function locate() {
     if (!('geolocation' in navigator)) {
-      setFixError('This browser will not share a location. Type the address and the station will work it out.');
+      setFixError(t('locationUnsupported'));
       return;
     }
     setFixing(true);
@@ -84,9 +86,7 @@ export function BookingForm({
       },
       () => {
         setFixing(false);
-        setFixError(
-          'No location shared. You can still book — the station will price the delivery when they confirm it.',
-        );
+        setFixError(t('locationRefused'));
       },
       { timeout: 10_000 },
     );
@@ -99,26 +99,28 @@ export function BookingForm({
         result.ok ? (
           <div className="mt-4 border border-success-200 bg-success-25 p-4 dark:border-success-900/60 dark:bg-success-500/10">
             <p className="text-theme-sm font-medium text-gray-900 dark:text-white">
-              Asked for. Your reference is{' '}
-              <span className="font-mono">{result.reference}</span>.
+              {t.rich('askedFor', {
+                reference: result.reference,
+                code: (chunks) => <span className="font-mono">{chunks}</span>,
+              })}
             </p>
             <p className="mt-1.5 text-theme-xs text-gray-700 dark:text-gray-300">
               {flow === 'traditional'
-                ? 'Bring your ID card and driving licence when you collect it — the station keeps one of them until you bring the machine back.'
-                : 'Upload your ID and licence from your booking page, and you can ride away on collection without leaving anything behind.'}
+                ? t('askedForTraditional')
+                : t('askedForOnline')}
             </p>
             <p className="mt-1.5 font-mono text-[11px] text-gray-600 tabular dark:text-gray-400">
-              <Money cents={result.priceCents} /> for the rental
+              <Money cents={result.priceCents} /> {t('forTheRental')}
               {result.deliveryFeeCents > 0 && (
                 <>
                   {' + '}
-                  <Money cents={result.deliveryFeeCents} /> delivery
+                  <Money cents={result.deliveryFeeCents} /> {t('deliveryFee')}
                 </>
               )}
               {result.depositCents > 0 && (
                 <>
                   {' · '}
-                  <Money cents={result.depositCents} /> deposit, returned to you
+                  <Money cents={result.depositCents} /> {t('depositBack')}
                 </>
               )}
             </p>
@@ -126,7 +128,7 @@ export function BookingForm({
               href={`/r/${result.reference}`}
               className="btn-label mt-3 inline-block border border-gray-300 px-4 py-2.5 hover:bg-white dark:border-gray-700 dark:text-gray-200"
             >
-              Open your booking
+              {t('openYourBooking')}
             </Link>
           </div>
         ) : null
@@ -141,28 +143,30 @@ export function BookingForm({
       <div className="space-y-6">
         <section className="space-y-3.5">
           <h2 className="label-cap-sm font-medium text-gray-900 dark:text-white">
-            What and when
+            {t('whatAndWhen')}
           </h2>
-          <Field label="Machine">
+          <Field label={t('machine')}>
             <select
               name="vehicleTypeId"
               required
               defaultValue={defaultTypeId ?? ''}
               className={inputClass}
             >
-              <option value="">Choose a machine</option>
+              <option value="">{t('chooseMachine')}</option>
               {types.map((type) => (
                 <option key={type.id} value={type.id}>
-                  {type.name} · {type.available} free
+                  {t('optionFree', { name: type.name, count: type.available })}
                   {type.licenceRequired
-                    ? ` · licence ${type.licenceClass || 'required'}`
-                    : ' · no licence'}
+                    ? type.licenceClass
+                      ? t('optionLicenceClass', { class: type.licenceClass })
+                      : t('optionLicence')
+                    : t('optionNoLicence')}
                 </option>
               ))}
             </select>
           </Field>
           <div className="grid gap-3.5 sm:grid-cols-2">
-            <Field label="From">
+            <Field label={t('from')}>
               <input
                 type="datetime-local"
                 name="startAt"
@@ -171,7 +175,7 @@ export function BookingForm({
                 className={inputClass}
               />
             </Field>
-            <Field label="Back by">
+            <Field label={t('backBy')}>
               <input
                 type="datetime-local"
                 name="dueAt"
@@ -185,11 +189,11 @@ export function BookingForm({
 
         <section className="space-y-3.5 border-t border-gray-200 pt-5 dark:border-gray-800">
           <h2 className="label-cap-sm font-medium text-gray-900 dark:text-white">
-            Getting it, and giving it back
+            {t('gettingAndGiving')}
           </h2>
 
           <fieldset>
-            <legend className="label-cap">Collecting it</legend>
+            <legend className="label-cap">{t('collectingIt')}</legend>
             <div className="mt-1.5 space-y-1.5">
               <label className="flex items-start gap-2 text-theme-sm text-gray-800 dark:text-gray-200">
                 <input
@@ -199,9 +203,9 @@ export function BookingForm({
                   className="mt-1"
                 />
                 <span>
-                  I&rsquo;ll come to {stationName}
+                  {t('comeToStation', { station: stationName })}
                   <span className="block text-theme-xs text-gray-500 dark:text-gray-400">
-                    No fee.
+                    {t('noFee')}
                   </span>
                 </span>
               </label>
@@ -213,15 +217,15 @@ export function BookingForm({
                   className="mt-1"
                 />
                 <span>
-                  Bring it to me
+                  {t('bringItToMe')}
                   <span className="block text-theme-xs text-gray-500 dark:text-gray-400">
                     {freeZone
-                      ? `Free within ${
-                          freeZone.radiusM
+                      ? t('freeWithin', {
+                          where: freeZone.radiusM
                             ? `${(freeZone.radiusM / 1000).toFixed(1)} km`
-                            : freeZone.name
-                        }, charged beyond it.`
-                      : 'Charged by distance from the station.'}
+                            : freeZone.name,
+                        })
+                      : t('chargedByDistance')}
                   </span>
                 </span>
               </label>
@@ -229,7 +233,7 @@ export function BookingForm({
           </fieldset>
 
           <fieldset>
-            <legend className="label-cap">Bringing it back</legend>
+            <legend className="label-cap">{t('bringingItBack')}</legend>
             <div className="mt-1.5 space-y-1.5">
               <label className="flex items-center gap-2 text-theme-sm text-gray-800 dark:text-gray-200">
                 <input
@@ -237,7 +241,7 @@ export function BookingForm({
                   checked={dropoff === 'station'}
                   onChange={() => setDropoff('station')}
                 />
-                <span>I&rsquo;ll drop it at a station</span>
+                <span>{t('dropAtStation')}</span>
               </label>
               <label className="flex items-center gap-2 text-theme-sm text-gray-800 dark:text-gray-200">
                 <input
@@ -245,33 +249,30 @@ export function BookingForm({
                   checked={dropoff === 'collection'}
                   onChange={() => setDropoff('collection')}
                 />
-                <span>Come and collect it from me</span>
+                <span>{t('collectFromMe')}</span>
               </label>
             </div>
           </fieldset>
 
           {needsAddress && (
             <div className="space-y-3.5 border border-gray-200 p-3.5 dark:border-gray-800">
-              <Field
-                label="Address"
-                hint="The fee depends on which zone this falls in. An address outside every zone cannot be delivered to — collecting from the station still works."
-              >
+              <Field label={t('address')} hint={t('addressHint')}>
                 <input
                   type="text"
                   name="address"
                   required
                   className={inputClass}
-                  placeholder="12 Nguyễn Huệ, apartment 4B"
+                  placeholder={t('addressPlaceholder')}
                 />
               </Field>
               <div className="grid gap-3.5 sm:grid-cols-3">
-                <Field label="Ward">
+                <Field label={t('ward')}>
                   <input type="text" name="ward" className={inputClass} />
                 </Field>
-                <Field label="District">
+                <Field label={t('district')}>
                   <input type="text" name="district" className={inputClass} />
                 </Field>
-                <Field label="City">
+                <Field label={t('city')}>
                   <input
                     type="text"
                     name="city"
@@ -284,7 +285,7 @@ export function BookingForm({
                 <div className="border-t border-gray-200 pt-3 dark:border-gray-800">
                   {fix ? (
                     <p className="text-theme-xs text-success-700 dark:text-success-300">
-                      Location shared — the station can price this delivery exactly.
+                      {t('locationShared')}
                       <span className="ml-2 font-mono text-[11px] text-gray-500 tabular dark:text-gray-400">
                         {fix.latitude.toFixed(4)}, {fix.longitude.toFixed(4)}
                       </span>
@@ -297,13 +298,10 @@ export function BookingForm({
                         disabled={fixing}
                         className="btn-label border border-gray-300 px-3 py-2 hover:bg-white disabled:text-gray-400 dark:border-gray-700 dark:text-gray-200"
                       >
-                        {fixing ? 'Asking…' : 'Use my location'}
+                        {fixing ? t('locating') : t('useMyLocation')}
                       </button>
                       <p className="mt-1.5 max-w-prose text-theme-xs text-gray-600 dark:text-gray-400">
-                        This operator&rsquo;s delivery zones are measured as a distance
-                        from the station, so a position is what decides your fee.
-                        Optional — without it the station prices the delivery by hand
-                        when they confirm.
+                        {t('locationWhy')}
                       </p>
                     </>
                   )}
@@ -332,11 +330,13 @@ export function BookingForm({
                       <span>
                         {zone.name}
                         {zone.radiusM !== null &&
-                          ` · within ${(zone.radiusM / 1000).toFixed(1)} km`}
+                          t('zoneWithin', { km: (zone.radiusM / 1000).toFixed(1) })}
                       </span>
                       <span>
                         {zone.feeCents === 0 ? (
-                          <span className="text-success-600 dark:text-success-300">free</span>
+                          <span className="text-success-600 dark:text-success-300">
+                            {t('zoneFree')}
+                          </span>
                         ) : (
                           <Money cents={zone.feeCents} />
                         )}
@@ -351,7 +351,7 @@ export function BookingForm({
 
         <section className="space-y-3.5 border-t border-gray-200 pt-5 dark:border-gray-800">
           <h2 className="label-cap-sm font-medium text-gray-900 dark:text-white">
-            How you&rsquo;d like to do this
+            {t('howYoudLike')}
           </h2>
 
           <div className="space-y-2.5">
@@ -370,12 +370,12 @@ export function BookingForm({
               />
               <span>
                 <span className="text-theme-sm font-medium text-gray-900 dark:text-white">
-                  Pay when I collect it
+                  {t('payOnCollection')}
                 </span>
                 <span className="mt-1 block text-theme-xs text-gray-600 dark:text-gray-400">
-                  Bring your <strong>ID card and driving licence</strong> with you.
-                  The station holds one of them while you have the machine and
-                  gives it back when you return it. Nothing is charged now.
+                  {t.rich('payOnCollectionNote', {
+                    strong: (chunks) => <strong>{chunks}</strong>,
+                  })}
                 </span>
               </span>
             </label>
@@ -396,46 +396,41 @@ export function BookingForm({
                 />
                 <span>
                   <span className="text-theme-sm font-medium text-gray-900 dark:text-white">
-                    Pay now and verify online
+                    {t('payOnline')}
                   </span>
                   <span className="mt-1 block text-theme-xs text-gray-600 dark:text-gray-400">
-                    Upload your ID and licence after booking. Nothing physical is
-                    held, and you collect the machine and ride away.
+                    {t('payOnlineNote')}
                   </span>
                 </span>
               </label>
             ) : (
               <p className="border border-dashed border-gray-300 p-3.5 text-theme-xs text-gray-600 dark:border-gray-700 dark:text-gray-400">
-                Paying online is not switched on for this operator yet, so every
-                booking is settled at the counter. Nothing about your booking
-                changes when it is — the station will simply be able to take the
-                money in advance.
+                {t('payOnlineOff')}
               </p>
             )}
           </div>
         </section>
 
         <section className="space-y-3.5 border-t border-gray-200 pt-5 dark:border-gray-800">
-          <h2 className="label-cap-sm font-medium text-gray-900 dark:text-white">You</h2>
+          <h2 className="label-cap-sm font-medium text-gray-900 dark:text-white">
+            {t('you')}
+          </h2>
           <div className="grid gap-3.5 sm:grid-cols-2">
-            <Field label="Name">
+            <Field label={t('name')}>
               <input type="text" name="name" required className={inputClass} />
             </Field>
-            <Field
-              label="Phone"
-              hint="How the station reaches you, and how you find this booking again."
-            >
+            <Field label={t('phone')} hint={t('phoneHint')}>
               <input type="tel" name="phone" required className={inputClass} />
             </Field>
-            <Field label="Email" hint="Optional.">
+            <Field label={t('email')} hint={t('optional')}>
               <input type="email" name="email" className={inputClass} />
             </Field>
-            <Field label="Anything they should know" hint="Optional.">
+            <Field label={t('note')} hint={t('optional')}>
               <input
                 type="text"
                 name="note"
                 className={inputClass}
-                placeholder="Arriving on the 14:20 flight"
+                placeholder={t('notePlaceholder')}
               />
             </Field>
           </div>
@@ -445,32 +440,30 @@ export function BookingForm({
           <section className="border-t border-gray-200 pt-5 dark:border-gray-800">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
               <div>
-                <div className="label-cap">For these dates</div>
+                <div className="label-cap">{t('forTheseDates')}</div>
                 <div className="mt-1 text-title-sm font-bold tabular text-gray-900 dark:text-white">
                   <Money cents={quoted.priceCents} />
                 </div>
               </div>
               <div className="text-right">
-                <div className="label-cap">Deposit, returned to you</div>
+                <div className="label-cap">{t('depositReturned')}</div>
                 <div className="mt-1 font-mono text-theme-sm tabular text-gray-900 dark:text-white">
                   <Money cents={quoted.depositCents} />
                 </div>
               </div>
             </div>
             <p className="mt-2 text-theme-xs text-gray-500 dark:text-gray-400">
-              The exact figure is confirmed when the station accepts the booking,
-              and any delivery fee is added then — it depends on your address.
+              {t('quoteNote')}
             </p>
           </section>
         )}
 
-        <Submit busy="Booking…" className="w-full">
-          Request this booking
+        <Submit busy={t('submitBusy')} className="w-full">
+          {t('submit')}
         </Submit>
 
         <p className="text-theme-xs text-gray-500 dark:text-gray-400">
-          This asks the station for the machine; it does not hold it yet. They
-          confirm it and you get a reference to quote.
+          {t('submitNote')}
         </p>
       </div>
     </ActionForm>
