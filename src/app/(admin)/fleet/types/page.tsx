@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import { Money } from '@/components/common/Money';
@@ -24,6 +25,9 @@ export const metadata: Metadata = {
  */
 export default async function VehicleTypesPage() {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.fleet.types');
+  const tClass = await getTranslations('admin.fleet.vehicleClass');
+  const tPower = await getTranslations('admin.fleet.power');
   const types = await listVehicleTypes(principal);
   const writes = canWrite(principal);
 
@@ -31,34 +35,29 @@ export default async function VehicleTypesPage() {
     <div className="space-y-5">
       <header>
         <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-          Vehicle types
+          {t('heading')}
         </h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
-          A type decides what a rider must hold a licence for, what deposit is
-          taken, and — for electric machines — the charge below which it will not
-          be offered.
+          {t('intro')}
         </p>
       </header>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title="The types" className="lg:col-span-2" flush>
+        <Panel title={t('panelTitle')} className="lg:col-span-2" flush>
           {types.length === 0 ? (
-            <Empty
-              what="No types yet."
-              how="A machine needs a type before it can be added, because the type is what says whether a licence is required."
-            />
+            <Empty what={t('emptyWhat')} how={t('emptyHow')} />
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
                   <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                    <th className="px-5 py-2.5 font-normal">Name</th>
-                    <th className="px-5 py-2.5 font-normal">Class</th>
-                    <th className="px-5 py-2.5 font-normal">Power</th>
-                    <th className="px-5 py-2.5 font-normal">Licence</th>
-                    <th className="px-5 py-2.5 text-right font-normal">Deposit</th>
-                    <th className="px-5 py-2.5 text-right font-normal">Helmets</th>
-                    <th className="px-5 py-2.5 text-right font-normal">Min charge</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colName')}</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colClass')}</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colPower')}</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colLicence')}</th>
+                    <th className="px-5 py-2.5 text-right font-normal">{t('colDeposit')}</th>
+                    <th className="px-5 py-2.5 text-right font-normal">{t('colHelmets')}</th>
+                    <th className="px-5 py-2.5 text-right font-normal">{t('colMinCharge')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -76,23 +75,23 @@ export default async function VehicleTypesPage() {
                         )}
                       </td>
                       <td className="px-5 py-2.5 text-theme-xs text-gray-600 dark:text-gray-400">
-                        {type.class}
+                        {tClass(type.class)}
                       </td>
                       <td className="px-5 py-2.5 text-theme-xs text-gray-600 dark:text-gray-400">
-                        {type.power}
+                        {tPower(type.power)}
                       </td>
                       <td className="px-5 py-2.5 text-theme-xs">
                         {type.licenceRequired ? (
                           <span className="text-gray-900 dark:text-white">
-                            required
+                            {t('licenceRequired')}
                             {type.licenceClass && (
                               <span className="ml-1 font-mono text-[11px] text-gray-500 dark:text-gray-400">
-                                class {type.licenceClass}
+                                {t('licenceClass', { licenceClass: type.licenceClass })}
                               </span>
                             )}
                           </span>
                         ) : (
-                          <span className="text-gray-400">none</span>
+                          <span className="text-gray-400">{t('licenceNone')}</span>
                         )}
                       </td>
                       <td className="px-5 py-2.5 text-right font-mono text-theme-xs">
@@ -117,32 +116,32 @@ export default async function VehicleTypesPage() {
         </Panel>
 
         {writes && (
-          <Panel title="Add a type">
+          <Panel title={t('addTitle')}>
             <ActionForm action={saveVehicleType}>
               <div className="space-y-3.5">
-                <Field label="Name">
+                <Field label={t('nameLabel')}>
                   <input
                     type="text"
                     name="name"
                     required
                     className={inputClass}
-                    placeholder="Honda Vision 110"
+                    placeholder={t('namePlaceholder')}
                   />
                 </Field>
-                <Field label="Class">
+                <Field label={t('classLabel')}>
                   <select name="class" className={inputClass} defaultValue="motorbike">
-                    <option value="motorbike">Motorbike / scooter</option>
-                    <option value="escooter">Electric scooter</option>
-                    <option value="ebike">E-bike</option>
+                    <option value="motorbike">{tClass('motorbike')}</option>
+                    <option value="escooter">{tClass('escooter')}</option>
+                    <option value="ebike">{tClass('ebike')}</option>
                   </select>
                 </Field>
-                <Field label="Power">
+                <Field label={t('powerLabel')}>
                   <select name="power" className={inputClass} defaultValue="petrol">
-                    <option value="petrol">Petrol</option>
-                    <option value="electric">Electric</option>
+                    <option value="petrol">{tPower('petrol')}</option>
+                    <option value="electric">{tPower('electric')}</option>
                   </select>
                 </Field>
-                <Field label="Engine size" hint="Leave empty for an electric machine.">
+                <Field label={t('engineSizeLabel')} hint={t('engineSizeHint')}>
                   <input
                     type="number"
                     name="engineCc"
@@ -153,12 +152,12 @@ export default async function VehicleTypesPage() {
                 </Field>
                 <label className="flex items-center gap-2 text-theme-sm text-gray-700 dark:text-gray-300">
                   <input type="checkbox" name="licenceRequired" defaultChecked />
-                  <span>A licence is required to ride it</span>
+                  <span>{t('licenceRequiredCheckbox')}</span>
                 </label>
-                <Field label="Licence class" hint="As written on a Vietnamese licence, e.g. A1.">
+                <Field label={t('licenceClassLabel')} hint={t('licenceClassHint')}>
                   <input type="text" name="licenceClass" className={inputClass} placeholder="A1" />
                 </Field>
-                <Field label="Deposit (USD)" hint="Held, not earned. Refunded on return.">
+                <Field label={t('depositLabel')} hint={t('depositHint')}>
                   <input
                     type="number"
                     name="depositUsd"
@@ -168,7 +167,7 @@ export default async function VehicleTypesPage() {
                     placeholder="150.00"
                   />
                 </Field>
-                <Field label="Helmets handed out">
+                <Field label={t('helmetsLabel')}>
                   <input
                     type="number"
                     name="helmetCount"
@@ -177,10 +176,7 @@ export default async function VehicleTypesPage() {
                     className={inputClass}
                   />
                 </Field>
-                <Field
-                  label="Minimum charge (%)"
-                  hint="Electric only: below this it is not offered, however free it looks."
-                >
+                <Field label={t('minChargeLabel')} hint={t('minChargeHint')}>
                   <input
                     type="number"
                     name="minChargePct"
@@ -190,7 +186,7 @@ export default async function VehicleTypesPage() {
                     className={inputClass}
                   />
                 </Field>
-                <Submit busy="Adding…">Add type</Submit>
+                <Submit busy={t('adding')}>{t('addSubmit')}</Submit>
               </div>
             </ActionForm>
           </Panel>

@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import Badge from '@/components/ui/badge/Badge';
 
 /**
@@ -8,6 +10,10 @@ import Badge from '@/components/ui/badge/Badge';
  * vehicle that is `rented` are the same fact from two sides and read the same
  * amber, which is the point — somebody scanning two tables should not have to
  * translate.
+ *
+ * The words come from `admin.status.*`. The tone tables stay here, keyed by the
+ * database value: a colour is not language, and keeping the two apart means a
+ * new locale cannot accidentally change what red means.
  */
 
 type Tone = 'primary' | 'success' | 'error' | 'warning' | 'info' | 'light' | 'dark';
@@ -22,16 +28,6 @@ const RENTAL_TONE: Record<string, Tone> = {
   no_show: 'error',
 };
 
-const RENTAL_WORD: Record<string, string> = {
-  requested: 'requested',
-  confirmed: 'confirmed',
-  out: 'on the road',
-  returned: 'returned',
-  declined: 'declined',
-  cancelled: 'cancelled',
-  no_show: 'no-show',
-};
-
 const VEHICLE_TONE: Record<string, Tone> = {
   available: 'success',
   reserved: 'primary',
@@ -39,15 +35,6 @@ const VEHICLE_TONE: Record<string, Tone> = {
   in_transit: 'info',
   maintenance: 'error',
   retired: 'light',
-};
-
-const VEHICLE_WORD: Record<string, string> = {
-  available: 'available',
-  reserved: 'reserved',
-  rented: 'out',
-  in_transit: 'in transit',
-  maintenance: 'off the road',
-  retired: 'retired',
 };
 
 const JOB_TONE: Record<string, Tone> = {
@@ -58,14 +45,6 @@ const JOB_TONE: Record<string, Tone> = {
   failed: 'light',
 };
 
-const JOB_WORD: Record<string, string> = {
-  unassigned: 'nobody assigned',
-  assigned: 'assigned',
-  en_route: 'on the way',
-  done: 'done',
-  failed: 'failed',
-};
-
 const DOCUMENT_TONE: Record<string, Tone> = {
   pending: 'warning',
   verified: 'success',
@@ -73,34 +52,53 @@ const DOCUMENT_TONE: Record<string, Tone> = {
   purged: 'light',
 };
 
+/**
+ * The status word, or the raw value when the status is one we do not know.
+ *
+ * A missing key must not throw here: these chips are handed whatever the
+ * database holds, and a screen that blanks because a new status string was
+ * added server-side is worse than one that prints the string itself.
+ */
+function word(
+  t: ReturnType<typeof useTranslations>,
+  tones: Record<string, Tone>,
+  status: string,
+): string {
+  return status in tones ? t(status) : status;
+}
+
 export function RentalStatusChip({ status }: { status: string }) {
+  const t = useTranslations('admin.status.rental');
   return (
     <Badge size="sm" color={RENTAL_TONE[status] ?? 'light'}>
-      {RENTAL_WORD[status] ?? status}
+      {word(t, RENTAL_TONE, status)}
     </Badge>
   );
 }
 
 export function VehicleStatusChip({ status }: { status: string }) {
+  const t = useTranslations('admin.status.vehicle');
   return (
     <Badge size="sm" color={VEHICLE_TONE[status] ?? 'light'}>
-      {VEHICLE_WORD[status] ?? status}
+      {word(t, VEHICLE_TONE, status)}
     </Badge>
   );
 }
 
 export function JobStatusChip({ status }: { status: string }) {
+  const t = useTranslations('admin.status.job');
   return (
     <Badge size="sm" color={JOB_TONE[status] ?? 'light'}>
-      {JOB_WORD[status] ?? status}
+      {word(t, JOB_TONE, status)}
     </Badge>
   );
 }
 
 export function DocumentStatusChip({ status }: { status: string }) {
+  const t = useTranslations('admin.status.document');
   return (
     <Badge size="sm" color={DOCUMENT_TONE[status] ?? 'light'}>
-      {status}
+      {word(t, DOCUMENT_TONE, status)}
     </Badge>
   );
 }
@@ -117,9 +115,10 @@ export function DocumentStatusChip({ status }: { status: string }) {
  * stories, and the renter's version is the one that ends in an argument.
  */
 export function FlowChip({ flow }: { flow: string }) {
+  const t = useTranslations('admin.status.flow');
   return (
     <Badge size="sm" variant="light" color={flow === 'online' ? 'primary' : 'dark'}>
-      {flow === 'online' ? 'verified online' : 'paper at the counter'}
+      {flow === 'online' ? t('online') : t('counter')}
     </Badge>
   );
 }

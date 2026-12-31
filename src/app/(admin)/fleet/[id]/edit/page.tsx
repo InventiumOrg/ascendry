@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { requireScreenPrincipal } from '@/lib/data-server';
 import { canWrite } from '@/lib/roles';
@@ -21,6 +22,7 @@ export default async function EditVehiclePage({
   const vehicleId = Number(id);
   if (!Number.isFinite(vehicleId)) notFound();
   if (!canWrite(principal)) redirect(`/fleet/${vehicleId}`);
+  const t = await getTranslations('admin.fleet');
 
   const [vehicle, types, stations] = await Promise.all([
     getVehicle(principal, vehicleId),
@@ -34,7 +36,7 @@ export default async function EditVehiclePage({
       <header>
         <nav className="label-cap">
           <Link href="/fleet" className="hover:underline">
-            Vehicles
+            {t('heading')}
           </Link>
           {' · '}
           <Link href={`/fleet/${vehicle.id}`} className="hover:underline">
@@ -42,7 +44,7 @@ export default async function EditVehiclePage({
           </Link>
         </nav>
         <h1 className="mt-1 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-          Edit {vehicle.plate ?? `${vehicle.typeName} #${vehicle.id}`}
+          {t('edit.heading', { name: vehicle.plate ?? `${vehicle.typeName} #${vehicle.id}` })}
         </h1>
       </header>
       <VehicleForm vehicle={vehicle} types={types} stations={stations} />

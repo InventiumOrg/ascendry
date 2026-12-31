@@ -1,8 +1,10 @@
 "use client";
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 
 export default function NotificationDropdown() {
+  const t = useTranslations("admin.chrome");
   const [isOpen, setIsOpen] = useState(false);
   const [notifying, setNotifying] = useState(false);
 
@@ -53,16 +55,15 @@ export default function NotificationDropdown() {
       >
         <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-800">
           <h5 className="label-cap-sm font-medium text-gray-900 dark:text-white">
-            Notifications
+            {t("notifications")}
           </h5>
         </div>
         <div className="px-4 py-10 text-center">
           <p className="text-theme-sm font-semibold text-gray-900 dark:text-white">
-            Nothing to report
+            {t("notificationsEmpty")}
           </p>
           <p className="mx-auto mt-1.5 max-w-[16rem] text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-            Stock and sales alerts are not wired up yet. When a line drops out
-            of its state, it shows on the dashboard.
+            {t("notificationsEmptyNote")}
           </p>
         </div>
       </Dropdown>

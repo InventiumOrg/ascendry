@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Money } from '@/components/common/Money';
 import { Panel, Readout } from '@/components/common/Panel';
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 
 export default async function OnTheRoadPage() {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.rentals.out');
   const now = new Date();
 
   const [out, confirmed] = await Promise.all([
@@ -38,55 +40,55 @@ export default async function OnTheRoadPage() {
     <div className="space-y-5">
       <header>
         <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-          On the road
+          {t('heading')}
         </h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-          {out.length} out now, {confirmed.length} confirmed but not yet collected.
+          {t('intro', { out: out.length, confirmed: confirmed.length })}
         </p>
       </header>
 
-      <Panel title="Out now">
+      <Panel title={t('outNowTitle')}>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
           <Readout
-            label="Due back within 12 h"
+            label={t('dueWithin12h')}
             value={dueToday.length}
-            against={`of ${out.length} out`}
+            against={t('dueWithin12hAgainst', { total: out.length })}
           />
           <Readout
-            label="Already late"
+            label={t('alreadyLate')}
             value={late.length}
-            against={late.length === 0 ? 'nothing overdue' : 'chase these'}
+            against={late.length === 0 ? t('nothingOverdue') : t('chaseThese')}
             state={late.length === 0 ? 'good' : 'breach'}
           />
           <Readout
-            label="To collect on return"
+            label={t('toCollect')}
             value={<Money cents={owing} short />}
-            against="priced work not yet paid for"
+            against={t('toCollectAgainst')}
           />
           <Readout
-            label="Documents in a drawer"
+            label={t('docsInDrawer')}
             value={held}
-            against="physical ID held as collateral"
+            against={t('docsInDrawerAgainst')}
             state={held > 0 ? 'warn' : 'good'}
           />
         </div>
       </Panel>
 
-      <Panel title="Out with a customer" flush>
+      <Panel title={t('outWithCustomerTitle')} flush>
         <RentalTable
           rentals={out}
           now={now}
           hide={['status']}
           empty={{
-            what: 'Nothing is out.',
-            how: 'A rental moves here when the counter hands the machine over, not when it is confirmed.',
+            what: t('nothingOutWhat'),
+            how: t('nothingOutHow'),
           }}
         />
       </Panel>
 
       <Panel
-        title="Confirmed, not yet collected"
-        note="A machine is held for each of these and cannot be rented to anybody else."
+        title={t('confirmedTitle')}
+        note={t('confirmedNote')}
         flush
       >
         <RentalTable
@@ -94,8 +96,8 @@ export default async function OnTheRoadPage() {
           now={now}
           hide={['status']}
           empty={{
-            what: 'Nothing is waiting to be collected.',
-            how: 'Confirmed rentals wait here until the counter hands the machine out, or marks a no-show.',
+            what: t('nothingWaitingWhat'),
+            how: t('nothingWaitingHow'),
           }}
         />
       </Panel>

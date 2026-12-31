@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Money } from '@/components/common/Money';
 import { Empty, Panel, Readout } from '@/components/common/Panel';
@@ -16,10 +17,11 @@ export const metadata: Metadata = {
   description: 'What each machine earned, and what is still to be collected.',
 };
 
+/** The three windows, named by message key rather than by their English words. */
 const WINDOWS = [
-  { days: 7, label: '7 days' },
-  { days: 30, label: '30 days' },
-  { days: 90, label: '90 days' },
+  { days: 7, key: 'window7' },
+  { days: 30, key: 'window30' },
+  { days: 90, key: 'window90' },
 ] as const;
 
 /**
@@ -37,6 +39,7 @@ export default async function RevenueDashboard({
   searchParams: Promise<{ days?: string }>;
 }) {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.dashboard.revenue');
   const params = await searchParams;
 
   const requested = Number(params.days);
@@ -80,11 +83,14 @@ export default async function RevenueDashboard({
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Revenue</h1>
+          <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
+            {t('heading')}
+          </h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Rentals that started between <When at={from} mode="date" /> and{' '}
-            <When at={now} mode="date" />. Deposits are the customer&rsquo;s money and
-            are not counted as revenue.
+            {t.rich('between', {
+              from: () => <When at={from} mode="date" />,
+              to: () => <When at={now} mode="date" />,
+            })}
           </p>
         </div>
         <nav className="flex gap-1.5">
@@ -99,59 +105,61 @@ export default async function RevenueDashboard({
                   : 'border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/5'
               }`}
             >
-              {window.label}
+              {t(window.key)}
             </Link>
           ))}
         </nav>
       </header>
 
-      <Panel title={`Over ${days} days`}>
+      <Panel title={t('overDays', { days })}>
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
           <Readout
-            label="Rental revenue"
+            label={t('rentalRevenue')}
             value={<Money cents={totals.revenueCents} short />}
-            against={`${inWindow.length} rentals`}
+            against={t('rentalRevenueAgainst', { count: inWindow.length })}
           />
           <Readout
-            label="Still to collect"
+            label={t('stillToCollect')}
             value={<Money cents={owed} short />}
-            against={owed === 0 ? 'nothing outstanding' : 'across every open rental'}
+            against={owed === 0 ? t('owedNone') : t('owedSome')}
             state={owed > totals.revenueCents / 4 ? 'warn' : 'neutral'}
           />
           <Readout
-            label="Late fees"
+            label={t('lateFees')}
             value={<Money cents={lateFees} short />}
-            against={`${inWindow.filter((r) => r.lateFeeCents > 0).length} rentals came back late`}
+            against={t('lateFeesAgainst', {
+              count: inWindow.filter((r) => r.lateFeeCents > 0).length,
+            })}
           />
           <Readout
-            label="Delivery fees"
+            label={t('deliveryFees')}
             value={<Money cents={delivery} short />}
-            against={`${inWindow.filter((r) => r.pickup === 'delivery').length} delivered`}
+            against={t('deliveryFeesAgainst', {
+              count: inWindow.filter((r) => r.pickup === 'delivery').length,
+            })}
           />
           <Readout
-            label="Partner commission"
+            label={t('partnerCommission')}
             value={<Money cents={commission} short />}
-            against="earned on revenue, never on deposits"
+            against={t('partnerCommissionAgainst')}
           />
         </div>
         {heldDocuments > 0 && (
           <p className="mt-5 border-t border-gray-200 pt-4 text-theme-sm text-gray-600 dark:border-gray-800 dark:text-gray-400">
-            <strong className="text-orange-600 dark:text-orange-300">
-              {heldDocuments} physical {heldDocuments === 1 ? 'document' : 'documents'}
-            </strong>{' '}
-            {heldDocuments === 1 ? 'is' : 'are'} still in a station drawer against a rental
-            that has not been closed out. Somebody&rsquo;s ID is in your custody.
+            {t.rich('heldDocuments', {
+              count: heldDocuments,
+              b: (chunks) => (
+                <strong className="text-orange-600 dark:text-orange-300">{chunks}</strong>
+              ),
+            })}
           </p>
         )}
       </Panel>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title="By type" className="lg:col-span-1">
+        <Panel title={t('byTypeTitle')} className="lg:col-span-1">
           {byType.size === 0 ? (
-            <Empty
-              what="Nothing earned in this window."
-              how="Revenue is counted from the rentals that started inside it."
-            />
+            <Empty what={t('byTypeEmptyWhat')} how={t('byTypeEmptyHow')} />
           ) : (
             <ul className="space-y-3.5">
               {[...byType.entries()]
@@ -167,9 +175,12 @@ export default async function RevenueDashboard({
                       </span>
                     </div>
                     <div className="mt-1 font-mono text-[11px] text-gray-500 tabular dark:text-gray-400">
-                      {row.machines} {row.machines === 1 ? 'machine' : 'machines'} ·{' '}
-                      {Math.round(row.hours)} h rented ·{' '}
-                      <Money cents={Math.round(row.revenue / row.machines)} short /> each
+                      {t('typeLine', {
+                        machines: row.machines,
+                        hours: Math.round(row.hours),
+                      })}{' '}
+                      <Money cents={Math.round(row.revenue / row.machines)} short />{' '}
+                      {t('typeEach')}
                     </div>
                   </li>
                 ))}
@@ -178,26 +189,23 @@ export default async function RevenueDashboard({
         </Panel>
 
         <Panel
-          title="Every machine"
-          note="Earned against the hours it was available. The bottom of this list is where money is sitting still."
+          title={t('everyMachineTitle')}
+          note={t('everyMachineNote')}
           className="lg:col-span-2"
           flush
         >
           {util.length === 0 ? (
-            <Empty
-              what="No machines to measure."
-              how="Add a vehicle under Fleet and it appears here once it has been out."
-            />
+            <Empty what={t('everyMachineEmptyWhat')} how={t('everyMachineEmptyHow')} />
           ) : (
             <div className="max-h-[32rem] overflow-y-auto">
               <table className="min-w-full tabular">
                 <thead className="sticky top-0 border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
                   <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                    <th className="px-5 py-2.5 font-normal">Machine</th>
-                    <th className="px-5 py-2.5 font-normal">Station</th>
-                    <th className="px-5 py-2.5 text-right font-normal">Rentals</th>
-                    <th className="px-5 py-2.5 pl-3 font-normal">Utilisation</th>
-                    <th className="px-5 py-2.5 text-right font-normal">Earned</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colMachine')}</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colStation')}</th>
+                    <th className="px-5 py-2.5 text-right font-normal">{t('colRentals')}</th>
+                    <th className="px-5 py-2.5 pl-3 font-normal">{t('colUtilisation')}</th>
+                    <th className="px-5 py-2.5 text-right font-normal">{t('colEarned')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -230,7 +238,7 @@ export default async function RevenueDashboard({
                             value={row.utilisationPct}
                             okAt={40}
                             lowAt={15}
-                            title={`${row.utilisationPct}% of available hours`}
+                            title={t('shareTitle', { pct: row.utilisationPct })}
                           />
                         </td>
                         <td className="px-5 py-2.5 text-right font-mono text-theme-xs">

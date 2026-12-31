@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import { Money } from '@/components/common/Money';
@@ -34,6 +35,7 @@ export default async function StationPage({
   params: Promise<{ id: string }>;
 }) {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.stations.detail');
   const { id } = await params;
   const stationId = Number(id);
   if (!Number.isFinite(stationId)) notFound();
@@ -76,7 +78,7 @@ export default async function StationPage({
         <div>
           <nav className="label-cap">
             <Link href="/stations" className="hover:underline">
-              Stations
+              {t('breadcrumb')}
             </Link>
           </nav>
           <h1 className="mt-1 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -85,7 +87,7 @@ export default async function StationPage({
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
             {[station.address, station.ward, station.district, station.city]
               .filter(Boolean)
-              .join(', ') || 'No address recorded'}{' '}
+              .join(', ') || t('noAddress')}{' '}
             · {station.opensAt}–{station.closesAt}
             {station.phone && (
               <>
@@ -104,33 +106,39 @@ export default async function StationPage({
           href={`/fleet?station=${station.id}`}
           className="label-cap-sm border border-gray-300 px-4 py-2.5 font-medium hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-white/5"
         >
-          Its machines
+          {t('itsMachines')}
         </Link>
       </header>
 
-      <Panel title="Reading">
+      <Panel title={t('readingTitle')}>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
           <Readout
-            label="Parked here"
+            label={t('parkedHere')}
             value={live.length}
-            against={station.capacity > 0 ? `of ${station.capacity} slots` : 'no slot count set'}
+            against={
+              station.capacity > 0
+                ? t('parkedHereAgainst', { capacity: station.capacity })
+                : t('noSlotCount')
+            }
             state={station.capacity > 0 && live.length > station.capacity ? 'breach' : 'neutral'}
           />
           <Readout
-            label="Free to rent"
+            label={t('freeToRent')}
             value={live.filter((v) => v.status === 'available').length}
-            against="here and now"
+            against={t('freeToRentAgainst')}
           />
-          <Readout label="Out from here" value={out} against="with a customer" />
+          <Readout label={t('outFromHere')} value={out} against={t('outFromHereAgainst')} />
           <Readout
-            label="Off the road"
+            label={t('offTheRoad')}
             value={live.filter((v) => v.status === 'maintenance').length}
-            against="held by a workshop job"
+            against={t('offTheRoadAgainst')}
           />
           <Readout
-            label="Earned"
+            label={t('earned')}
             value={<Money cents={revenue} short />}
-            against={`${rentals.filter((r) => r.status === 'returned').length} returned rentals`}
+            against={t('earnedAgainst', {
+              count: rentals.filter((r) => r.status === 'returned').length,
+            })}
           />
         </div>
       </Panel>
@@ -141,20 +149,17 @@ export default async function StationPage({
             pins={[...stationPin.pins, ...fleetPins.pins]}
             unplaced={[...stationPin.unplaced, ...fleetPins.unplaced]}
             height={400}
-            title="This station and its machines"
-            note="Machines are drawn where the ledger last put them, which is often not here."
+            title={t('mapTitle')}
+            note={t('mapNote')}
           />
         </div>
 
         <Panel
-          title="Delivery zones"
-          note="Resolved smallest radius first, then by ward. An address in none of them is out of range — never charged the top fee."
+          title={t('zonesTitle')}
+          note={t('zonesNote')}
         >
           {ordered.length === 0 ? (
-            <Empty
-              what="No zones."
-              how="Without a zone, this station cannot deliver: a booking asking for delivery has no fee to quote."
-            />
+            <Empty what={t('zonesEmptyWhat')} how={t('zonesEmptyHow')} />
           ) : (
             <ul className="space-y-3">
               {ordered.map((zone) => (
@@ -167,16 +172,16 @@ export default async function StationPage({
                       {zone.name}
                       {zone.feeCents === 0 && (
                         <span className="ml-2 label-cap !text-success-600 dark:!text-success-300">
-                          free
+                          {t('free')}
                         </span>
                       )}
                     </p>
                     <p className="mt-0.5 font-mono text-[11px] text-gray-600 tabular dark:text-gray-400">
                       {zone.radiusM !== null
-                        ? `within ${(zone.radiusM / 1000).toFixed(1)} km`
+                        ? t('within', { km: (zone.radiusM / 1000).toFixed(1) })
                         : zone.wards.length > 0
                           ? zone.wards.join(', ')
-                          : 'nothing defined — it will never match'}
+                          : t('nothingDefined')}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
@@ -191,7 +196,7 @@ export default async function StationPage({
                           type="submit"
                           className="label-cap !text-error-600 hover:underline dark:!text-error-300"
                         >
-                          Remove
+                          {t('remove')}
                         </button>
                       </ActionForm>
                     )}
@@ -208,18 +213,18 @@ export default async function StationPage({
             >
               <input type="hidden" name="stationId" value={station.id} />
               <div className="space-y-3">
-                <Field label="Zone name">
+                <Field label={t('zoneNameLabel')}>
                   <input
                     type="text"
                     name="name"
                     required
                     className={inputClass}
-                    placeholder="Within 3 km"
+                    placeholder={t('zoneNamePlaceholder')}
                   />
                 </Field>
                 <Field
-                  label="Radius (km)"
-                  hint="Needs the station's coordinates to work. Leave empty to list wards instead."
+                  label={t('radiusLabel')}
+                  hint={t('radiusHint')}
                 >
                   <input
                     type="number"
@@ -230,17 +235,17 @@ export default async function StationPage({
                     placeholder="2.5"
                   />
                 </Field>
-                <Field label="Or these wards" hint="Comma separated.">
+                <Field label={t('wardsLabel')} hint={t('wardsHint')}>
                   <input
                     type="text"
                     name="wards"
                     className={inputClass}
-                    placeholder="Bến Nghé, Bến Thành"
+                    placeholder={t('wardsPlaceholder')}
                   />
                 </Field>
                 <Field
-                  label="Fee (USD)"
-                  hint="Nothing means free — that is how “free if it is close” is expressed."
+                  label={t('feeLabel')}
+                  hint={t('feeHint')}
                 >
                   <input
                     type="number"
@@ -251,8 +256,8 @@ export default async function StationPage({
                     className={inputClass}
                   />
                 </Field>
-                <Submit tone="quiet" busy="Adding…">
-                  Add zone
+                <Submit tone="quiet" busy={t('addingZone')}>
+                  {t('addZone')}
                 </Submit>
               </div>
             </ActionForm>
@@ -261,21 +266,18 @@ export default async function StationPage({
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title="Machines here" className="lg:col-span-2" flush>
+        <Panel title={t('machinesTitle')} className="lg:col-span-2" flush>
           {live.length === 0 ? (
-            <Empty
-              what="No machines call this station home."
-              how="Set a machine's home station when you add it, or edit an existing one."
-            />
+            <Empty what={t('machinesEmptyWhat')} how={t('machinesEmptyHow')} />
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
                   <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                    <th className="px-5 py-2.5 font-normal">Plate</th>
-                    <th className="px-5 py-2.5 font-normal">Type</th>
-                    <th className="px-5 py-2.5 font-normal">State</th>
-                    <th className="px-5 py-2.5 font-normal">Last seen</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colPlate')}</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colType')}</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colState')}</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colLastSeen')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -310,7 +312,7 @@ export default async function StationPage({
         </Panel>
 
         {writes && (
-          <Panel title="Edit this station">
+          <Panel title={t('editTitle')}>
             <StationForm station={station} />
           </Panel>
         )}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import { Money } from '@/components/common/Money';
@@ -31,6 +32,7 @@ export default async function JobsPage({
   searchParams: Promise<{ status?: string }>;
 }) {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.jobs');
   const params = await searchParams;
 
   const [jobs, riders] = await Promise.all([
@@ -53,11 +55,11 @@ export default async function JobsPage({
   const closing = open.filter((job) => job.windowEnd < now);
 
   const TABS = [
-    { key: '', label: 'All' },
-    { key: 'unassigned', label: 'Nobody assigned' },
-    { key: 'assigned', label: 'Assigned' },
-    { key: 'en_route', label: 'On the way' },
-    { key: 'done', label: 'Done' },
+    { key: '', label: t('tabAll') },
+    { key: 'unassigned', label: t('tabUnassigned') },
+    { key: 'assigned', label: t('tabAssigned') },
+    { key: 'en_route', label: t('tabEnRoute') },
+    { key: 'done', label: t('tabDone') },
   ] as const;
 
   return (
@@ -65,12 +67,10 @@ export default async function JobsPage({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-            Delivery jobs
+            {t('heading')}
           </h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {principal.role === 'courier'
-              ? 'Only the jobs assigned to you — the query is scoped, so there is nothing else to see.'
-              : 'A delivery takes a machine to a customer; a collection brings one back.'}
+            {principal.role === 'courier' ? t('introCourier') : t('intro')}
           </p>
         </div>
         <nav className="flex flex-wrap gap-1.5">
@@ -95,30 +95,30 @@ export default async function JobsPage({
       </header>
 
       {principal.role !== 'courier' && (
-        <Panel title="The board">
+        <Panel title={t('boardTitle')}>
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
             <Readout
-              label="Nobody assigned"
+              label={t('unassignedLabel')}
               value={unassigned.length}
-              against={`of ${open.length} open jobs`}
+              against={t('unassignedAgainst', { count: open.length })}
               state={unassigned.length === 0 ? 'good' : 'breach'}
             />
             <Readout
-              label="Window already closed"
+              label={t('closedLabel')}
               value={closing.length}
-              against="the customer is waiting"
+              against={t('closedAgainst')}
               state={closing.length === 0 ? 'good' : 'breach'}
             />
             <Readout
-              label="Riders"
+              label={t('ridersLabel')}
               value={riders.length}
-              against={riders.length === 0 ? 'nobody to assign to' : 'available to assign'}
+              against={riders.length === 0 ? t('ridersNone') : t('ridersSome')}
               state={riders.length === 0 ? 'warn' : 'neutral'}
             />
             <Readout
-              label="Fees on open jobs"
+              label={t('feesLabel')}
               value={<Money cents={open.reduce((sum, job) => sum + job.feeCents, 0)} short />}
-              against="charged to the rentals"
+              against={t('feesAgainst')}
             />
           </div>
         </Panel>
@@ -128,14 +128,10 @@ export default async function JobsPage({
         {jobs.length === 0 ? (
           <Empty
             what={
-              principal.role === 'courier'
-                ? 'Nothing assigned to you.'
-                : 'No jobs match.'
+              principal.role === 'courier' ? t('emptyWhatCourier') : t('emptyWhat')
             }
             how={
-              principal.role === 'partner'
-                ? 'Partners do not see delivery jobs — these are the operator’s own riders.'
-                : 'A job is created when a booking asks for delivery, or for collection on return.'
+              principal.role === 'partner' ? t('emptyHowPartner') : t('emptyHow')
             }
           />
         ) : (
@@ -149,7 +145,7 @@ export default async function JobsPage({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <span className="label-cap-sm font-medium text-gray-900 dark:text-white">
-                          {job.kind === 'delivery' ? 'Deliver' : 'Collect'}
+                          {job.kind === 'delivery' ? t('deliver') : t('collect')}
                         </span>
                         <JobStatusChip status={job.status} />
                         <Link
@@ -162,18 +158,22 @@ export default async function JobsPage({
                       <p className="mt-1 text-theme-sm text-gray-900 dark:text-white">
                         {[job.address, job.ward, job.district, job.city]
                           .filter(Boolean)
-                          .join(', ') || 'No address on the job'}
+                          .join(', ') || t('noAddress')}
                       </p>
                       <p className="mt-0.5 text-theme-xs text-gray-600 dark:text-gray-400">
-                        {job.plate ?? job.vehicleTypeName} · {job.customerName}{' '}
-                        <a
-                          href={`tel:${job.customerPhone}`}
-                          className="font-mono text-brand-600 hover:underline dark:text-brand-300"
-                        >
-                          {job.customerPhone}
-                        </a>
-                        {' · from '}
-                        {job.stationName}
+                        {t.rich('who', {
+                          machine: job.plate ?? job.vehicleTypeName,
+                          customer: job.customerName,
+                          station: job.stationName,
+                          phone: () => (
+                            <a
+                              href={`tel:${job.customerPhone}`}
+                              className="font-mono text-brand-600 hover:underline dark:text-brand-300"
+                            >
+                              {job.customerPhone}
+                            </a>
+                          ),
+                        })}
                       </p>
                       <p className="mt-1 font-mono text-[11px] text-gray-500 tabular dark:text-gray-400">
                         <When at={job.windowStart} />–<When at={job.windowEnd} />
@@ -186,19 +186,25 @@ export default async function JobsPage({
                             }
                           >
                             {' · '}
-                            {gap.late ? `${gap.text} past the window` : `${gap.text} left`}
+                            {gap.late
+                              ? t('pastWindow', { text: gap.text })
+                              : t('left', { text: gap.text })}
                           </span>
                         )}
                         {job.completedAt && (
                           <>
-                            {' · done '}
-                            <When at={job.completedAt} />
+                            {' · '}
+                            {t.rich('doneAt', {
+                              when: () => <When at={job.completedAt!} />,
+                            })}
                           </>
                         )}
                         {job.feeCents > 0 && (
                           <>
-                            {' · fee '}
-                            <Money cents={job.feeCents} />
+                            {' · '}
+                            {t.rich('feeIs', {
+                              money: () => <Money cents={job.feeCents} />,
+                            })}
                           </>
                         )}
                         {job.courierName && ` · ${job.courierName}`}
@@ -215,19 +221,27 @@ export default async function JobsPage({
                         <ActionForm action={assignJob}>
                           <input type="hidden" name="jobId" value={job.id} />
                           <div className="flex items-end gap-2">
-                            <Field label="Assign to" className="w-40">
+                            <Field label={t('assignToLabel')} className="w-40">
                               <select name="membershipId" className={inputClass} required>
-                                <option value="">Choose a rider</option>
-                                {riders.map((rider) => (
-                                  <option key={rider.id} value={rider.id}>
-                                    {rider.displayName || `Rider #${rider.id}`}
-                                    {rider.openJobs > 0 && ` · ${rider.openJobs} open`}
-                                  </option>
-                                ))}
+                                <option value="">{t('chooseRider')}</option>
+                                {riders.map((rider) => {
+                                  const name =
+                                    rider.displayName || t('riderFallback', { id: rider.id });
+                                  return (
+                                    <option key={rider.id} value={rider.id}>
+                                      {rider.openJobs > 0
+                                        ? t('riderOptionOpen', {
+                                            name,
+                                            count: rider.openJobs,
+                                          })
+                                        : t('riderOptionIdle', { name })}
+                                    </option>
+                                  );
+                                })}
                               </select>
                             </Field>
-                            <Submit tone="quiet" busy="Assigning…">
-                              Assign
+                            <Submit tone="quiet" busy={t('assigning')}>
+                              {t('assign')}
                             </Submit>
                           </div>
                         </ActionForm>
@@ -239,25 +253,25 @@ export default async function JobsPage({
                             <ActionForm action={advanceJob}>
                               <input type="hidden" name="jobId" value={job.id} />
                               <input type="hidden" name="status" value="en_route" />
-                              <Submit tone="quiet" busy="Starting…">
-                                On the way
+                              <Submit tone="quiet" busy={t('starting')}>
+                                {t('onTheWay')}
                               </Submit>
                             </ActionForm>
                           )}
                           <ActionForm action={advanceJob}>
                             <input type="hidden" name="jobId" value={job.id} />
                             <input type="hidden" name="status" value="done" />
-                            <Submit busy="Closing…">Done</Submit>
+                            <Submit busy={t('closing')}>{t('done')}</Submit>
                           </ActionForm>
                           <ActionForm action={advanceJob}>
                             <input type="hidden" name="jobId" value={job.id} />
                             <input type="hidden" name="status" value="failed" />
                             <Submit
                               tone="danger"
-                              busy="Recording…"
-                              confirm="Mark this job as failed? The rental still stands — somebody will have to deal with it."
+                              busy={t('recording')}
+                              confirm={t('failConfirm')}
                             >
-                              Failed
+                              {t('failed')}
                             </Submit>
                           </ActionForm>
                         </div>

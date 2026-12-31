@@ -67,20 +67,34 @@ export async function entitled(feature: FeatureKey): Promise<boolean> {
   return has({ feature: FEATURES[feature] });
 }
 
-/** Which plan the operator is on, for the account screen to name. */
-export async function currentPlan(): Promise<{ slug: PlanSlug | null; name: string }> {
+/**
+ * Which plan the operator is on, for the account screen to name.
+ *
+ * A plan's `name` is the name it carries in the Clerk dashboard, so it is
+ * returned as written and not translated: the operator is reading the same word
+ * on their invoice. The three states that are *not* a plan have no name in
+ * Clerk to borrow, so they come back as `reason` and the screen words them in
+ * the reader's language rather than this module inventing an English sentence.
+ */
+export async function currentPlan(): Promise<{
+  slug: PlanSlug | null;
+  name: string | null;
+  reason: 'unbilled' | 'unknown' | 'free' | null;
+}> {
   if (!billingEnabled()) {
-    return { slug: null, name: 'Not charged on this deployment' };
+    return { slug: null, name: null, reason: 'unbilled' };
   }
 
   const { has } = await auth();
-  if (!has) return { slug: null, name: 'Unknown' };
+  if (!has) return { slug: null, name: null, reason: 'unknown' };
 
   // Richest first: a tenant on Fleet also satisfies the cheaper plans' checks.
   for (const plan of [...PLANS].reverse()) {
-    if (has({ plan: planCheck(plan.slug) })) return { slug: plan.slug, name: plan.name };
+    if (has({ plan: planCheck(plan.slug) })) {
+      return { slug: plan.slug, name: plan.name, reason: null };
+    }
   }
-  return { slug: null, name: 'Free' };
+  return { slug: null, name: null, reason: 'free' };
 }
 
 /** Every entitlement at once, so a screen resolves them in one pass. */

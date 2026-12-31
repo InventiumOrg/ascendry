@@ -1,6 +1,8 @@
+import { useTranslations } from 'next-intl';
+
 import { Empty, Panel } from '@/components/common/Panel';
 import { EnvelopeTrace, RowTrace } from '@/components/trace/EnvelopeTrace';
-import { FREE_METHOD, type FreeTrace } from '@/server/capacity';
+import { SAMPLE_HOUR, type FreeTrace } from '@/server/capacity';
 
 /**
  * The signature mark, at the top of a reading screen.
@@ -15,15 +17,18 @@ import { FREE_METHOD, type FreeTrace } from '@/server/capacity';
  * drawing a band where history is too thin to support one. A fleet sitting far
  * above its par is not a drawing error — it is the finding, and tuning the band
  * to make the chart look dramatic would be inventing a problem.
+ *
+ * The method sentence is `admin.trace.freeNote`, not `FREE_METHOD`: that
+ * constant is also the `method` field of the capacity API's JSON, which is a
+ * contract with whoever reads it rather than a string to translate.
  */
 export function FreeTracePanel({ traces, days }: { traces: FreeTrace[]; days: number }) {
+  const t = useTranslations('admin.trace');
+
   if (traces.length === 0) {
     return (
-      <Panel title="Machines free to rent">
-        <Empty
-          what="No stations to measure."
-          how="Add a station under Service, and this fills in as machines come and go."
-        />
+      <Panel title={t('freeTitle')}>
+        <Empty what={t('freeEmptyWhat')} how={t('freeEmptyHow')} />
       </Panel>
     );
   }
@@ -35,10 +40,7 @@ export function FreeTracePanel({ traces, days }: { traces: FreeTrace[]; days: nu
   const belowPar = lead.par !== null && latest < lead.par.min;
 
   return (
-    <Panel
-      title="Machines free to rent"
-      note={`${FREE_METHOD}, over the last ${days} days. The band is the trailing mean of rentals started, up to 1.5× it — the level this fleet has to hold to keep saying yes.`}
-    >
+    <Panel title={t('freeTitle')} note={t('freeNote', { hour: SAMPLE_HOUR, days })}>
       <div className="flex flex-wrap items-start gap-6">
         <div>
           <p className="label-cap">{lead.stationName}</p>
@@ -50,15 +52,17 @@ export function FreeTracePanel({ traces, days }: { traces: FreeTrace[]; days: nu
             {latest}
           </p>
           <p className="mt-1 text-theme-xs text-gray-600 dark:text-gray-400">
-            of {lead.fleet} machines
+            {t('ofFleet', { fleet: lead.fleet })}
             <br />
             {lead.par === null ? (
-              <span className="label-cap">no par set</span>
+              <span className="label-cap">{t('noPar')}</span>
             ) : (
-              <>
-                against a par of {lead.par.min}
-                {lead.par.max !== lead.par.min && `–${lead.par.max}`}
-              </>
+              t('againstPar', {
+                par:
+                  lead.par.max === lead.par.min
+                    ? `${lead.par.min}`
+                    : `${lead.par.min}–${lead.par.max}`,
+              })
             )}
           </p>
         </div>
@@ -70,10 +74,14 @@ export function FreeTracePanel({ traces, days }: { traces: FreeTrace[]; days: nu
             // More machines free than par is the healthy state, not a crossing.
             breachWhen="below"
             height={150}
-            breachLabel="below par"
-            title={`Machines free to rent at ${lead.stationName}, each day for ${days} days, against a par of ${
-              lead.par ? `${lead.par.min} to ${lead.par.max}` : 'nothing — no par set'
-            }. Latest reading ${latest} of ${lead.fleet} machines.`}
+            breachLabel={t('belowPar')}
+            title={t('freeAlt', {
+              station: lead.stationName,
+              days,
+              par: lead.par ? `${lead.par.min}–${lead.par.max}` : t('freeAltNoPar'),
+              latest,
+              fleet: lead.fleet,
+            })}
             className="w-full"
           />
         </div>
@@ -83,11 +91,11 @@ export function FreeTracePanel({ traces, days }: { traces: FreeTrace[]; days: nu
         <table className="mt-5 min-w-full tabular">
           <thead className="border-b border-gray-200 dark:border-gray-800">
             <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-              <th className="pb-2 font-normal">Station</th>
-              <th className="pb-2 text-right font-normal">Free</th>
-              <th className="pb-2 text-right font-normal">Fleet</th>
-              <th className="pb-2 text-right font-normal">Par</th>
-              <th className="pb-2 pl-4 font-normal">Last {days} days</th>
+              <th className="pb-2 font-normal">{t('colStation')}</th>
+              <th className="pb-2 text-right font-normal">{t('colFree')}</th>
+              <th className="pb-2 text-right font-normal">{t('colFleet')}</th>
+              <th className="pb-2 text-right font-normal">{t('colPar')}</th>
+              <th className="pb-2 pl-4 font-normal">{t('colLastDays', { days })}</th>
             </tr>
           </thead>
           <tbody>
@@ -122,7 +130,12 @@ export function FreeTracePanel({ traces, days }: { traces: FreeTrace[]; days: nu
                       points={trace.points}
                       par={trace.par ?? undefined}
                       breachWhen="below"
-                      title={`${trace.stationName}: ${now} free of ${trace.fleet}, ${days} days`}
+                      title={t('rowAlt', {
+                        station: trace.stationName,
+                        free: now,
+                        fleet: trace.fleet,
+                        days,
+                      })}
                     />
                   </td>
                 </tr>

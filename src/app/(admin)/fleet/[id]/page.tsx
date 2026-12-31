@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import { Money } from '@/components/common/Money';
@@ -40,6 +41,11 @@ export default async function VehiclePage({
   const vehicle = await getVehicle(principal, vehicleId);
   if (!vehicle) notFound();
 
+  const t = await getTranslations('admin.fleet');
+  const td = await getTranslations('admin.fleet.detail');
+  const tJobKind = await getTranslations('admin.fleet.jobKind');
+  const tPower = await getTranslations('admin.fleet.power');
+
   const now = new Date();
   const [trail, rentals, jobs] = await Promise.all([
     trailFor(principal, vehicleId, { since: new Date(now.getTime() - WEEK_MS), limit: 200 }),
@@ -65,8 +71,8 @@ export default async function VehiclePage({
     .reduce((sum, rental) => sum + rental.priceCents + rental.lateFeeCents, 0);
 
   const papers = [
-    { label: 'Registration', date: vehicle.registrationExpiresAt },
-    { label: 'Insurance', date: vehicle.insuranceExpiresAt },
+    { label: td('registrationLabel'), date: vehicle.registrationExpiresAt },
+    { label: td('insuranceLabel'), date: vehicle.insuranceExpiresAt },
   ];
 
   return (
@@ -75,7 +81,7 @@ export default async function VehiclePage({
         <div>
           <nav className="label-cap">
             <Link href="/fleet" className="hover:underline">
-              Vehicles
+              {t('heading')}
             </Link>
           </nav>
           <h1 className="mt-1 flex items-center gap-3 text-title-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -83,14 +89,32 @@ export default async function VehiclePage({
             <VehicleStatusChip status={vehicle.status} />
           </h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {vehicle.typeName} · {vehicle.power} · home at{' '}
-            <Link
-              href={`/stations/${vehicle.homeStationId}`}
-              className="text-brand-600 hover:underline dark:text-brand-300"
-            >
-              {vehicle.stationName}
-            </Link>
-            {vehicle.vin && <> · VIN {vehicle.vin}</>}
+            {vehicle.vin
+              ? td.rich('subtitleWithVin', {
+                  typeName: vehicle.typeName,
+                  power: tPower(vehicle.power),
+                  vin: vehicle.vin,
+                  station: () => (
+                    <Link
+                      href={`/stations/${vehicle.homeStationId}`}
+                      className="text-brand-600 hover:underline dark:text-brand-300"
+                    >
+                      {vehicle.stationName}
+                    </Link>
+                  ),
+                })
+              : td.rich('subtitleNoVin', {
+                  typeName: vehicle.typeName,
+                  power: tPower(vehicle.power),
+                  station: () => (
+                    <Link
+                      href={`/stations/${vehicle.homeStationId}`}
+                      className="text-brand-600 hover:underline dark:text-brand-300"
+                    >
+                      {vehicle.stationName}
+                    </Link>
+                  ),
+                })}
           </p>
         </div>
         {writes && (
@@ -99,17 +123,17 @@ export default async function VehiclePage({
               href={`/fleet/${vehicle.id}/edit`}
               className="label-cap-sm border border-gray-300 px-4 py-2.5 font-medium hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-white/5"
             >
-              Edit
+              {td('edit')}
             </Link>
             {vehicle.status !== 'retired' && (
               <ActionForm action={retire}>
                 <input type="hidden" name="vehicleId" value={vehicle.id} />
                 <Submit
                   tone="danger"
-                  busy="Retiring…"
-                  confirm={`Retire ${label}? Its history stays, but it will not be rentable again.`}
+                  busy={td('retiring')}
+                  confirm={td('retireConfirm', { name: label })}
                 >
-                  Retire
+                  {td('retire')}
                 </Submit>
               </ActionForm>
             )}
@@ -117,26 +141,26 @@ export default async function VehiclePage({
         )}
       </header>
 
-      <Panel title="Reading">
+      <Panel title={td('readingTitle')}>
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
           <Readout
-            label="Distance"
+            label={td('distanceLabel')}
             value={`${vehicle.odometerKm.toLocaleString('en-GB')} km`}
-            against="as last recorded at a counter"
+            against={td('distanceAgainst')}
           />
           <Readout
-            label={vehicle.power === 'electric' ? 'Charge' : 'Fuel'}
+            label={vehicle.power === 'electric' ? td('chargeLabel') : td('fuelLabel')}
             value={
               vehicle.power === 'electric'
                 ? vehicle.batteryPct === null
-                  ? 'unknown'
+                  ? td('unknown')
                   : `${vehicle.batteryPct}%`
-                : 'at the pump'
+                : td('atThePump')
             }
             against={
               vehicle.power === 'electric'
-                ? 'from the latest position reading'
-                : 'petrol is read at hand-out, not stored'
+                ? td('fromPositionReading')
+                : td('petrolReadNote')
             }
             state={
               vehicle.power === 'electric' &&
@@ -147,24 +171,26 @@ export default async function VehiclePage({
             }
           />
           <Readout
-            label="Rentals"
+            label={td('rentalsWord')}
             value={rentals.length}
-            against={`${rentals.filter((r) => r.status === 'returned').length} came back`}
+            against={td('cameBack', {
+              count: rentals.filter((r) => r.status === 'returned').length,
+            })}
           />
           <Readout
-            label="Earned"
+            label={td('earnedLabel')}
             value={<Money cents={earned} short />}
-            against="returned rentals, all time"
+            against={td('earnedAgainst')}
           />
           <Readout
-            label="Last seen"
+            label={td('lastSeenLabel')}
             value={
               <span className="text-theme-sm">
                 {describeReading(vehicle.positionSource, vehicle.positionAt, now)}
               </span>
             }
             against={
-              vehicle.tagId ? `tag ${vehicle.tagId}` : 'no tag fitted — positions are entered'
+              vehicle.tagId ? td('tagAgainst', { tagId: vehicle.tagId }) : td('noTagAgainst')
             }
             state={vehicle.positionAt === null ? 'warn' : 'neutral'}
           />
@@ -174,11 +200,11 @@ export default async function VehiclePage({
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <LocationPanel
-            title="Where it has been"
+            title={td('whereBeenTitle')}
             note={
               ordered.length === 0
-                ? 'No readings in the last seven days.'
-                : `${ordered.length} readings over seven days, oldest first. The dashed line is the order they arrived in, not the roads taken.`
+                ? td('noReadingsNote')
+                : td('readingsNote', { count: ordered.length })
             }
             pins={pins}
             unplaced={unplaced}
@@ -188,7 +214,7 @@ export default async function VehiclePage({
         </div>
 
         <div className="space-y-5">
-          <Panel title="Papers">
+          <Panel title={td('papersTitle')}>
             <ul className="space-y-3">
               {papers.map((paper) => {
                 const date = paper.date ? new Date(paper.date) : null;
@@ -200,7 +226,7 @@ export default async function VehiclePage({
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="label-cap">{paper.label}</span>
                       <span className="font-mono text-theme-xs tabular">
-                        {date ? <When at={date} mode="date" /> : <span className="text-gray-400">not recorded</span>}
+                        {date ? <When at={date} mode="date" /> : <span className="text-gray-400">{td('notRecorded')}</span>}
                       </span>
                     </div>
                     {days !== null && (
@@ -214,8 +240,8 @@ export default async function VehiclePage({
                         }`}
                       >
                         {days < 0
-                          ? `lapsed ${Math.abs(days)} d ago — it should not be on the road`
-                          : `${days} d left`}
+                          ? td('lapsedAgo', { days: Math.abs(days) })
+                          : td('daysLeft', { days })}
                       </p>
                     )}
                   </li>
@@ -225,16 +251,12 @@ export default async function VehiclePage({
           </Panel>
 
           <Panel
-            title="Workshop"
-            note={
-              openJobs.length > 0
-                ? 'An open job holds it off the road until every one is closed.'
-                : undefined
-            }
+            title={td('workshopTitle')}
+            note={openJobs.length > 0 ? td('openJobNote') : undefined}
           >
             {ownJobs.length === 0 ? (
               <p className="text-theme-sm text-gray-600 dark:text-gray-400">
-                No job has ever been opened on this machine.
+                {td('noJobEver')}
               </p>
             ) : (
               <ul className="space-y-2.5">
@@ -247,14 +269,19 @@ export default async function VehiclePage({
                           : 'text-gray-500 dark:text-gray-400'
                       }
                     >
-                      {job.kind}
+                      {tJobKind(job.kind)}
                     </span>{' '}
                     <span className="text-gray-600 dark:text-gray-400">{job.reason}</span>
                     <div className="font-mono text-[11px] text-gray-500 dark:text-gray-400">
                       {job.closedAt === null ? (
-                        <>open since <When at={job.openedAt} mode="date" /></>
+                        td.rich('openSince', {
+                          when: () => <When at={job.openedAt} mode="date" />,
+                        })
                       ) : (
-                        <>closed <When at={job.closedAt} mode="date" /> · <Money cents={job.costCents} /></>
+                        td.rich('closedDetail', {
+                          when: () => <When at={job.closedAt!} mode="date" />,
+                          cost: () => <Money cents={job.costCents} />,
+                        })
                       )}
                     </div>
                   </li>
@@ -266,34 +293,34 @@ export default async function VehiclePage({
               <ActionForm action={openJob} className="mt-4 border-t border-gray-200 pt-4 dark:border-gray-800">
                 <input type="hidden" name="vehicleId" value={vehicle.id} />
                 <div className="space-y-3">
-                  <Field label="Open a job">
+                  <Field label={td('openJobLabel')}>
                     <select name="kind" className={inputClass} defaultValue="service">
-                      <option value="service">Service</option>
-                      <option value="repair">Repair</option>
-                      <option value="tyres">Tyres</option>
-                      <option value="battery">Battery</option>
-                      <option value="inspection">Inspection</option>
+                      <option value="service">{tJobKind('service')}</option>
+                      <option value="repair">{tJobKind('repair')}</option>
+                      <option value="tyres">{tJobKind('tyres')}</option>
+                      <option value="battery">{tJobKind('battery')}</option>
+                      <option value="inspection">{tJobKind('inspection')}</option>
                     </select>
                   </Field>
-                  <Field label="What is wrong">
+                  <Field label={td('whatWrongLabel')}>
                     <input
                       type="text"
                       name="reason"
                       className={inputClass}
-                      placeholder="Front brake binding"
+                      placeholder={td('whatWrongPlaceholder')}
                     />
                   </Field>
                   <label className="flex items-start gap-2 text-theme-sm text-gray-700 dark:text-gray-300">
                     <input type="checkbox" name="startNow" className="mt-1" />
                     <span>
-                      Take it off the road now
+                      {td('takeOffRoadLabel')}
                       <span className="block text-theme-xs text-gray-500 dark:text-gray-400">
-                        Leave this unchecked to schedule the work without stopping rentals.
+                        {td('takeOffRoadHint')}
                       </span>
                     </span>
                   </label>
-                  <Submit tone="quiet" busy="Opening…">
-                    Open job
+                  <Submit tone="quiet" busy={td('opening')}>
+                    {td('openJobSubmit')}
                   </Submit>
                 </div>
               </ActionForm>
@@ -302,23 +329,20 @@ export default async function VehiclePage({
         </div>
       </div>
 
-      <Panel title="Rentals" flush>
+      <Panel title={td('rentalsTitle')} flush>
         {rentals.length === 0 ? (
-          <Empty
-            what="This machine has never been out."
-            how="It appears here from the moment a rental is confirmed against it."
-          />
+          <Empty what={td('neverOutWhat')} how={td('neverOutHow')} />
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full tabular">
               <thead className="border-b border-gray-200 dark:border-gray-800">
                 <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                  <th className="px-5 py-2.5 font-normal">Reference</th>
-                  <th className="px-5 py-2.5 font-normal">Customer</th>
-                  <th className="px-5 py-2.5 font-normal">Out</th>
-                  <th className="px-5 py-2.5 font-normal">Back</th>
-                  <th className="px-5 py-2.5 font-normal">State</th>
-                  <th className="px-5 py-2.5 text-right font-normal">Priced</th>
+                  <th className="px-5 py-2.5 font-normal">{td('colReference')}</th>
+                  <th className="px-5 py-2.5 font-normal">{td('colCustomer')}</th>
+                  <th className="px-5 py-2.5 font-normal">{td('colOut')}</th>
+                  <th className="px-5 py-2.5 font-normal">{td('colBack')}</th>
+                  <th className="px-5 py-2.5 font-normal">{td('colState')}</th>
+                  <th className="px-5 py-2.5 text-right font-normal">{td('colPriced')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -363,20 +387,20 @@ export default async function VehiclePage({
 
       {ordered.length > 0 && (
         <Panel
-          title="Position ledger"
-          note="Append-only. Every pin on every map in this product leads back to one of these rows."
+          title={td('positionLedgerTitle')}
+          note={td('positionLedgerNote')}
           flush
         >
           <div className="max-h-72 overflow-y-auto">
             <table className="min-w-full tabular">
               <thead className="sticky top-0 border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
                 <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                  <th className="px-5 py-2 font-normal">Recorded</th>
-                  <th className="px-5 py-2 font-normal">Source</th>
-                  <th className="px-5 py-2 text-right font-normal">Latitude</th>
-                  <th className="px-5 py-2 text-right font-normal">Longitude</th>
-                  <th className="px-5 py-2 text-right font-normal">Accuracy</th>
-                  <th className="px-5 py-2 text-right font-normal">Battery</th>
+                  <th className="px-5 py-2 font-normal">{td('colRecorded')}</th>
+                  <th className="px-5 py-2 font-normal">{td('colSource')}</th>
+                  <th className="px-5 py-2 text-right font-normal">{td('colLatitude')}</th>
+                  <th className="px-5 py-2 text-right font-normal">{td('colLongitude')}</th>
+                  <th className="px-5 py-2 text-right font-normal">{td('colAccuracy')}</th>
+                  <th className="px-5 py-2 text-right font-normal">{td('colBattery')}</th>
                 </tr>
               </thead>
               <tbody>

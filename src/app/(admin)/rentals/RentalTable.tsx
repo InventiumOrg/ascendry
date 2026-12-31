@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 import { Money } from '@/components/common/Money';
 import { Empty } from '@/components/common/Panel';
@@ -27,6 +28,8 @@ export function RentalTable({
   empty: { what: string; how: string };
   hide?: ('status' | 'clock')[];
 }) {
+  const t = useTranslations('admin.rentals.table');
+
   if (rentals.length === 0) return <Empty what={empty.what} how={empty.how} />;
 
   return (
@@ -34,16 +37,16 @@ export function RentalTable({
       <table className="min-w-full tabular">
         <thead className="border-b border-gray-200 dark:border-gray-800">
           <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-            <th className="px-5 py-2.5 font-normal">Reference</th>
-            <th className="px-5 py-2.5 font-normal">Customer</th>
-            <th className="px-5 py-2.5 font-normal">Machine</th>
-            <th className="px-5 py-2.5 font-normal">Station</th>
-            <th className="px-5 py-2.5 font-normal">From</th>
-            <th className="px-5 py-2.5 font-normal">Due</th>
-            {!hide.includes('clock') && <th className="px-5 py-2.5 font-normal">Clock</th>}
-            {!hide.includes('status') && <th className="px-5 py-2.5 font-normal">State</th>}
-            <th className="px-5 py-2.5 text-right font-normal">Priced</th>
-            <th className="px-5 py-2.5 text-right font-normal">Owing</th>
+            <th className="px-5 py-2.5 font-normal">{t('colReference')}</th>
+            <th className="px-5 py-2.5 font-normal">{t('colCustomer')}</th>
+            <th className="px-5 py-2.5 font-normal">{t('colMachine')}</th>
+            <th className="px-5 py-2.5 font-normal">{t('colStation')}</th>
+            <th className="px-5 py-2.5 font-normal">{t('colFrom')}</th>
+            <th className="px-5 py-2.5 font-normal">{t('colDue')}</th>
+            {!hide.includes('clock') && <th className="px-5 py-2.5 font-normal">{t('colClock')}</th>}
+            {!hide.includes('status') && <th className="px-5 py-2.5 font-normal">{t('colState')}</th>}
+            <th className="px-5 py-2.5 text-right font-normal">{t('colPriced')}</th>
+            <th className="px-5 py-2.5 text-right font-normal">{t('colOwing')}</th>
           </tr>
         </thead>
         <tbody>
@@ -73,15 +76,15 @@ export function RentalTable({
                     <FlowChip flow={rental.flow} />
                     {rental.pickup === 'delivery' && (
                       <span className="label-cap !text-orange-600 dark:!text-orange-300">
-                        delivery
+                        {t('delivery')}
                       </span>
                     )}
                     {rental.heldDocuments > 0 && (
                       <span
                         className="label-cap !text-orange-600 dark:!text-orange-300"
-                        title="A physical document is in a station drawer against this rental"
+                        title={t('heldTitle')}
                       >
-                        {rental.heldDocuments} held
+                        {t('held', { count: rental.heldDocuments })}
                       </span>
                     )}
                   </div>
@@ -93,7 +96,7 @@ export function RentalTable({
                   </div>
                   {rental.partnerName && (
                     <div className="text-[11px] text-gray-500 dark:text-gray-400">
-                      via {rental.partnerName}
+                      {t('viaPartner', { name: rental.partnerName })}
                     </div>
                   )}
                 </td>
@@ -110,7 +113,7 @@ export function RentalTable({
                       #{rental.vehicleId}
                     </Link>
                   ) : (
-                    <span className="text-gray-400 italic">not assigned</span>
+                    <span className="text-gray-400 italic">{t('notAssigned')}</span>
                   )}
                   <div className="text-[11px] text-gray-500 dark:text-gray-400">
                     {rental.vehicleTypeName}
@@ -129,7 +132,7 @@ export function RentalTable({
                   <td className="px-5 py-2.5">
                     {settled ? (
                       <span className="font-mono text-[11px] text-gray-500 dark:text-gray-400">
-                        back <When at={rental.returnedAt} mode="date" />
+                        {t.rich('backOn', { when: () => <When at={rental.returnedAt!} mode="date" /> })}
                       </span>
                     ) : (
                       <span
@@ -139,7 +142,7 @@ export function RentalTable({
                             : 'text-gray-600 dark:text-gray-400'
                         }`}
                       >
-                        {gap.late ? `${gap.text} late` : `${gap.text} to go`}
+                        {gap.late ? t('lateSuffix', { text: gap.text }) : t('toGoSuffix', { text: gap.text })}
                       </span>
                     )}
                   </td>
@@ -163,7 +166,7 @@ export function RentalTable({
                       <Money cents={owing} />
                     </span>
                   ) : (
-                    <span className="text-success-600 dark:text-success-300">settled</span>
+                    <span className="text-success-600 dark:text-success-300">{t('settled')}</span>
                   )}
                 </td>
               </tr>

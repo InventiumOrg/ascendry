@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import { saveStation } from '@/app/actions/fleet';
 import type { Station } from '@/server/stations';
@@ -12,54 +14,55 @@ import type { Station } from '@/server/stations';
  */
 export function StationForm({ station }: { station?: Station }) {
   const editing = station !== undefined;
+  const t = useTranslations('admin.stations.form');
 
   return (
     <ActionForm action={saveStation}>
       {editing && <input type="hidden" name="stationId" value={station.id} />}
 
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-        <Field label="Name" className="sm:col-span-2">
+        <Field label={t('nameLabel')} className="sm:col-span-2">
           <input
             type="text"
             name="name"
             required
             defaultValue={station?.name ?? ''}
             className={inputClass}
-            placeholder="District 1 counter"
+            placeholder={t('namePlaceholder')}
           />
         </Field>
 
-        <Field label="Street address" className="sm:col-span-2">
+        <Field label={t('addressLabel')} className="sm:col-span-2">
           <input
             type="text"
             name="address"
             defaultValue={station?.address ?? ''}
             className={inputClass}
-            placeholder="12 Nguyễn Huệ"
+            placeholder={t('addressPlaceholder')}
           />
         </Field>
 
-        <Field label="Ward">
+        <Field label={t('wardLabel')}>
           <input
             type="text"
             name="ward"
             defaultValue={station?.ward ?? ''}
             className={inputClass}
-            placeholder="Bến Nghé"
+            placeholder={t('wardPlaceholder')}
           />
         </Field>
 
-        <Field label="District">
+        <Field label={t('districtLabel')}>
           <input
             type="text"
             name="district"
             defaultValue={station?.district ?? ''}
             className={inputClass}
-            placeholder="District 1"
+            placeholder={t('districtPlaceholder')}
           />
         </Field>
 
-        <Field label="City">
+        <Field label={t('cityLabel')}>
           <input
             type="text"
             name="city"
@@ -68,7 +71,7 @@ export function StationForm({ station }: { station?: Station }) {
           />
         </Field>
 
-        <Field label="Country">
+        <Field label={t('countryLabel')}>
           <input
             type="text"
             name="country"
@@ -78,8 +81,8 @@ export function StationForm({ station }: { station?: Station }) {
         </Field>
 
         <Field
-          label="Latitude"
-          hint="Without a fix, radius zones cannot place an address and the map falls back to the ward."
+          label={t('latitudeLabel')}
+          hint={t('latitudeHint')}
         >
           <input
             type="number"
@@ -91,7 +94,7 @@ export function StationForm({ station }: { station?: Station }) {
           />
         </Field>
 
-        <Field label="Longitude">
+        <Field label={t('longitudeLabel')}>
           <input
             type="number"
             name="longitude"
@@ -102,7 +105,7 @@ export function StationForm({ station }: { station?: Station }) {
           />
         </Field>
 
-        <Field label="Parking slots" hint="How many machines this yard physically holds.">
+        <Field label={t('slotsLabel')} hint={t('slotsHint')}>
           <input
             type="number"
             name="capacity"
@@ -112,7 +115,7 @@ export function StationForm({ station }: { station?: Station }) {
           />
         </Field>
 
-        <Field label="Phone">
+        <Field label={t('phoneLabel')}>
           <input
             type="tel"
             name="phone"
@@ -121,7 +124,7 @@ export function StationForm({ station }: { station?: Station }) {
           />
         </Field>
 
-        <Field label="Opens">
+        <Field label={t('opensLabel')}>
           <input
             type="time"
             name="opensAt"
@@ -130,7 +133,7 @@ export function StationForm({ station }: { station?: Station }) {
           />
         </Field>
 
-        <Field label="Closes">
+        <Field label={t('closesLabel')}>
           <input
             type="time"
             name="closesAt"
@@ -141,7 +144,7 @@ export function StationForm({ station }: { station?: Station }) {
       </div>
 
       <div className="mt-5">
-        <Submit busy="Saving…">{editing ? 'Save station' : 'Add station'}</Submit>
+        <Submit busy={t('saving')}>{editing ? t('save') : t('add')}</Submit>
       </div>
     </ActionForm>
   );

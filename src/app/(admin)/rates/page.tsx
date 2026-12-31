@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import { Money } from '@/components/common/Money';
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
  */
 export default async function RatesPage() {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.rates');
   const [plans, types, stations] = await Promise.all([
     listRatePlans(principal),
     listVehicleTypes(principal),
@@ -49,38 +51,35 @@ export default async function RatesPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Rates</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
+          {t('heading')}
+        </h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
-          A quote takes the cheapest combination the card allows — a six-day
-          rental is offered the weekly price if that is less. A rate of nothing
-          means that duration is <strong>not offered</strong>, not that it is free.
+          {t.rich('intro', { b: (chunks) => <strong>{chunks}</strong> })}
         </p>
       </header>
 
       <div className="grid gap-5 lg:grid-cols-3">
         <Panel
-          title="The card"
-          note="Station rates beat tenant-wide ones; among equals, the latest start date in force wins."
+          title={t('cardTitle')}
+          note={t('cardNote')}
           className="lg:col-span-2"
           flush
         >
           {ordered.length === 0 ? (
-            <Empty
-              what="Nothing is priced."
-              how="Until a type has a rate, a booking for it cannot be quoted and will be refused with “nothing has priced this type”."
-            />
+            <Empty what={t('emptyWhat')} how={t('emptyHow')} />
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full tabular">
                 <thead className="border-b border-gray-200 dark:border-gray-800">
                   <tr className="text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">
-                    <th className="px-5 py-2.5 font-normal">Type</th>
-                    <th className="px-5 py-2.5 font-normal">Applies to</th>
-                    <th className="px-5 py-2.5 text-right font-normal">Hour</th>
-                    <th className="px-5 py-2.5 text-right font-normal">Day</th>
-                    <th className="px-5 py-2.5 text-right font-normal">Week</th>
-                    <th className="px-5 py-2.5 text-right font-normal">Late / h</th>
-                    <th className="px-5 py-2.5 font-normal">In force from</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colType')}</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colApplies')}</th>
+                    <th className="px-5 py-2.5 text-right font-normal">{t('colHour')}</th>
+                    <th className="px-5 py-2.5 text-right font-normal">{t('colDay')}</th>
+                    <th className="px-5 py-2.5 text-right font-normal">{t('colWeek')}</th>
+                    <th className="px-5 py-2.5 text-right font-normal">{t('colLate')}</th>
+                    <th className="px-5 py-2.5 font-normal">{t('colFrom')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -98,7 +97,7 @@ export default async function RatesPage() {
                         </td>
                         <td className="px-5 py-2.5 text-theme-xs text-gray-600 dark:text-gray-400">
                           {plan.stationName ?? (
-                            <span className="italic">every station</span>
+                            <span className="italic">{t('everyStation')}</span>
                           )}
                         </td>
                         {(
@@ -114,7 +113,7 @@ export default async function RatesPage() {
                             className="px-5 py-2.5 text-right font-mono text-theme-xs"
                           >
                             {cents === 0 ? (
-                              <span className="text-gray-400" title="Not offered">
+                              <span className="text-gray-400" title={t('notOffered')}>
                                 —
                               </span>
                             ) : (
@@ -126,7 +125,7 @@ export default async function RatesPage() {
                           <When at={plan.effectiveFrom} mode="date" />
                           {future && (
                             <span className="ml-1.5 label-cap !text-orange-600 dark:!text-orange-300">
-                              not yet
+                              {t('notYet')}
                             </span>
                           )}
                         </td>
@@ -141,14 +140,14 @@ export default async function RatesPage() {
 
         {prices && (
           <Panel
-            title="Add a rate"
-            note="Rates are added, never edited: a rental already quoted keeps the price it was given."
+            title={t('addTitle')}
+            note={t('addNote')}
           >
             <ActionForm action={saveRatePlan}>
               <div className="space-y-3.5">
-                <Field label="Type">
+                <Field label={t('typeLabel')}>
                   <select name="vehicleTypeId" required className={inputClass} defaultValue="">
-                    <option value="">Choose a type</option>
+                    <option value="">{t('chooseType')}</option>
                     {types.map((type) => (
                       <option key={type.id} value={type.id}>
                         {type.name}
@@ -157,11 +156,11 @@ export default async function RatesPage() {
                   </select>
                 </Field>
                 <Field
-                  label="Station"
-                  hint="Leave on every station for a tenant-wide rate."
+                  label={t('stationLabel')}
+                  hint={t('stationHint')}
                 >
                   <select name="stationId" className={inputClass} defaultValue="">
-                    <option value="">Every station</option>
+                    <option value="">{t('everyStationOption')}</option>
                     {stations.map((station) => (
                       <option key={station.id} value={station.id}>
                         {station.name}
@@ -169,7 +168,7 @@ export default async function RatesPage() {
                     ))}
                   </select>
                 </Field>
-                <Field label="Per hour (USD)" hint="Leave at zero if hourly is not offered.">
+                <Field label={t('hourlyLabel')} hint={t('hourlyHint')}>
                   <input
                     type="number"
                     name="hourlyUsd"
@@ -179,7 +178,7 @@ export default async function RatesPage() {
                     className={inputClass}
                   />
                 </Field>
-                <Field label="Per day (USD)">
+                <Field label={t('dailyLabel')}>
                   <input
                     type="number"
                     name="dailyUsd"
@@ -189,7 +188,7 @@ export default async function RatesPage() {
                     className={inputClass}
                   />
                 </Field>
-                <Field label="Per week (USD)">
+                <Field label={t('weeklyLabel')}>
                   <input
                     type="number"
                     name="weeklyUsd"
@@ -200,8 +199,8 @@ export default async function RatesPage() {
                   />
                 </Field>
                 <Field
-                  label="Late fee per hour (USD)"
-                  hint="Capped at one day's rate for each whole day late, so a forgotten machine does not accrue forever."
+                  label={t('lateLabel')}
+                  hint={t('lateHint')}
                 >
                   <input
                     type="number"
@@ -212,7 +211,7 @@ export default async function RatesPage() {
                     className={inputClass}
                   />
                 </Field>
-                <Submit busy="Adding…">Add rate</Submit>
+                <Submit busy={t('adding')}>{t('addSubmit')}</Submit>
               </div>
             </ActionForm>
           </Panel>

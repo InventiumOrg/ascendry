@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import { Panel } from '@/components/common/Panel';
@@ -23,48 +24,50 @@ export function VehicleForm({
   stations: Station[];
 }) {
   const editing = vehicle !== undefined;
+  const t = useTranslations('admin.fleet.form');
+  const tPower = useTranslations('admin.fleet.power');
 
   return (
     <Panel
-      title={editing ? 'Edit this machine' : 'Add a machine'}
-      note={
-        editing
-          ? 'Changing the home station changes which staff can see it, and which station’s rates price it.'
-          : 'A machine needs a type and a home station. Everything else can be filled in later.'
-      }
+      title={editing ? t('editTitle') : t('addTitle')}
+      note={editing ? t('editNote') : t('addNote')}
     >
       <ActionForm action={saveVehicle}>
         {editing && <input type="hidden" name="vehicleId" value={vehicle.id} />}
 
         <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-          <Field
-            label="Type"
-            hint="Decides the licence required and the deposit taken."
-          >
+          <Field label={t('typeLabel')} hint={t('typeHint')}>
             <select
               name="typeId"
               required={!editing}
               defaultValue={vehicle?.typeId ?? ''}
               className={inputClass}
             >
-              <option value="">Choose a type</option>
+              <option value="">{t('chooseType')}</option>
               {types.map((type) => (
                 <option key={type.id} value={type.id}>
-                  {type.name} · {type.power}
-                  {type.licenceRequired ? ` · licence ${type.licenceClass || 'required'}` : ''}
+                  {!type.licenceRequired
+                    ? t('typeOptionNone', { name: type.name, power: tPower(type.power) })
+                    : type.licenceClass
+                      ? t('typeOptionClass', {
+                          name: type.name,
+                          power: tPower(type.power),
+                          licenceClass: type.licenceClass,
+                        })
+                      : t('typeOptionRequired', { name: type.name, power: tPower(type.power) })}
                 </option>
               ))}
             </select>
           </Field>
 
-          <Field label="Home station">
+          <Field label={t('homeStationLabel')}>
             <select
               name="homeStationId"
               required={!editing}
               defaultValue={vehicle?.homeStationId ?? ''}
               className={inputClass}
             >
-              <option value="">Choose a station</option>
+              <option value="">{t('chooseStation')}</option>
               {stations.map((station) => (
                 <option key={station.id} value={station.id}>
                   {station.name}
@@ -73,10 +76,7 @@ export function VehicleForm({
             </select>
           </Field>
 
-          <Field
-            label="Plate"
-            hint="Leave empty for a machine that does not carry one. Empty is not a plate, and two of them are not the same plate."
-          >
+          <Field label={t('plateLabel')} hint={t('plateHint')}>
             <input
               type="text"
               name="plate"
@@ -86,7 +86,7 @@ export function VehicleForm({
             />
           </Field>
 
-          <Field label="VIN or frame number">
+          <Field label={t('vinLabel')}>
             <input
               type="text"
               name="vin"
@@ -95,7 +95,7 @@ export function VehicleForm({
             />
           </Field>
 
-          <Field label="Distance now (km)">
+          <Field label={t('odometerLabel')}>
             <input
               type="number"
               name="odometerKm"
@@ -105,10 +105,7 @@ export function VehicleForm({
             />
           </Field>
 
-          <Field
-            label="Magnet tag id"
-            hint="The id the tag reports. Without one, positions have to be entered by staff."
-          >
+          <Field label={t('tagLabel')} hint={t('tagHint')}>
             <input
               type="text"
               name="tagId"
@@ -117,7 +114,7 @@ export function VehicleForm({
             />
           </Field>
 
-          <Field label="Registration expires">
+          <Field label={t('registrationLabel')}>
             <input
               type="date"
               name="registrationExpiresAt"
@@ -126,7 +123,7 @@ export function VehicleForm({
             />
           </Field>
 
-          <Field label="Insurance expires">
+          <Field label={t('insuranceLabel')}>
             <input
               type="date"
               name="insuranceExpiresAt"
@@ -135,24 +132,24 @@ export function VehicleForm({
             />
           </Field>
 
-          <Field label="Note" className="sm:col-span-2">
+          <Field label={t('noteLabel')} className="sm:col-span-2">
             <textarea
               name="note"
               rows={2}
               defaultValue={vehicle?.note ?? ''}
               className={inputClass}
-              placeholder="Scratch on the left panel, recorded before it went out"
+              placeholder={t('notePlaceholder')}
             />
           </Field>
         </div>
 
         <div className="mt-5 flex items-center gap-3">
-          <Submit busy="Saving…">{editing ? 'Save' : 'Add machine'}</Submit>
+          <Submit busy={t('saving')}>{editing ? t('save') : t('addSubmit')}</Submit>
           <Link
             href={editing ? `/fleet/${vehicle.id}` : '/fleet'}
             className="label-cap-sm px-2 py-2.5 text-gray-600 hover:underline dark:text-gray-400"
           >
-            Cancel
+            {t('cancel')}
           </Link>
         </div>
       </ActionForm>

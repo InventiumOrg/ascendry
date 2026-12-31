@@ -1,7 +1,8 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useTenant } from '@/context/TenantContext';
-import { ROLE_LABEL } from '@/lib/roles';
 
 /**
  * Whose data is on screen, and what this person is in it.
@@ -20,6 +21,7 @@ import { ROLE_LABEL } from '@/lib/roles';
  */
 export default function TenantBadge() {
   const tenant = useTenant();
+  const t = useTranslations('admin.roles.label');
   if (!tenant) return null;
 
   return (
@@ -34,7 +36,7 @@ export default function TenantBadge() {
       </span>
       {/* The role is dropped on a narrow screen, where the name has to win. */}
       <span className="hidden truncate text-xs leading-tight text-gray-500 dark:text-gray-400 lg:block">
-        {ROLE_LABEL[tenant.role]}
+        {t(tenant.role)}
       </span>
     </div>
   );
