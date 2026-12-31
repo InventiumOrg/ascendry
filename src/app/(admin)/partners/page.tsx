@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { ActionForm, Field, Submit, inputClass } from '@/components/common/ActionForm';
 import { Money } from '@/components/common/Money';
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
  */
 export default async function PartnersPage() {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.partners');
+  const tKind = await getTranslations('admin.partners.kind');
   const [partners, stations] = await Promise.all([
     listPartners(principal),
     listStations(principal),
@@ -39,44 +42,46 @@ export default async function PartnersPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">Partners</h1>
+        <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
+          {t('heading')}
+        </h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
-          A partner sees availability at the stations you link them to, and can
-          place a rental for a guest. They see their own referrals and nothing
-          else — not your fleet, not your money, not another partner&rsquo;s
-          bookings.
+          {t('intro')}
         </p>
       </header>
 
-      <Panel title="The channel">
+      <Panel title={t('channelTitle')}>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
           <Readout
-            label="Partners"
+            label={t('partnersLabel')}
             value={partners.length}
-            against={`${partners.filter((p) => p.stationIds.length > 0).length} linked to a station`}
+            against={t('partnersAgainst', {
+              count: partners.filter((p) => p.stationIds.length > 0).length,
+            })}
           />
-          <Readout label="Rentals referred" value={referrals} against="all time" />
           <Readout
-            label="Commission earned"
+            label={t('referralsLabel')}
+            value={referrals}
+            against={t('referralsAgainst')}
+          />
+          <Readout
+            label={t('commissionEarnedLabel')}
             value={<Money cents={commission} short />}
-            against="on revenue, never on deposits"
+            against={t('commissionEarnedAgainst')}
           />
           <Readout
-            label="Unlinked"
+            label={t('unlinkedLabel')}
             value={partners.filter((p) => p.stationIds.length === 0).length}
-            against="these can see nothing at all"
+            against={t('unlinkedAgainst')}
             state={partners.every((p) => p.stationIds.length > 0) ? 'good' : 'warn'}
           />
         </div>
       </Panel>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title="Who they are" className="lg:col-span-2" flush>
+        <Panel title={t('listTitle')} className="lg:col-span-2" flush>
           {partners.length === 0 ? (
-            <Empty
-              what="No partners."
-              how="Add a hotel or homestay, link it to the stations it should draw from, and give somebody there the partner role under People."
-            />
+            <Empty what={t('emptyWhat')} how={t('emptyHow')} />
           ) : (
             <ul className="divide-y divide-gray-100 dark:divide-gray-800/60">
               {partners.map((partner) => (
@@ -85,7 +90,7 @@ export default async function PartnersPage() {
                     <div className="min-w-0">
                       <p className="text-theme-sm font-medium text-gray-900 dark:text-white">
                         {partner.name}
-                        <span className="ml-2 label-cap">{partner.kind}</span>
+                        <span className="ml-2 label-cap">{tKind(partner.kind)}</span>
                       </p>
                       <p className="mt-0.5 text-theme-xs text-gray-600 dark:text-gray-400">
                         {partner.contactName && `${partner.contactName} · `}
@@ -101,22 +106,24 @@ export default async function PartnersPage() {
                       </p>
                       <p className="mt-1 text-theme-xs text-gray-600 dark:text-gray-400">
                         {partner.stationNames.length > 0 ? (
-                          <>Draws from {partner.stationNames.join(', ')}</>
+                          t('drawsFrom', { stations: partner.stationNames.join(', ') })
                         ) : (
                           <span className="text-orange-600 dark:text-orange-300">
-                            Linked to no station — they can see nothing
+                            {t('noStation')}
                           </span>
                         )}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="label-cap">Commission</div>
+                      <div className="label-cap">{t('commission')}</div>
                       <div className="mt-0.5 font-mono text-theme-sm font-semibold tabular text-gray-900 dark:text-white">
                         {(partner.commissionBps / 100).toFixed(2)}%
                       </div>
                       <div className="mt-0.5 font-mono text-[11px] text-gray-500 tabular dark:text-gray-400">
-                        {partner.referrals} referred ·{' '}
-                        <Money cents={partner.commissionCents} /> earned
+                        {t.rich('earnedLine', {
+                          count: partner.referrals,
+                          money: () => <Money cents={partner.commissionCents} />,
+                        })}
                       </div>
                     </div>
                   </div>
@@ -124,12 +131,12 @@ export default async function PartnersPage() {
                   {writes && (
                     <details className="mt-3">
                       <summary className="label-cap cursor-pointer select-none hover:underline">
-                        Edit
+                        {t('edit')}
                       </summary>
                       <ActionForm action={savePartner} className="mt-3">
                         <input type="hidden" name="partnerId" value={partner.id} />
                         <div className="grid gap-x-5 gap-y-3.5 sm:grid-cols-2">
-                          <Field label="Name">
+                          <Field label={t('nameLabel')}>
                             <input
                               type="text"
                               name="name"
@@ -138,17 +145,17 @@ export default async function PartnersPage() {
                               className={inputClass}
                             />
                           </Field>
-                          <Field label="Kind">
+                          <Field label={t('kindLabel')}>
                             <select
                               name="kind"
                               defaultValue={partner.kind}
                               className={inputClass}
                             >
-                              <option value="hotel">Hotel</option>
-                              <option value="homestay">Homestay</option>
+                              <option value="hotel">{tKind('hotel')}</option>
+                              <option value="homestay">{tKind('homestay')}</option>
                             </select>
                           </Field>
-                          <Field label="Contact">
+                          <Field label={t('contactLabel')}>
                             <input
                               type="text"
                               name="contactName"
@@ -156,7 +163,7 @@ export default async function PartnersPage() {
                               className={inputClass}
                             />
                           </Field>
-                          <Field label="Phone">
+                          <Field label={t('phoneLabel')}>
                             <input
                               type="tel"
                               name="phone"
@@ -164,7 +171,7 @@ export default async function PartnersPage() {
                               className={inputClass}
                             />
                           </Field>
-                          <Field label="Email">
+                          <Field label={t('emailLabel')}>
                             <input
                               type="email"
                               name="email"
@@ -172,7 +179,7 @@ export default async function PartnersPage() {
                               className={inputClass}
                             />
                           </Field>
-                          <Field label="Commission (%)">
+                          <Field label={t('commissionPctLabel')}>
                             <input
                               type="number"
                               name="commissionPct"
@@ -183,7 +190,7 @@ export default async function PartnersPage() {
                               className={inputClass}
                             />
                           </Field>
-                          <Field label="Address" className="sm:col-span-2">
+                          <Field label={t('addressLabel')} className="sm:col-span-2">
                             <input
                               type="text"
                               name="address"
@@ -192,7 +199,7 @@ export default async function PartnersPage() {
                             />
                           </Field>
                           <fieldset className="sm:col-span-2">
-                            <legend className="label-cap">Stations they draw from</legend>
+                            <legend className="label-cap">{t('stationsLegend')}</legend>
                             <div className="mt-1.5 space-y-1">
                               {stations.map((station) => (
                                 <label
@@ -212,7 +219,7 @@ export default async function PartnersPage() {
                           </fieldset>
                         </div>
                         <div className="mt-4">
-                          <Submit busy="Saving…">Save</Submit>
+                          <Submit busy={t('saving')}>{t('save')}</Submit>
                         </div>
                       </ActionForm>
                     </details>
@@ -225,41 +232,41 @@ export default async function PartnersPage() {
 
         {writes && (
           <Panel
-            title="Add a partner"
-            note="Give somebody there the partner role under People so they can sign in."
+            title={t('addTitle')}
+            note={t('addNote')}
           >
             <ActionForm action={savePartner}>
               <div className="space-y-3.5">
-                <Field label="Name">
+                <Field label={t('nameLabel')}>
                   <input
                     type="text"
                     name="name"
                     required
                     className={inputClass}
-                    placeholder="Hotel Continental"
+                    placeholder={t('namePlaceholder')}
                   />
                 </Field>
-                <Field label="Kind">
+                <Field label={t('kindLabel')}>
                   <select name="kind" className={inputClass} defaultValue="hotel">
-                    <option value="hotel">Hotel</option>
-                    <option value="homestay">Homestay</option>
+                    <option value="hotel">{tKind('hotel')}</option>
+                    <option value="homestay">{tKind('homestay')}</option>
                   </select>
                 </Field>
-                <Field label="Contact">
+                <Field label={t('contactLabel')}>
                   <input type="text" name="contactName" className={inputClass} />
                 </Field>
-                <Field label="Phone">
+                <Field label={t('phoneLabel')}>
                   <input type="tel" name="phone" className={inputClass} />
                 </Field>
-                <Field label="Email">
+                <Field label={t('emailLabel')}>
                   <input type="email" name="email" className={inputClass} />
                 </Field>
-                <Field label="Address">
+                <Field label={t('addressLabel')}>
                   <input type="text" name="address" className={inputClass} />
                 </Field>
                 <Field
-                  label="Commission (%)"
-                  hint="Earned on rental revenue only. Deposits are the guest's money."
+                  label={t('commissionPctLabel')}
+                  hint={t('commissionPctHint')}
                 >
                   <input
                     type="number"
@@ -272,14 +279,16 @@ export default async function PartnersPage() {
                   />
                 </Field>
                 <fieldset>
-                  <legend className="label-cap">Stations they draw from</legend>
+                  <legend className="label-cap">{t('stationsLegend')}</legend>
                   {stations.length === 0 ? (
                     <p className="mt-1.5 text-theme-xs text-gray-500 dark:text-gray-400">
-                      No stations yet.{' '}
-                      <Link href="/stations" className="text-brand-600 hover:underline">
-                        Add one
-                      </Link>{' '}
-                      first, or they will see nothing.
+                      {t.rich('noStationsYet', {
+                        add: (chunks) => (
+                          <Link href="/stations" className="text-brand-600 hover:underline">
+                            {chunks}
+                          </Link>
+                        ),
+                      })}
                     </p>
                   ) : (
                     <div className="mt-1.5 space-y-1">
@@ -295,7 +304,7 @@ export default async function PartnersPage() {
                     </div>
                   )}
                 </fieldset>
-                <Submit busy="Adding…">Add partner</Submit>
+                <Submit busy={t('adding')}>{t('addSubmit')}</Submit>
               </div>
             </ActionForm>
           </Panel>
