@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { Empty, Panel, Readout } from '@/components/common/Panel';
 import { requireScreenPrincipal } from '@/lib/data-server';
@@ -24,24 +25,14 @@ export const metadata: Metadata = {
   description: 'What this business is paying for, and what that allows.',
 };
 
-const FEATURE_WORD: Record<keyof typeof FEATURES, { label: string; note: string }> = {
-  partnerChannel: {
-    label: 'Partner channel',
-    note: 'Hotels and homestays can see availability and book for a guest.',
-  },
-  capacityPlanning: {
-    label: 'Capacity planning',
-    note: 'Demand forecasting, rebalancing worklists and downtime horizons.',
-  },
-  positionIngest: {
-    label: 'Magnet-tag ingest',
-    note: 'Tags report positions to the ledger instead of staff entering them.',
-  },
-  documentStorage: {
-    label: 'Document storage',
-    note: 'Encrypted ID and licence uploads for the pre-paid online flow.',
-  },
-};
+// The order the entitlements read in. Their names, one-line notes and usage
+// sentences are `admin.subscription.feature*`, keyed by the same feature key.
+const FEATURE_ORDER = [
+  'partnerChannel',
+  'capacityPlanning',
+  'positionIngest',
+  'documentStorage',
+] as const satisfies readonly (keyof typeof FEATURES)[];
 
 /**
  * What this business is on, and what it is using.
@@ -53,6 +44,7 @@ const FEATURE_WORD: Record<keyof typeof FEATURES, { label: string; note: string 
  */
 export default async function SubscriptionPage() {
   const principal = await requireScreenPrincipal();
+  const t = await getTranslations('admin.subscription');
   const [plan, allowed, stations, vehicles, partners, members] = await Promise.all([
     currentPlan(),
     entitlements(),
@@ -70,55 +62,70 @@ export default async function SubscriptionPage() {
     <div className="space-y-5">
       <header>
         <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-          Subscription
+          {t('heading')}
         </h1>
         <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
-          Billing is handled by Clerk. Ascendry keeps no subscription table of its
-          own — your plan is read from your session, so there is only ever one
-          answer to what you are paying for.
+          {t('intro')}
         </p>
       </header>
 
       {!billingEnabled() && (
-        <Panel title="Not charged on this deployment">
+        <Panel title={t('notChargedTitle')}>
           <p className="max-w-prose text-theme-sm text-gray-700 dark:text-gray-300">
-            Billing is switched off here, so every feature is available and
-            nothing is billed. This is the state a development instance and a
-            self-hosted deployment are both in.
+            {t('notChargedBody')}
           </p>
           <p className="mt-2 max-w-prose text-theme-xs text-gray-600 dark:text-gray-400">
-            Turning it on is deliberate: set{' '}
-            <code className="font-mono">NEXT_PUBLIC_CLERK_BILLING_ENABLED=true</code> and
-            enable Billing on the Clerk instance. Until both are true, the gate
-            below stays open — a deployment with billing half-configured locks
-            operators out of their own fleet, which is worse than not charging.
+            {t.rich('notChargedHow', {
+              code: () => (
+                <code className="font-mono">NEXT_PUBLIC_CLERK_BILLING_ENABLED=true</code>
+              ),
+            })}
           </p>
         </Panel>
       )}
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title="This business" className="lg:col-span-2">
+        <Panel title={t('businessTitle')} className="lg:col-span-2">
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
             <Readout
-              label="Plan"
-              value={<span className="text-theme-xl">{plan.name}</span>}
-              against={plan.slug ? `slug ${plan.slug}` : 'nothing to pay'}
+              label={t('planLabel')}
+              value={
+                <span className="text-theme-xl">
+                  {plan.name ??
+                    t(
+                      plan.reason === 'unbilled'
+                        ? 'planUnbilled'
+                        : plan.reason === 'unknown'
+                          ? 'planUnknown'
+                          : 'planFree',
+                    )}
+                </span>
+              }
+              against={
+                plan.slug ? t('planSlug', { slug: plan.slug }) : t('nothingToPay')
+              }
             />
-            <Readout label="Stations" value={stations.length} against="in this business" />
             <Readout
-              label="Machines"
+              label={t('stationsLabel')}
+              value={stations.length}
+              against={t('stationsAgainst')}
+            />
+            <Readout
+              label={t('machinesLabel')}
               value={live.length}
-              against={`${tagged} with a tag fitted`}
+              against={t('machinesAgainst', { count: tagged })}
             />
             <Readout
-              label="People"
+              label={t('peopleLabel')}
               value={members.length}
-              against={`${members.filter((m) => m.role === 'admin').length} admin`}
+              against={t('peopleAgainst', {
+                count: members.filter((m) => m.role === 'admin').length,
+              })}
             />
           </div>
         </Panel>
 
-        <Panel title="The plans" note="Defined in Clerk, not here.">
+        <Panel title={t('plansTitle')} note={t('plansNote')}>
           <ul className="space-y-3">
             {PLANS.map((option) => (
               <li
@@ -135,12 +142,12 @@ export default async function SubscriptionPage() {
                   </span>
                   {plan.slug === option.slug && (
                     <span className="label-cap !text-brand-600 dark:!text-brand-300">
-                      current
+                      {t('current')}
                     </span>
                   )}
                 </div>
                 <p className="mt-1 text-theme-xs text-gray-600 dark:text-gray-400">
-                  {option.note}
+                  {t(`planNote.${option.slug}`)}
                 </p>
               </li>
             ))}
@@ -149,20 +156,23 @@ export default async function SubscriptionPage() {
       </div>
 
       <Panel
-        title="What your plan allows"
-        note="Gated by feature rather than by plan, so re-packaging the plans is a dashboard change and not a deployment."
+        title={t('featuresTitle')}
+        note={t('featuresNote')}
       >
         <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-          {(Object.keys(FEATURE_WORD) as (keyof typeof FEATURES)[]).map((key) => {
+          {FEATURE_ORDER.map((key) => {
             const on = allowed[key];
             const usage =
               key === 'partnerChannel'
-                ? `${partners.length} ${partners.length === 1 ? 'partner' : 'partners'} set up`
+                ? t('featureUsage.partnerChannel', { count: partners.length })
                 : key === 'positionIngest'
-                  ? `${tagged} of ${live.length} machines have a tag`
+                  ? t('featureUsage.positionIngest', {
+                      tagged,
+                      total: live.length,
+                    })
                   : key === 'capacityPlanning'
-                    ? `${stations.length} ${stations.length === 1 ? 'station' : 'stations'} to plan for`
-                    : 'uploads in the pre-paid flow';
+                    ? t('featureUsage.capacityPlanning', { count: stations.length })
+                    : t('featureUsage.documentStorage');
 
             return (
               <li key={key} className="flex items-start gap-3">
@@ -174,7 +184,7 @@ export default async function SubscriptionPage() {
                 />
                 <div>
                   <p className="text-theme-sm font-medium text-gray-900 dark:text-white">
-                    {FEATURE_WORD[key].label}
+                    {t(`feature.${key}`)}
                     <span
                       className={`ml-2 label-cap ${
                         on
@@ -182,11 +192,11 @@ export default async function SubscriptionPage() {
                           : '!text-gray-500 dark:!text-gray-400'
                       }`}
                     >
-                      {on ? 'included' : 'not on this plan'}
+                      {on ? t('included') : t('notOnPlan')}
                     </span>
                   </p>
                   <p className="mt-0.5 text-theme-xs text-gray-600 dark:text-gray-400">
-                    {FEATURE_WORD[key].note}
+                    {t(`featureNote.${key}`)}
                   </p>
                   <p className="mt-0.5 font-mono text-[11px] text-gray-500 tabular dark:text-gray-400">
                     {usage}
@@ -200,13 +210,13 @@ export default async function SubscriptionPage() {
 
       {admin ? (
         <Panel
-          title="Change plan"
-          note="Clerk's own checkout. Cards are handled there; Ascendry never sees one."
+          title={t('changeTitle')}
+          note={t('changeNote')}
         >
           <Suspense
             fallback={
               <p className="text-theme-sm text-gray-600 dark:text-gray-400">
-                Loading the plans…
+                {t('loadingPlans')}
               </p>
             }
           >
@@ -215,20 +225,21 @@ export default async function SubscriptionPage() {
         </Panel>
       ) : (
         <Panel>
-          <Empty
-            what="Only an admin changes the plan."
-            how="Ask whoever owns this business to open this page."
-          />
+          <Empty what={t('adminOnlyWhat')} how={t('adminOnlyHow')} />
         </Panel>
       )}
 
       <p className="text-theme-xs text-gray-500 dark:text-gray-400">
-        Renter payments are a different thing entirely and are not billed here —
-        see{' '}
-        <Link href="/rentals" className="text-brand-600 hover:underline dark:text-brand-300">
-          a rental
-        </Link>{' '}
-        for the money a customer owes you.
+        {t.rich('renterNote', {
+          rental: (chunks) => (
+            <Link
+              href="/rentals"
+              className="text-brand-600 hover:underline dark:text-brand-300"
+            >
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
     </div>
   );

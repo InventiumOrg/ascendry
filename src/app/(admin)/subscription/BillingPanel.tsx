@@ -1,6 +1,7 @@
 'use client';
 
 import { PricingTable } from '@clerk/nextjs';
+import { useTranslations } from 'next-intl';
 
 import { billingEnabled } from '@/lib/plans';
 
@@ -24,17 +25,16 @@ import { billingEnabled } from '@/lib/plans';
  * persuading.
  */
 export default function BillingPanel() {
+  const t = useTranslations('admin.subscription.billing');
+
   if (!billingEnabled()) {
     return (
       <div className="space-y-2">
         <p className="text-theme-sm text-gray-700 dark:text-gray-300">
-          There are no plans to show: this deployment is not set up to charge.
+          {t('noPlans')}
         </p>
         <p className="max-w-prose text-theme-xs text-gray-600 dark:text-gray-400">
-          Clerk&rsquo;s pricing table is deliberately not mounted here. Rendered
-          against an instance with Billing disabled it either throws or renders
-          nothing, and an empty panel would suggest you have no plans available
-          rather than that nobody has turned billing on.
+          {t('noPlansWhy')}
         </p>
       </div>
     );

@@ -54,23 +54,10 @@ export function isRole(value: unknown): value is Role {
   return typeof value === 'string' && (ROLES as readonly string[]).includes(value);
 }
 
-/** How a role reads on screen. */
-export const ROLE_LABEL: Record<Role, string> = {
-  admin: 'Admin',
-  station_admin: 'Station admin',
-  station_member: 'Counter staff',
-  courier: 'Courier',
-  partner: 'Partner',
-};
-
-/** One line on what each role is for, for the people screen. */
-export const ROLE_NOTE: Record<Role, string> = {
-  admin: 'Everything in this business. The only role that adds people.',
-  station_admin: 'The stations they are assigned: fleet, rentals, staff and pricing.',
-  station_member: 'The counter at their stations. Hands out, takes back, checks a licence.',
-  courier: 'Only the deliveries and collections assigned to them.',
-  partner: 'Availability at their linked stations, and the rentals they referred.',
-};
+// How a role reads on screen, and the one line on what it is for, are message
+// keys rather than constants here: `admin.roles.label` and `admin.roles.note`,
+// both keyed by the stored role value. A label that lives beside the role check
+// would be one more English string the console has no way to translate.
 
 /** The roles whose work is a station. They need an assignment to see anything. */
 const STATION_ROLES: readonly Role[] = ['station_admin', 'station_member', 'courier'];
