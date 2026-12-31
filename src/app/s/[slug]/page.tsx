@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -21,12 +22,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const tenant = await tenantBySlug(slug);
+  const [tenant, t] = await Promise.all([tenantBySlug(slug), getTranslations('storefront')]);
   return {
-    title: tenant ? `Rent a scooter · ${tenant.name}` : 'Not found',
-    description: tenant
-      ? `Check what ${tenant.name} has free, and book it for collection at a station or delivery to you.`
-      : undefined,
+    title: tenant ? t('metaTitle', { name: tenant.name }) : t('metaNotFound'),
+    description: tenant ? t('metaDescription', { name: tenant.name }) : undefined,
   };
 }
 
@@ -51,6 +50,11 @@ export default async function StorefrontPage({
 
   const tenant = await tenantBySlug(slug);
   if (!tenant) notFound();
+
+  const [t, tu] = await Promise.all([
+    getTranslations('storefront'),
+    getTranslations('units'),
+  ]);
 
   const principal = storefrontPrincipal(tenant.id);
 
@@ -131,24 +135,27 @@ export default async function StorefrontPage({
       .toISOString()
       .slice(0, 16);
 
+  // The rate-card unit is a domain value, not prose: mapped to a message key
+  // here so a catalogue decides how "3 × days" reads in each language.
+  const LINE_KEY = { hour: 'lineHour', day: 'lineDay', week: 'lineWeek' } as const;
+  const EACH_KEY = { hour: 'eachHour', day: 'eachDay', week: 'eachWeek' } as const;
+
   return (
     <StorefrontChrome tenantName={tenant.name} slug={slug}>
       <div className="space-y-5">
         <header>
           <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-            What&rsquo;s free
+            {t('whatsFree')}
           </h1>
           <p className="mt-1 max-w-prose text-sm text-gray-600 dark:text-gray-400">
-            Every count below is machines actually free for the dates you asked
-            for — anything already promised to somebody else is not offered, so
-            nobody is turned away at the counter.
+            {t('intro')}
           </p>
         </header>
 
-        <Panel title="When do you want it?" flush>
+        <Panel title={t('whenTitle')} flush>
           <form className="flex flex-wrap items-end gap-3 p-5" method="get">
             <label className="block">
-              <span className="label-cap">From</span>
+              <span className="label-cap">{t('from')}</span>
               <input
                 type="datetime-local"
                 name="from"
@@ -157,7 +164,7 @@ export default async function StorefrontPage({
               />
             </label>
             <label className="block">
-              <span className="label-cap">Back by</span>
+              <span className="label-cap">{t('backBy')}</span>
               <input
                 type="datetime-local"
                 name="to"
@@ -166,13 +173,13 @@ export default async function StorefrontPage({
               />
             </label>
             <label className="block">
-              <span className="label-cap">Station</span>
+              <span className="label-cap">{t('station')}</span>
               <select
                 name="station"
                 defaultValue={query.station ?? ''}
                 className="mt-1.5 border border-gray-300 px-3 py-2 text-theme-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
               >
-                <option value="">Any station</option>
+                <option value="">{t('anyStation')}</option>
                 {stations.map((station) => (
                   <option key={station.id} value={station.id}>
                     {station.name}
@@ -184,30 +191,24 @@ export default async function StorefrontPage({
               type="submit"
               className="btn-label bg-brand-500 px-5 py-2.5 text-white hover:bg-brand-600"
             >
-              Check
+              {t('check')}
             </button>
           </form>
           {sane && (
             <p className="border-t border-gray-200 px-5 py-3 font-mono text-[11px] text-gray-600 tabular dark:border-gray-800 dark:text-gray-400">
-              <When at={startAt} /> → <When at={dueAt} /> · {hours} h ·{' '}
-              {days} {days === 1 ? 'day' : 'days'}
+              <When at={startAt} /> → <When at={dueAt} /> ·{' '}
+              {t('window', { hours, days })}
             </p>
           )}
         </Panel>
 
         {!sane ? (
           <Panel>
-            <Empty
-              what="Those dates do not work."
-              how="The return has to be after the start. Pick again and we will show you what is free."
-            />
+            <Empty what={t('badDatesWhat')} how={t('badDatesHow')} />
           </Panel>
         ) : offered.length === 0 ? (
           <Panel>
-            <Empty
-              what="Nothing free for those dates."
-              how="Try a shorter window, a different day, or another station — the counts here are real, so an empty answer means it really is all out."
-            />
+            <Empty what={t('noneWhat')} how={t('noneHow')} />
           </Panel>
         ) : (
           <>
@@ -222,10 +223,10 @@ export default async function StorefrontPage({
                 // not already carry it — which is to say, for a motorbike.
                 note={
                   row.class === 'motorbike'
-                    ? `motorbike, ${row.power}`
+                    ? t('classMotorbike', { power: row.power })
                     : row.class === 'escooter'
-                      ? 'electric scooter'
-                      : 'e-bike'
+                      ? t('classEscooter')
+                      : t('classEbike')
                 }
               >
                 <div className="flex items-baseline justify-between gap-3">
@@ -233,20 +234,19 @@ export default async function StorefrontPage({
                     <div className="label-cap">
                       {at.length > 1 &&
                       at.some((o) => o.quote.ok && row.quote.ok && o.quote.priceCents !== row.quote.priceCents)
-                        ? 'From, for '
-                        : 'Your '}
-                      {days === 1 ? 'day' : `${days} days`}
+                        ? t('priceFrom', { days })
+                        : t('priceYours', { days })}
                     </div>
                     <div className="mt-1 text-title-sm font-bold tabular text-gray-900 dark:text-white">
                       {row.quote.ok && <Money cents={row.quote.priceCents} />}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="label-cap">Free for your dates</div>
+                    <div className="label-cap">{t('freeForDates')}</div>
                     <div className="mt-1 font-mono text-theme-sm tabular text-gray-900 dark:text-white">
                       {at.reduce((sum, s) => sum + s.available, 0)}
                       <span className="ml-1 font-normal text-gray-500 dark:text-gray-400">
-                        of {at.reduce((sum, s) => sum + s.fleet, 0)}
+                        {t('ofFleet', { fleet: at.reduce((sum, s) => sum + s.fleet, 0) })}
                       </span>
                     </div>
                   </div>
@@ -262,21 +262,18 @@ export default async function StorefrontPage({
                         key={index}
                         className="flex items-baseline justify-between font-mono text-[11px] tabular text-gray-600 dark:text-gray-400"
                       >
-                        <span>
-                          {line.count} × {line.unit}
-                          {line.count === 1 ? '' : 's'}
-                        </span>
+                        <span>{tu(LINE_KEY[line.unit], { count: line.count })}</span>
                         {/* "each" visible, not sr-only: a figure beside
                             "3 × days" reads as the total unless it says
                             otherwise, and a renter who reads $4 as the whole
                             price finds out at the counter. */}
                         <span>
-                          <Money cents={line.eachCents} /> each
+                          <Money cents={line.eachCents} /> {tu(EACH_KEY[line.unit])}
                         </span>
                       </li>
                     ))}
                     <li className="flex items-baseline justify-between border-t border-gray-200 pt-1 font-mono text-[11px] tabular text-gray-600 dark:border-gray-800 dark:text-gray-400">
-                      <span>deposit, returned to you</span>
+                      <span>{t('deposit')}</span>
                       <Money cents={row.depositCents} />
                     </li>
                   </ul>
@@ -312,7 +309,7 @@ export default async function StorefrontPage({
                           {here.stationName}
                         </span>
                         <span className="shrink-0 font-mono tabular text-gray-600 dark:text-gray-400">
-                          {here.available} free
+                          {t('stationFree', { count: here.available })}
                           {here.quote.ok && at.length > 1 && (
                             <>
                               {' · '}
@@ -330,17 +327,20 @@ export default async function StorefrontPage({
 
                 <p className="mt-3 text-theme-xs text-gray-600 dark:text-gray-400">
                   {row.licenceRequired ? (
-                    <>
-                      You need a licence{' '}
-                      {row.licenceClass && (
-                        <span className="font-mono text-[11px] tracking-wide text-gray-800 dark:text-gray-200">
-                          class {row.licenceClass}
-                        </span>
-                      )}{' '}
-                      to ride this.
-                    </>
+                    row.licenceClass ? (
+                      t.rich('licenceNeededClass', {
+                        class: row.licenceClass,
+                        code: (chunks) => (
+                          <span className="font-mono text-[11px] tracking-wide text-gray-800 dark:text-gray-200">
+                            {chunks}
+                          </span>
+                        ),
+                      })
+                    ) : (
+                      t('licenceNeeded')
+                    )
                   ) : (
-                    'No licence needed for this one.'
+                    t('noLicence')
                   )}
                 </p>
 
@@ -361,11 +361,11 @@ export default async function StorefrontPage({
                     }}
                     className="btn-label mt-4 flex w-full items-center justify-center bg-brand-500 px-4 py-2.5 text-white hover:bg-brand-600"
                   >
-                    Book at {row.stationName}
+                    {t('bookAtStation', { station: row.stationName })}
                   </Link>
                 ) : (
                   <p className="mt-3 text-theme-xs text-gray-500 dark:text-gray-400">
-                    Pick the counter you want to collect from.
+                    {t('pickCounter')}
                   </p>
                 )}
               </Panel>
@@ -375,7 +375,7 @@ export default async function StorefrontPage({
         )}
 
         {availability.length > offered.length && (
-          <Panel title="All out for these dates">
+          <Panel title={t('allOutTitle')}>
             <ul className="space-y-1.5">
               {availability
                 .filter((row) => row.available === 0)
@@ -389,14 +389,13 @@ export default async function StorefrontPage({
                       <span className="ml-2 text-theme-xs">{row.stationName}</span>
                     </span>
                     <span className="font-mono text-[11px] tabular">
-                      0 of {row.fleet} free
+                      {t('allOutCount', { fleet: row.fleet })}
                     </span>
                   </li>
                 ))}
             </ul>
             <p className="mt-3 text-theme-xs text-gray-500 dark:text-gray-400">
-              These exist but are all promised for your window. They are listed so
-              you know they are worth asking about on another date.
+              {t('allOutNote')}
             </p>
           </Panel>
         )}

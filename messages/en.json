@@ -1113,7 +1113,39 @@
     "tagline": "Scooter and e-bike rental",
     "findBooking": "Find my booking",
     "whatsFree": "What's free",
-    "footerNote": "Booking here does not take a payment. The station confirms your machine and you settle up when you collect it — what is due is shown before you book and again on your booking page."
+    "footerNote": "Booking here does not take a payment. The station confirms your machine and you settle up when you collect it — what is due is shown before you book and again on your booking page.",
+    "metaTitle": "Rent a scooter · {name}",
+    "metaNotFound": "Not found",
+    "metaDescription": "Check what {name} has free, and book it for collection at a station or delivery to you.",
+    "intro": "Every count below is machines actually free for the dates you asked for — anything already promised to somebody else is not offered, so nobody is turned away at the counter.",
+    "whenTitle": "When do you want it?",
+    "from": "From",
+    "backBy": "Back by",
+    "station": "Station",
+    "anyStation": "Any station",
+    "check": "Check",
+    "window": "{hours} h · {days, plural, one {# day} other {# days}}",
+    "badDatesWhat": "Those dates do not work.",
+    "badDatesHow": "The return has to be after the start. Pick again and we will show you what is free.",
+    "noneWhat": "Nothing free for those dates.",
+    "noneHow": "Try a shorter window, a different day, or another station — the counts here are real, so an empty answer means it really is all out.",
+    "classMotorbike": "motorbike, {power}",
+    "classEscooter": "electric scooter",
+    "classEbike": "e-bike",
+    "priceFrom": "From, for {days, plural, one {a day} other {# days}}",
+    "priceYours": "Your {days, plural, one {day} other {# days}}",
+    "freeForDates": "Free for your dates",
+    "ofFleet": "of {fleet}",
+    "deposit": "deposit, returned to you",
+    "stationFree": "{count} free",
+    "licenceNeededClass": "You need a licence <code>class {class}</code> to ride this.",
+    "licenceNeeded": "You need a licence to ride this.",
+    "noLicence": "No licence needed for this one.",
+    "bookAtStation": "Book at {station}",
+    "pickCounter": "Pick the counter you want to collect from.",
+    "allOutTitle": "All out for these dates",
+    "allOutCount": "0 of {fleet} free",
+    "allOutNote": "These exist but are all promised for your window. They are listed so you know they are worth asking about on another date."
   },
   "landing": {
     "meta": {
@@ -1150,11 +1182,31 @@
       "machineLine": "{model} · {renter}",
       "lastFix": "Last fix {fix}",
       "rows": {
-        "m1": { "renter": "ref X6QANT", "delta": "Overdue 1h 42m", "fix": "4m ago · magnet tag" },
-        "m2": { "renter": "ref K2WPLD", "delta": "Overdue 18m", "fix": "12m ago · magnet tag" },
-        "m3": { "renter": "ref M9TRZB", "delta": "Due in 18m", "fix": "2m ago · magnet tag" },
-        "m4": { "renter": "ref P4LSVC", "delta": "3h 05m left · 84%", "fix": "1m ago · magnet tag" },
-        "m5": { "renter": "ref T8HQRM", "delta": "6h 40m left", "fix": "41m ago · station" }
+        "m1": {
+          "renter": "ref X6QANT",
+          "delta": "Overdue 1h 42m",
+          "fix": "4m ago · magnet tag"
+        },
+        "m2": {
+          "renter": "ref K2WPLD",
+          "delta": "Overdue 18m",
+          "fix": "12m ago · magnet tag"
+        },
+        "m3": {
+          "renter": "ref M9TRZB",
+          "delta": "Due in 18m",
+          "fix": "2m ago · magnet tag"
+        },
+        "m4": {
+          "renter": "ref P4LSVC",
+          "delta": "3h 05m left · 84%",
+          "fix": "1m ago · magnet tag"
+        },
+        "m5": {
+          "renter": "ref T8HQRM",
+          "delta": "6h 40m left",
+          "fix": "41m ago · station"
+        }
       }
     },
     "track": {
@@ -1167,10 +1219,26 @@
         "age": "Age"
       },
       "rows": {
-        "t1": { "source": "Magnet tag", "accuracy": "6 m", "age": "1m" },
-        "t2": { "source": "Magnet tag", "accuracy": "8 m", "age": "2m" },
-        "t3": { "source": "Magnet tag", "accuracy": "11 m", "age": "4m" },
-        "t4": { "source": "Station", "accuracy": "340 m", "age": "41m" }
+        "t1": {
+          "source": "Magnet tag",
+          "accuracy": "6 m",
+          "age": "1m"
+        },
+        "t2": {
+          "source": "Magnet tag",
+          "accuracy": "8 m",
+          "age": "2m"
+        },
+        "t3": {
+          "source": "Magnet tag",
+          "accuracy": "11 m",
+          "age": "4m"
+        },
+        "t4": {
+          "source": "Station",
+          "accuracy": "340 m",
+          "age": "41m"
+        }
       },
       "note": "The last row is dimmed because its fix is 41 minutes old and came from the station, not the machine. Sample data."
     },
@@ -1291,11 +1359,26 @@
       }
     },
     "rateFields": {
-      "chargedIn": { "label": "Charged in", "value": "US$ — ₫ shown at rate" },
-      "chargedPer": { "label": "Charged per", "value": "Station" },
-      "effective": { "label": "Effective", "value": "In force" },
-      "trial": { "label": "Trial", "value": "None — Starter is the trial" },
-      "card": { "label": "Card required", "value": "Only above Starter" }
+      "chargedIn": {
+        "label": "Charged in",
+        "value": "US$ — ₫ shown at rate"
+      },
+      "chargedPer": {
+        "label": "Charged per",
+        "value": "Station"
+      },
+      "effective": {
+        "label": "Effective",
+        "value": "In force"
+      },
+      "trial": {
+        "label": "Trial",
+        "value": "None — Starter is the trial"
+      },
+      "card": {
+        "label": "Card required",
+        "value": "Only above Starter"
+      }
     },
     "inclusions": {
       "caption": "what is included",
@@ -1428,10 +1511,22 @@
       "axisMid": "Month 6",
       "axisEnd": "Month 12",
       "totals": {
-        "included": { "label": "Included on Growth", "value": "6,000 / mo" },
-        "recorded": { "label": "Recorded in month 12", "value": "6,900" },
-        "firstCrossing": { "label": "First crossing", "value": "Month 11" },
-        "charged": { "label": "Charged for crossing", "value": "₫0" }
+        "included": {
+          "label": "Included on Growth",
+          "value": "6,000 / mo"
+        },
+        "recorded": {
+          "label": "Recorded in month 12",
+          "value": "6,900"
+        },
+        "firstCrossing": {
+          "label": "First crossing",
+          "value": "Month 11"
+        },
+        "charged": {
+          "label": "Charged for crossing",
+          "value": "₫0"
+        }
       },
       "footNote": "Crossing a bound starts a conversation, not an overage."
     },
@@ -1526,5 +1621,181 @@
       "index": "Form index · RS-01 · RS-02 · RS-03 · RS-04 · NB-01 · SO-02",
       "note": "Charged in US dollars; đồng figures are conversions"
     }
+  },
+  "units": {
+    "lineHour": "{count} × {count, plural, one {hour} other {hours}}",
+    "lineDay": "{count} × {count, plural, one {day} other {days}}",
+    "lineWeek": "{count} × {count, plural, one {week} other {weeks}}",
+    "eachHour": "each",
+    "eachDay": "each",
+    "eachWeek": "each"
+  },
+  "booking": {
+    "metaTitle": "Book · Ascendry",
+    "noStationWhat": "No station chosen.",
+    "noStationHow": "Pick what you want from the list of what is free, and this form arrives filled in.",
+    "seeWhatsFree": "See what's free",
+    "bookAtStation": "Book at {station}",
+    "openHours": "open {from}–{to}",
+    "nothingHereWhat": "Nothing free at this station for those dates.",
+    "nothingHereHow": "Go back and try another date or another station — these counts are real availability, not a catalogue.",
+    "breakdownTitle": "How that price is built",
+    "breakdownNote": "The cheapest way the rate card can express your window.",
+    "breakdownHours": "{hours} hours booked. If a longer bracket came to less, that is the one you have been given.",
+    "notPricedWhat": "That machine is not priced for this window.",
+    "notPricedNoPlan": "Nobody has set a rate for it at this station yet. Ring the station instead.",
+    "notPricedNoBracket": "The rate card has no bracket covering a rental this long. Try a different length.",
+    "askedFor": "Asked for. Your reference is <code>{reference}</code>.",
+    "askedForTraditional": "Bring your ID card and driving licence when you collect it — the station keeps one of them until you bring the machine back.",
+    "askedForOnline": "Upload your ID and licence from your booking page, and you can ride away on collection without leaving anything behind.",
+    "forTheRental": "for the rental",
+    "deliveryFee": "delivery",
+    "depositBack": "deposit, returned to you",
+    "openYourBooking": "Open your booking",
+    "whatAndWhen": "What and when",
+    "machine": "Machine",
+    "chooseMachine": "Choose a machine",
+    "optionFree": "{name} · {count} free",
+    "optionLicenceClass": " · licence {class}",
+    "optionLicence": " · licence required",
+    "optionNoLicence": " · no licence",
+    "from": "From",
+    "backBy": "Back by",
+    "gettingAndGiving": "Getting it, and giving it back",
+    "collectingIt": "Collecting it",
+    "comeToStation": "I'll come to {station}",
+    "noFee": "No fee.",
+    "bringItToMe": "Bring it to me",
+    "freeWithin": "Free within {where}, charged beyond it.",
+    "chargedByDistance": "Charged by distance from the station.",
+    "bringingItBack": "Bringing it back",
+    "dropAtStation": "I'll drop it at a station",
+    "collectFromMe": "Come and collect it from me",
+    "address": "Address",
+    "addressHint": "The fee depends on which zone this falls in. An address outside every zone cannot be delivered to — collecting from the station still works.",
+    "addressPlaceholder": "12 Nguyễn Huệ, apartment 4B",
+    "ward": "Ward",
+    "district": "District",
+    "city": "City",
+    "locationShared": "Location shared — the station can price this delivery exactly.",
+    "locating": "Asking…",
+    "useMyLocation": "Use my location",
+    "locationWhy": "This operator's delivery zones are measured as a distance from the station, so a position is what decides your fee. Optional — without it the station prices the delivery by hand when they confirm.",
+    "locationUnsupported": "This browser will not share a location. Type the address and the station will work it out.",
+    "locationRefused": "No location shared. You can still book — the station will price the delivery when they confirm it.",
+    "zoneWithin": " · within {km} km",
+    "zoneFree": "free",
+    "howYoudLike": "How you'd like to do this",
+    "payOnCollection": "Pay when I collect it",
+    "payOnCollectionNote": "Bring your <strong>ID card and driving licence</strong> with you. The station holds one of them while you have the machine and gives it back when you return it. Nothing is charged now.",
+    "payOnline": "Pay now and verify online",
+    "payOnlineNote": "Upload your ID and licence after booking. Nothing physical is held, and you collect the machine and ride away.",
+    "payOnlineOff": "Paying online is not switched on for this operator yet, so every booking is settled at the counter. Nothing about your booking changes when it is — the station will simply be able to take the money in advance.",
+    "you": "You",
+    "name": "Name",
+    "phone": "Phone",
+    "phoneHint": "How the station reaches you, and how you find this booking again.",
+    "email": "Email",
+    "optional": "Optional.",
+    "note": "Anything they should know",
+    "notePlaceholder": "Arriving on the 14:20 flight",
+    "forTheseDates": "For these dates",
+    "depositReturned": "Deposit, returned to you",
+    "quoteNote": "The exact figure is confirmed when the station accepts the booking, and any delivery fee is added then — it depends on your address.",
+    "submitBusy": "Booking…",
+    "submit": "Request this booking",
+    "submitNote": "This asks the station for the machine; it does not hold it yet. They confirm it and you get a reference to quote."
+  },
+  "bookErrors": {
+    "noStorefront": "This storefront does not exist",
+    "noName": "We need a name for the booking",
+    "noPhone": "A phone number is required — it is how the station reaches you, and how you find this booking again",
+    "noStationOrMachine": "Choose a station and a machine",
+    "noDates": "Choose when you want it and when you will bring it back",
+    "noAddress": "Delivery and collection need an address — the fee depends on how far it is",
+    "noCustomer": "Could not record who is booking",
+    "notYourPartner": "You cannot book on behalf of that partner",
+    "guestNameAndPhone": "The guest's name and phone number are both needed",
+    "noGuest": "Could not record the guest",
+    "chooseTheDates": "Choose the dates",
+    "bad-window": "Those dates do not make sense — the return has to be after the start",
+    "no-plan": "That machine is not priced at this station yet. Ring them instead.",
+    "no-rate-for-duration": "Nothing on the rate card covers a rental that long",
+    "no-type": "That is not a machine this station rents",
+    "address-required": "An address is needed for delivery or collection",
+    "out-of-range": "That address is outside every delivery zone of this station. Collecting it from the station still works.",
+    "none-available": "Nothing of that kind is free for those dates. Try another date or another machine."
+  },
+  "findBooking": {
+    "metaTitle": "Find your booking · Ascendry",
+    "title": "Find your booking",
+    "intro": "Type the reference you were given. It has six characters and no letters that could be mistaken for a digit.",
+    "reference": "Reference",
+    "open": "Open it",
+    "lost": "Lost the reference? Ring the station — they can find a booking by your phone number."
+  },
+  "myBooking": {
+    "metaTitle": "Your booking · Ascendry",
+    "yourBooking": "Your booking",
+    "bookingReference": "Booking {reference}",
+    "bookAnother": "Book another",
+    "requestedHead": "Asked for, not confirmed yet",
+    "requestedBody": "The station has your request and will confirm a machine for it. Nothing is held for you until they do.",
+    "confirmedHead": "Confirmed — a machine is held for you",
+    "confirmedBody": "It is yours for the dates below. Collect it at the station, or wait for it if you asked for delivery.",
+    "outHead": "You have it",
+    "outBody": "Bring it back by the time below. Later than that and a late fee is charged, capped at one day's rate for each whole day.",
+    "returnedHead": "Returned — this is closed",
+    "returnedBody": "Thank you. Anything held as a deposit or as a document should have been given back to you.",
+    "declinedHead": "Declined",
+    "declinedBody": "The station could not take this one. The reason they gave is below.",
+    "cancelledHead": "Cancelled",
+    "cancelledBody": "This booking is no longer live. Nothing is held and nothing is owed.",
+    "no_showHead": "Recorded as a no-show",
+    "no_showBody": "The machine was held and nobody collected it. Ring the station if that is wrong.",
+    "unknownBody": "Ring the station if you are not sure what this means.",
+    "machineAndDates": "The machine and the dates",
+    "machine": "Machine",
+    "plate": "plate {plate}",
+    "plateLater": "assigned when confirmed",
+    "from": "From",
+    "broughtToYou": "brought to your address",
+    "collectAt": "collect at {station}",
+    "returned": "Returned",
+    "backBy": "Back by",
+    "closed": "closed",
+    "weCollectIt": "we come and collect it",
+    "dropAt": "drop at {station}",
+    "clock": "Clock",
+    "nothingRunning": "nothing running",
+    "pastReturn": "past the return time",
+    "untilDue": "until it is due back",
+    "money": "Money",
+    "theRental": "The rental",
+    "forTheDates": "for the dates above",
+    "delivery": "Delivery",
+    "deliveryFree": "free",
+    "insideFreeZone": "you are inside the free zone",
+    "byDistance": "by distance from the station",
+    "youCollectIt": "you are collecting it",
+    "lateFee": "Late fee",
+    "chargedOnReturn": "charged on return",
+    "nothingLate": "nothing late so far",
+    "stillToPay": "Still to pay",
+    "settled": "Settled",
+    "outstanding": "outstanding",
+    "nothingOwed": "nothing owed",
+    "plusDepositBefore": "plus",
+    "plusDepositAfter": "deposit, returned to you",
+    "settleAtStation": "Nothing has been charged to a card. You settle this at the station when you collect the machine — cash, card or transfer, whichever the counter takes.",
+    "nothingOutstanding": "Nothing is outstanding. No card was charged online; what is recorded here is what the station received.",
+    "bringTheseTitle": "Bring these with you",
+    "bringIdCard": "Your national ID card",
+    "bringLicence": "Your driving licence",
+    "bringTheseNote": "The station keeps one of them while you have the machine and gives it back when you return it. Arriving without them is the commonest reason a booking cannot go ahead, so it is worth checking now.",
+    "heldTitle": "They are holding your document",
+    "heldBody": "{count, plural, one {One of your identity documents is at the station against this booking. Ask for it back when you return the machine — and if you have already returned it, ring them.} other {# of your identity documents are at the station against this booking. Ask for them back when you return the machine — and if you have already returned it, ring them.}}",
+    "stationTitle": "The station",
+    "keepReference": "Keep this reference — <code>{reference}</code> — to find this page again. Anyone with it can read this booking, so treat it as you would a ticket."
   }
 }

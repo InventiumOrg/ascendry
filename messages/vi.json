@@ -1113,7 +1113,39 @@
     "tagline": "Cho thuê xe máy điện và xe đạp điện",
     "findBooking": "Tìm đơn đặt của tôi",
     "whatsFree": "Xe còn trống",
-    "footerNote": "Đặt chỗ ở đây không thu tiền trước. Trạm xác nhận xe cho bạn và bạn thanh toán khi nhận xe — số tiền cần trả hiện trước khi đặt và lại trên trang đặt chỗ của bạn."
+    "footerNote": "Đặt chỗ ở đây không thu tiền trước. Trạm xác nhận xe cho bạn và bạn thanh toán khi nhận xe — số tiền cần trả hiện trước khi đặt và lại trên trang đặt chỗ của bạn.",
+    "metaTitle": "Thuê xe máy · {name}",
+    "metaNotFound": "Không tìm thấy",
+    "metaDescription": "Xem {name} còn xe nào trống, rồi đặt để nhận tại trạm hoặc giao tận nơi.",
+    "intro": "Mỗi con số bên dưới là xe thật sự còn trống cho đúng ngày bạn chọn — xe đã hứa cho người khác thì không hiện ở đây, nên không ai bị từ chối tại quầy.",
+    "whenTitle": "Bạn cần xe khi nào?",
+    "from": "Từ",
+    "backBy": "Trả trước",
+    "station": "Trạm",
+    "anyStation": "Mọi trạm",
+    "check": "Kiểm tra",
+    "window": "{hours} giờ · {days, plural, other {# ngày}}",
+    "badDatesWhat": "Khoảng ngày này không hợp lệ.",
+    "badDatesHow": "Giờ trả phải sau giờ nhận. Chọn lại và chúng tôi sẽ cho bạn xem xe còn trống.",
+    "noneWhat": "Không còn xe nào trống cho những ngày này.",
+    "noneHow": "Thử khoảng ngắn hơn, ngày khác hoặc trạm khác — số liệu ở đây là thật, nên không có kết quả nghĩa là đã hết xe thật.",
+    "classMotorbike": "xe máy, {power}",
+    "classEscooter": "xe tay ga điện",
+    "classEbike": "xe đạp điện",
+    "priceFrom": "Từ, cho {days, plural, other {# ngày}}",
+    "priceYours": "{days, plural, other {# ngày}} của bạn",
+    "freeForDates": "Còn trống cho ngày của bạn",
+    "ofFleet": "trên {fleet}",
+    "deposit": "tiền cọc, sẽ trả lại bạn",
+    "stationFree": "còn {count}",
+    "licenceNeededClass": "Xe này cần bằng lái <code>hạng {class}</code>.",
+    "licenceNeeded": "Xe này cần bằng lái.",
+    "noLicence": "Xe này không cần bằng lái.",
+    "bookAtStation": "Đặt tại {station}",
+    "pickCounter": "Chọn trạm bạn muốn đến nhận xe.",
+    "allOutTitle": "Đã hết cho những ngày này",
+    "allOutCount": "còn 0 trên {fleet}",
+    "allOutNote": "Những xe này có thật nhưng đã được đặt hết trong khoảng ngày của bạn. Liệt kê ra để bạn biết có thể hỏi lại vào ngày khác."
   },
   "landing": {
     "meta": {
@@ -1150,11 +1182,31 @@
       "machineLine": "{model} · {renter}",
       "lastFix": "Định vị gần nhất {fix}",
       "rows": {
-        "m1": { "renter": "mã X6QANT", "delta": "Trễ 1g 42p", "fix": "4 phút trước · thẻ từ" },
-        "m2": { "renter": "mã K2WPLD", "delta": "Trễ 18p", "fix": "12 phút trước · thẻ từ" },
-        "m3": { "renter": "mã M9TRZB", "delta": "Đến hạn sau 18p", "fix": "2 phút trước · thẻ từ" },
-        "m4": { "renter": "mã P4LSVC", "delta": "Còn 3g 05p · 84%", "fix": "1 phút trước · thẻ từ" },
-        "m5": { "renter": "mã T8HQRM", "delta": "Còn 6g 40p", "fix": "41 phút trước · trạm" }
+        "m1": {
+          "renter": "mã X6QANT",
+          "delta": "Trễ 1g 42p",
+          "fix": "4 phút trước · thẻ từ"
+        },
+        "m2": {
+          "renter": "mã K2WPLD",
+          "delta": "Trễ 18p",
+          "fix": "12 phút trước · thẻ từ"
+        },
+        "m3": {
+          "renter": "mã M9TRZB",
+          "delta": "Đến hạn sau 18p",
+          "fix": "2 phút trước · thẻ từ"
+        },
+        "m4": {
+          "renter": "mã P4LSVC",
+          "delta": "Còn 3g 05p · 84%",
+          "fix": "1 phút trước · thẻ từ"
+        },
+        "m5": {
+          "renter": "mã T8HQRM",
+          "delta": "Còn 6g 40p",
+          "fix": "41 phút trước · trạm"
+        }
       }
     },
     "track": {
@@ -1167,10 +1219,26 @@
         "age": "Cách đây"
       },
       "rows": {
-        "t1": { "source": "Thẻ từ", "accuracy": "6 m", "age": "1 phút" },
-        "t2": { "source": "Thẻ từ", "accuracy": "8 m", "age": "2 phút" },
-        "t3": { "source": "Thẻ từ", "accuracy": "11 m", "age": "4 phút" },
-        "t4": { "source": "Trạm", "accuracy": "340 m", "age": "41 phút" }
+        "t1": {
+          "source": "Thẻ từ",
+          "accuracy": "6 m",
+          "age": "1 phút"
+        },
+        "t2": {
+          "source": "Thẻ từ",
+          "accuracy": "8 m",
+          "age": "2 phút"
+        },
+        "t3": {
+          "source": "Thẻ từ",
+          "accuracy": "11 m",
+          "age": "4 phút"
+        },
+        "t4": {
+          "source": "Trạm",
+          "accuracy": "340 m",
+          "age": "41 phút"
+        }
       },
       "note": "Dòng cuối bị làm mờ vì lần định vị của nó đã 41 phút và đến từ trạm, không phải từ xe. Dữ liệu mẫu."
     },
@@ -1291,11 +1359,26 @@
       }
     },
     "rateFields": {
-      "chargedIn": { "label": "Thu bằng", "value": "US$ — ₫ hiện theo tỷ giá" },
-      "chargedPer": { "label": "Tính theo", "value": "Trạm" },
-      "effective": { "label": "Hiệu lực", "value": "Đang áp dụng" },
-      "trial": { "label": "Dùng thử", "value": "Không — Starter chính là bản dùng thử" },
-      "card": { "label": "Cần thẻ", "value": "Chỉ từ Growth trở lên" }
+      "chargedIn": {
+        "label": "Thu bằng",
+        "value": "US$ — ₫ hiện theo tỷ giá"
+      },
+      "chargedPer": {
+        "label": "Tính theo",
+        "value": "Trạm"
+      },
+      "effective": {
+        "label": "Hiệu lực",
+        "value": "Đang áp dụng"
+      },
+      "trial": {
+        "label": "Dùng thử",
+        "value": "Không — Starter chính là bản dùng thử"
+      },
+      "card": {
+        "label": "Cần thẻ",
+        "value": "Chỉ từ Growth trở lên"
+      }
     },
     "inclusions": {
       "caption": "gồm những gì",
@@ -1428,10 +1511,22 @@
       "axisMid": "Tháng 6",
       "axisEnd": "Tháng 12",
       "totals": {
-        "included": { "label": "Growth cho", "value": "6.000 / tháng" },
-        "recorded": { "label": "Đã ghi trong tháng 12", "value": "6.900" },
-        "firstCrossing": { "label": "Lần vượt đầu tiên", "value": "Tháng 11" },
-        "charged": { "label": "Thu thêm cho phần vượt", "value": "₫0" }
+        "included": {
+          "label": "Growth cho",
+          "value": "6.000 / tháng"
+        },
+        "recorded": {
+          "label": "Đã ghi trong tháng 12",
+          "value": "6.900"
+        },
+        "firstCrossing": {
+          "label": "Lần vượt đầu tiên",
+          "value": "Tháng 11"
+        },
+        "charged": {
+          "label": "Thu thêm cho phần vượt",
+          "value": "₫0"
+        }
       },
       "footNote": "Vượt một giới hạn mở ra một cuộc trao đổi, không phải một khoản thu thêm."
     },
@@ -1526,5 +1621,181 @@
       "index": "Mục lục · RS-01 · RS-02 · RS-03 · RS-04 · NB-01 · SO-02",
       "note": "Thu bằng đô la Mỹ; các con số tiền đồng là quy đổi"
     }
+  },
+  "units": {
+    "lineHour": "{count} giờ",
+    "lineDay": "{count} ngày",
+    "lineWeek": "{count} tuần",
+    "eachHour": "mỗi giờ",
+    "eachDay": "mỗi ngày",
+    "eachWeek": "mỗi tuần"
+  },
+  "booking": {
+    "metaTitle": "Đặt xe · Ascendry",
+    "noStationWhat": "Chưa chọn trạm.",
+    "noStationHow": "Chọn xe bạn muốn từ danh sách xe còn trống, biểu mẫu này sẽ tự điền sẵn.",
+    "seeWhatsFree": "Xem xe còn trống",
+    "bookAtStation": "Đặt tại {station}",
+    "openHours": "mở cửa {from}–{to}",
+    "nothingHereWhat": "Trạm này không còn xe trống cho những ngày đó.",
+    "nothingHereHow": "Quay lại và thử ngày khác hoặc trạm khác — đây là số xe còn trống thật, không phải một danh mục xe.",
+    "breakdownTitle": "Giá này được tính thế nào",
+    "breakdownNote": "Cách rẻ nhất mà bảng giá có thể tính cho khoảng thời gian của bạn.",
+    "breakdownHours": "Đặt {hours} giờ. Nếu mức giá dài hơn mà rẻ hơn thì bạn được tính theo mức đó.",
+    "notPricedWhat": "Xe này chưa có giá cho khoảng thời gian đó.",
+    "notPricedNoPlan": "Chưa ai đặt giá cho xe này tại trạm. Hãy gọi cho trạm.",
+    "notPricedNoBracket": "Bảng giá không có mức nào cho thuê dài như vậy. Thử khoảng thời gian khác.",
+    "askedFor": "Đã gửi yêu cầu. Mã đặt chỗ của bạn là <code>{reference}</code>.",
+    "askedForTraditional": "Mang theo CCCD và bằng lái khi đến nhận xe — trạm giữ một trong hai cho đến khi bạn trả xe.",
+    "askedForOnline": "Tải CCCD và bằng lái lên từ trang đặt chỗ của bạn, rồi nhận xe và đi luôn mà không phải để lại gì.",
+    "forTheRental": "tiền thuê",
+    "deliveryFee": "phí giao xe",
+    "depositBack": "tiền cọc, sẽ trả lại bạn",
+    "openYourBooking": "Mở đơn đặt của bạn",
+    "whatAndWhen": "Xe gì và khi nào",
+    "machine": "Xe",
+    "chooseMachine": "Chọn một xe",
+    "optionFree": "{name} · còn {count}",
+    "optionLicenceClass": " · bằng lái {class}",
+    "optionLicence": " · cần bằng lái",
+    "optionNoLicence": " · không cần bằng lái",
+    "from": "Từ",
+    "backBy": "Trả trước",
+    "gettingAndGiving": "Nhận xe và trả xe",
+    "collectingIt": "Nhận xe",
+    "comeToStation": "Tôi sẽ đến {station}",
+    "noFee": "Không mất phí.",
+    "bringItToMe": "Giao xe đến chỗ tôi",
+    "freeWithin": "Miễn phí trong {where}, ngoài ra tính phí.",
+    "chargedByDistance": "Tính phí theo khoảng cách từ trạm.",
+    "bringingItBack": "Trả xe",
+    "dropAtStation": "Tôi sẽ trả xe tại trạm",
+    "collectFromMe": "Đến lấy xe ở chỗ tôi",
+    "address": "Địa chỉ",
+    "addressHint": "Phí tuỳ thuộc địa chỉ nằm trong khu vực nào. Địa chỉ ngoài mọi khu vực thì không giao được — nhận xe tại trạm thì vẫn được.",
+    "addressPlaceholder": "12 Nguyễn Huệ, căn hộ 4B",
+    "ward": "Phường/Xã",
+    "district": "Quận/Huyện",
+    "city": "Tỉnh/Thành phố",
+    "locationShared": "Đã chia sẻ vị trí — trạm tính được chính xác phí giao xe.",
+    "locating": "Đang hỏi…",
+    "useMyLocation": "Dùng vị trí của tôi",
+    "locationWhy": "Khu vực giao xe của nhà xe này tính theo khoảng cách từ trạm, nên vị trí là thứ quyết định phí của bạn. Không bắt buộc — không có vị trí thì trạm sẽ tự tính phí khi xác nhận.",
+    "locationUnsupported": "Trình duyệt này không chia sẻ vị trí. Hãy nhập địa chỉ, trạm sẽ tự tính.",
+    "locationRefused": "Chưa chia sẻ vị trí. Bạn vẫn đặt được — trạm sẽ tính phí giao xe khi xác nhận.",
+    "zoneWithin": " · trong {km} km",
+    "zoneFree": "miễn phí",
+    "howYoudLike": "Bạn muốn làm theo cách nào",
+    "payOnCollection": "Trả tiền khi nhận xe",
+    "payOnCollectionNote": "Mang theo <strong>CCCD và bằng lái</strong>. Trạm giữ một trong hai khi bạn dùng xe và trả lại khi bạn trả xe. Bây giờ chưa thu gì.",
+    "payOnline": "Trả tiền ngay và xác minh trực tuyến",
+    "payOnlineNote": "Tải CCCD và bằng lái lên sau khi đặt. Không phải để lại giấy tờ gì, bạn nhận xe và đi luôn.",
+    "payOnlineOff": "Nhà xe này chưa bật trả tiền trực tuyến, nên mọi đơn đều thanh toán tại quầy. Khi bật lên, đơn của bạn không có gì thay đổi — chỉ là trạm sẽ nhận tiền trước được.",
+    "you": "Bạn",
+    "name": "Tên",
+    "phone": "Số điện thoại",
+    "phoneHint": "Cách trạm liên lạc với bạn, và cách bạn tìm lại đơn này.",
+    "email": "Email",
+    "optional": "Không bắt buộc.",
+    "note": "Điều gì trạm nên biết",
+    "notePlaceholder": "Đến trên chuyến bay 14:20",
+    "forTheseDates": "Cho những ngày này",
+    "depositReturned": "Tiền cọc, sẽ trả lại bạn",
+    "quoteNote": "Số tiền chính xác được chốt khi trạm nhận đơn, và phí giao xe cộng vào lúc đó — nó tuỳ địa chỉ của bạn.",
+    "submitBusy": "Đang đặt…",
+    "submit": "Gửi yêu cầu đặt xe",
+    "submitNote": "Đây là hỏi trạm về chiếc xe; xe chưa được giữ. Trạm xác nhận rồi bạn nhận được mã đặt chỗ."
+  },
+  "bookErrors": {
+    "noStorefront": "Cửa hàng này không tồn tại",
+    "noName": "Cần có tên cho đơn đặt",
+    "noPhone": "Cần số điện thoại — đó là cách trạm liên lạc với bạn, và cách bạn tìm lại đơn này",
+    "noStationOrMachine": "Hãy chọn trạm và xe",
+    "noDates": "Hãy chọn khi nào bạn nhận xe và khi nào bạn trả",
+    "noAddress": "Giao xe và đến lấy xe cần có địa chỉ — phí tuỳ vào khoảng cách",
+    "noCustomer": "Không ghi nhận được người đặt",
+    "notYourPartner": "Bạn không thể đặt thay cho đối tác đó",
+    "guestNameAndPhone": "Cần cả tên và số điện thoại của khách",
+    "noGuest": "Không ghi nhận được khách",
+    "chooseTheDates": "Hãy chọn ngày",
+    "bad-window": "Khoảng ngày không hợp lệ — giờ trả phải sau giờ nhận",
+    "no-plan": "Xe này chưa có giá tại trạm. Hãy gọi cho trạm.",
+    "no-rate-for-duration": "Bảng giá không có mức nào cho thuê dài như vậy",
+    "no-type": "Trạm này không cho thuê loại xe đó",
+    "address-required": "Cần địa chỉ để giao xe hoặc đến lấy xe",
+    "out-of-range": "Địa chỉ đó nằm ngoài mọi khu vực giao xe của trạm. Nhận xe tại trạm thì vẫn được.",
+    "none-available": "Không còn xe loại đó cho những ngày này. Thử ngày khác hoặc xe khác."
+  },
+  "findBooking": {
+    "metaTitle": "Tìm đơn đặt của bạn · Ascendry",
+    "title": "Tìm đơn đặt của bạn",
+    "intro": "Nhập mã bạn được cấp. Mã có sáu ký tự và không có chữ nào dễ nhầm với số.",
+    "reference": "Mã đặt chỗ",
+    "open": "Mở",
+    "lost": "Mất mã? Gọi cho trạm — họ tìm được đơn theo số điện thoại của bạn."
+  },
+  "myBooking": {
+    "metaTitle": "Đơn đặt của bạn · Ascendry",
+    "yourBooking": "Đơn đặt của bạn",
+    "bookingReference": "Đơn {reference}",
+    "bookAnother": "Đặt thêm",
+    "requestedHead": "Đã gửi yêu cầu, chưa xác nhận",
+    "requestedBody": "Trạm đã nhận yêu cầu và sẽ xác nhận một chiếc xe. Chưa có xe nào được giữ cho bạn cho đến khi họ xác nhận.",
+    "confirmedHead": "Đã xác nhận — một chiếc xe đang được giữ cho bạn",
+    "confirmedBody": "Xe là của bạn cho những ngày bên dưới. Đến trạm nhận xe, hoặc chờ nếu bạn đã chọn giao tận nơi.",
+    "outHead": "Bạn đang giữ xe",
+    "outBody": "Trả xe trước giờ bên dưới. Trễ hơn sẽ bị tính phí trễ, tối đa bằng giá một ngày cho mỗi ngày trễ trọn vẹn.",
+    "returnedHead": "Đã trả — đơn này đã đóng",
+    "returnedBody": "Cảm ơn bạn. Mọi khoản cọc hay giấy tờ đã giữ lẽ ra đã được trả lại cho bạn.",
+    "declinedHead": "Bị từ chối",
+    "declinedBody": "Trạm không nhận được đơn này. Lý do họ đưa ra ở bên dưới.",
+    "cancelledHead": "Đã huỷ",
+    "cancelledBody": "Đơn này không còn hiệu lực. Không giữ gì và không nợ gì.",
+    "no_showHead": "Ghi nhận là không đến nhận",
+    "no_showBody": "Xe đã được giữ nhưng không ai đến nhận. Gọi cho trạm nếu điều này không đúng.",
+    "unknownBody": "Gọi cho trạm nếu bạn không chắc điều này nghĩa là gì.",
+    "machineAndDates": "Xe và ngày thuê",
+    "machine": "Xe",
+    "plate": "biển số {plate}",
+    "plateLater": "gán khi xác nhận",
+    "from": "Từ",
+    "broughtToYou": "giao đến địa chỉ của bạn",
+    "collectAt": "nhận tại {station}",
+    "returned": "Đã trả",
+    "backBy": "Trả trước",
+    "closed": "đã đóng",
+    "weCollectIt": "chúng tôi đến lấy xe",
+    "dropAt": "trả tại {station}",
+    "clock": "Đồng hồ",
+    "nothingRunning": "không còn chạy",
+    "pastReturn": "đã quá giờ trả",
+    "untilDue": "đến hạn trả xe",
+    "money": "Tiền",
+    "theRental": "Tiền thuê",
+    "forTheDates": "cho những ngày ở trên",
+    "delivery": "Giao xe",
+    "deliveryFree": "miễn phí",
+    "insideFreeZone": "bạn ở trong khu vực miễn phí",
+    "byDistance": "theo khoảng cách từ trạm",
+    "youCollectIt": "bạn tự đến nhận xe",
+    "lateFee": "Phí trễ",
+    "chargedOnReturn": "tính khi trả xe",
+    "nothingLate": "chưa trễ gì",
+    "stillToPay": "Còn phải trả",
+    "settled": "Đã thanh toán",
+    "outstanding": "còn nợ",
+    "nothingOwed": "không nợ gì",
+    "plusDepositBefore": "cộng",
+    "plusDepositAfter": "tiền cọc, sẽ trả lại bạn",
+    "settleAtStation": "Chưa có thẻ nào bị trừ tiền. Bạn thanh toán tại trạm khi nhận xe — tiền mặt, thẻ hay chuyển khoản, tuỳ quầy nhận gì.",
+    "nothingOutstanding": "Không còn nợ gì. Không có thẻ nào bị trừ trực tuyến; những gì ghi ở đây là những gì trạm đã nhận.",
+    "bringTheseTitle": "Mang theo những thứ này",
+    "bringIdCard": "CCCD của bạn",
+    "bringLicence": "Bằng lái của bạn",
+    "bringTheseNote": "Trạm giữ một trong hai khi bạn dùng xe và trả lại khi bạn trả xe. Đến mà không mang theo là lý do phổ biến nhất khiến đơn không đi tiếp được, nên kiểm tra ngay bây giờ là đáng.",
+    "heldTitle": "Trạm đang giữ giấy tờ của bạn",
+    "heldBody": "{count, plural, other {Trạm đang giữ # giấy tờ tuỳ thân của bạn cho đơn này. Hãy xin lại khi bạn trả xe — và nếu đã trả xe rồi thì gọi cho họ.}}",
+    "stationTitle": "Trạm",
+    "keepReference": "Giữ mã này — <code>{reference}</code> — để tìm lại trang này. Ai có mã cũng đọc được đơn này, nên hãy xem nó như một tấm vé."
   }
 }

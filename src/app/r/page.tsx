@@ -1,11 +1,15 @@
+import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 
 import { Panel } from '@/components/common/Panel';
 
-export const metadata: Metadata = {
-  title: 'Find your booking · Ascendry',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('findBooking');
+  return {
+    title: t('metaTitle'),
+    robots: { index: false, follow: false },
+  };
+}
 
 /**
  * The booking finder.
@@ -13,17 +17,23 @@ export const metadata: Metadata = {
  * A plain GET form, which is the whole point: the reference *is* the address, so
  * typing it in and navigating to it are the same act. There is nothing to look
  * up and nothing to get wrong, and a bookmarked result keeps working.
+ *
+ * Reading the language cookie makes this render per request where it used to be
+ * static. That is the price of the page being legible to the renter it is for,
+ * and it is a six-character form behind `noindex` — nothing here was worth
+ * caching.
  */
-export default function FindBookingPage() {
+export default async function FindBookingPage() {
+  const t = await getTranslations('findBooking');
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <main className="mx-auto max-w-lg px-4 py-16 sm:px-6">
         <h1 className="text-title-sm font-semibold text-gray-900 dark:text-gray-100">
-          Find your booking
+          {t('title')}
         </h1>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-          Type the reference you were given. It has six characters and no
-          letters that could be mistaken for a digit.
+          {t('intro')}
         </p>
 
         <Panel className="mt-5">
@@ -34,7 +44,7 @@ export default function FindBookingPage() {
             className="flex flex-wrap items-end gap-3"
           >
             <label className="block flex-1">
-              <span className="label-cap">Reference</span>
+              <span className="label-cap">{t('reference')}</span>
               <input
                 type="text"
                 name="reference"
@@ -49,14 +59,13 @@ export default function FindBookingPage() {
               type="submit"
               className="label-cap-sm bg-brand-500 px-5 py-2.5 font-medium text-white hover:bg-brand-600"
             >
-              Open it
+              {t('open')}
             </button>
           </form>
         </Panel>
 
         <p className="mt-4 text-theme-xs text-gray-500 dark:text-gray-400">
-          Lost the reference? Ring the station — they can find a booking by your
-          phone number.
+          {t('lost')}
         </p>
       </main>
     </div>

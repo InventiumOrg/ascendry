@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -11,42 +12,29 @@ import { When, describeGap } from '@/components/common/When';
 import { rentalByReference } from '@/server/rentals';
 import { tenantOfId } from '@/server/principal';
 
-export const metadata: Metadata = {
-  title: 'Your booking · Ascendry',
-  // A booking page must never be indexed: the reference is the credential.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('myBooking');
+  return {
+    title: t('metaTitle'),
+    // A booking page must never be indexed: the reference is the credential.
+    robots: { index: false, follow: false },
+  };
+}
 
-const SAYS: Record<string, { head: string; body: string }> = {
-  requested: {
-    head: 'Asked for, not confirmed yet',
-    body: 'The station has your request and will confirm a machine for it. Nothing is held for you until they do.',
-  },
-  confirmed: {
-    head: 'Confirmed — a machine is held for you',
-    body: 'It is yours for the dates below. Collect it at the station, or wait for it if you asked for delivery.',
-  },
-  out: {
-    head: 'You have it',
-    body: 'Bring it back by the time below. Later than that and a late fee is charged, capped at one day’s rate for each whole day.',
-  },
-  returned: {
-    head: 'Returned — this is closed',
-    body: 'Thank you. Anything held as a deposit or as a document should have been given back to you.',
-  },
-  declined: {
-    head: 'Declined',
-    body: 'The station could not take this one. The reason they gave is below.',
-  },
-  cancelled: {
-    head: 'Cancelled',
-    body: 'This booking is no longer live. Nothing is held and nothing is owed.',
-  },
-  no_show: {
-    head: 'Recorded as a no-show',
-    body: 'The machine was held and nobody collected it. Ring the station if that is wrong.',
-  },
-};
+/**
+ * The statuses this page has a sentence for. The status itself is a domain
+ * value and stays in English in the database; only the pair of sentences it
+ * maps to is translated, with `<status>Head` / `<status>Body` in the catalogue.
+ */
+const SAID = [
+  'requested',
+  'confirmed',
+  'out',
+  'returned',
+  'declined',
+  'cancelled',
+  'no_show',
+] as const;
 
 /**
  * A customer's own booking, reached by its reference.
@@ -70,12 +58,15 @@ export default async function BookingPage({
   const rental = await rentalByReference(reference.toUpperCase());
   if (!rental) notFound();
 
-  const operator = await tenantOfId(rental.tenantId);
+  const [operator, t] = await Promise.all([
+    tenantOfId(rental.tenantId),
+    getTranslations('myBooking'),
+  ]);
   const now = new Date();
-  const says = SAYS[rental.status] ?? {
-    head: rental.status,
-    body: 'Ring the station if you are not sure what this means.',
-  };
+  const known = (SAID as readonly string[]).includes(rental.status);
+  const says = known
+    ? { head: t(`${rental.status}Head`), body: t(`${rental.status}Body`) }
+    : { head: rental.status, body: t('unknownBody') };
 
   const owing =
     rental.priceCents + rental.deliveryFeeCents + rental.lateFeeCents - rental.takenCents;
@@ -89,16 +80,18 @@ export default async function BookingPage({
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
             <span className="block text-theme-xl font-bold tracking-tight text-gray-900 dark:text-white">
-              {operator?.name ?? 'Your booking'}
+              {operator?.name ?? t('yourBooking')}
             </span>
-            <span className="label-cap">Booking {rental.reference}</span>
+            <span className="label-cap">
+              {t('bookingReference', { reference: rental.reference })}
+            </span>
           </div>
           {operator?.slug && (
             <Link
               href={`/s/${operator.slug}`}
               className="label-cap-sm border border-gray-300 px-4 py-2.5 font-medium hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-white/5"
             >
-              Book another
+              {t('bookAnother')}
             </Link>
           )}
         </div>
@@ -123,24 +116,26 @@ export default async function BookingPage({
           )}
         </Panel>
 
-        <Panel title="The machine and the dates">
+        <Panel title={t('machineAndDates')}>
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
             <Readout
-              label="Machine"
+              label={t('machine')}
               value={<span className="text-theme-xl">{rental.vehicleTypeName}</span>}
-              against={rental.plate ? `plate ${rental.plate}` : 'assigned when confirmed'}
-            />
-            <Readout
-              label="From"
-              value={<span className="text-theme-xl"><When at={rental.startAt} /></span>}
               against={
-                rental.pickup === 'delivery'
-                  ? 'brought to your address'
-                  : `collect at ${rental.stationName}`
+                rental.plate ? t('plate', { plate: rental.plate }) : t('plateLater')
               }
             />
             <Readout
-              label={rental.returnedAt ? 'Returned' : 'Back by'}
+              label={t('from')}
+              value={<span className="text-theme-xl"><When at={rental.startAt} /></span>}
+              against={
+                rental.pickup === 'delivery'
+                  ? t('broughtToYou')
+                  : t('collectAt', { station: rental.stationName })
+              }
+            />
+            <Readout
+              label={rental.returnedAt ? t('returned') : t('backBy')}
               value={
                 <span className="text-theme-xl">
                   <When at={rental.returnedAt ?? rental.dueAt} />
@@ -148,15 +143,15 @@ export default async function BookingPage({
               }
               against={
                 rental.returnedAt
-                  ? 'closed'
+                  ? t('closed')
                   : rental.dropoff === 'collection'
-                    ? 'we come and collect it'
-                    : `drop at ${rental.stationName}`
+                    ? t('weCollectIt')
+                    : t('dropAt', { station: rental.stationName })
               }
               state={live && gap.late ? 'breach' : 'neutral'}
             />
             <Readout
-              label="Clock"
+              label={t('clock')}
               value={
                 <span className="text-theme-xl">
                   {rental.returnedAt ? '—' : gap.text}
@@ -164,28 +159,28 @@ export default async function BookingPage({
               }
               against={
                 rental.returnedAt
-                  ? 'nothing running'
+                  ? t('nothingRunning')
                   : gap.late
-                    ? 'past the return time'
-                    : 'until it is due back'
+                    ? t('pastReturn')
+                    : t('untilDue')
               }
               state={live && gap.late ? 'breach' : 'neutral'}
             />
           </div>
         </Panel>
 
-        <Panel title="Money">
+        <Panel title={t('money')}>
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
             <Readout
-              label="The rental"
+              label={t('theRental')}
               value={<Money cents={rental.priceCents} />}
-              against="for the dates above"
+              against={t('forTheDates')}
             />
             <Readout
-              label="Delivery"
+              label={t('delivery')}
               value={
                 rental.deliveryFeeCents === 0 ? (
-                  rental.pickup === 'delivery' ? 'free' : '—'
+                  rental.pickup === 'delivery' ? t('deliveryFree') : '—'
                 ) : (
                   <Money cents={rental.deliveryFeeCents} />
                 )
@@ -193,35 +188,34 @@ export default async function BookingPage({
               against={
                 rental.pickup === 'delivery'
                   ? rental.deliveryFeeCents === 0
-                    ? 'you are inside the free zone'
-                    : 'by distance from the station'
-                  : 'you are collecting it'
+                    ? t('insideFreeZone')
+                    : t('byDistance')
+                  : t('youCollectIt')
               }
             />
             <Readout
-              label="Late fee"
+              label={t('lateFee')}
               value={
                 rental.lateFeeCents > 0 ? <Money cents={rental.lateFeeCents} /> : '—'
               }
               against={
-                rental.lateFeeCents > 0
-                  ? 'charged on return'
-                  : 'nothing late so far'
+                rental.lateFeeCents > 0 ? t('chargedOnReturn') : t('nothingLate')
               }
               state={rental.lateFeeCents > 0 ? 'warn' : 'neutral'}
             />
             <Readout
-              label={owing > 0 ? 'Still to pay' : 'Settled'}
+              label={owing > 0 ? t('stillToPay') : t('settled')}
               value={<Money cents={Math.abs(owing)} />}
               against={
                 rental.status === 'returned'
                   ? owing > 0
-                    ? 'outstanding'
-                    : 'nothing owed'
+                    ? t('outstanding')
+                    : t('nothingOwed')
                   : (
                       <>
-                        plus <Money cents={rental.depositCents} /> deposit,
-                        returned to you
+                        {t('plusDepositBefore')}{' '}
+                        <Money cents={rental.depositCents} />{' '}
+                        {t('plusDepositAfter')}
                       </>
                     )
               }
@@ -235,47 +229,39 @@ export default async function BookingPage({
               who believes they have already paid finds out otherwise at the
               counter, which is the worst possible moment. */}
           <p className="mt-4 max-w-prose text-theme-xs text-gray-600 dark:text-gray-400">
-            {owing > 0
-              ? 'Nothing has been charged to a card. You settle this at the station when you collect the machine — cash, card or transfer, whichever the counter takes.'
-              : 'Nothing is outstanding. No card was charged online; what is recorded here is what the station received.'}
+            {owing > 0 ? t('settleAtStation') : t('nothingOutstanding')}
           </p>
         </Panel>
 
         {rental.status === 'confirmed' && rental.flow === 'traditional' && (
-          <Panel title="Bring these with you">
+          <Panel title={t('bringTheseTitle')}>
             <ul className="list-inside list-disc space-y-1.5 text-theme-sm text-gray-800 dark:text-gray-200">
-              <li>Your national ID card</li>
-              <li>Your driving licence</li>
+              <li>{t('bringIdCard')}</li>
+              <li>{t('bringLicence')}</li>
             </ul>
             <p className="mt-3 max-w-prose text-theme-xs text-gray-600 dark:text-gray-400">
-              The station keeps one of them while you have the machine and gives
-              it back when you return it. Arriving without them is the commonest
-              reason a booking cannot go ahead, so it is worth checking now.
+              {t('bringTheseNote')}
             </p>
           </Panel>
         )}
 
         {rental.heldDocuments > 0 && (
-          <Panel title="They are holding your document">
+          <Panel title={t('heldTitle')}>
             <p className="max-w-prose text-theme-sm text-gray-800 dark:text-gray-200">
-              {rental.heldDocuments === 1
-                ? 'One of your identity documents is at the station'
-                : `${rental.heldDocuments} of your identity documents are at the station`}{' '}
-              against this booking. Ask for{' '}
-              {rental.heldDocuments === 1 ? 'it' : 'them'} back when you return
-              the machine — and if you have already returned it, ring them.
+              {t('heldBody', { count: rental.heldDocuments })}
             </p>
           </Panel>
         )}
 
-        <Panel title="The station">
+        <Panel title={t('stationTitle')}>
           <p className="text-theme-sm text-gray-800 dark:text-gray-200">
             {rental.stationName}
           </p>
           <p className="mt-3 max-w-prose text-theme-xs text-gray-500 dark:text-gray-400">
-            Keep this reference — <span className="font-mono">{rental.reference}</span> —
-            to find this page again. Anyone with it can read this booking, so
-            treat it as you would a ticket.
+            {t.rich('keepReference', {
+              reference: rental.reference,
+              code: (chunks) => <span className="font-mono">{chunks}</span>,
+            })}
           </p>
         </Panel>
       </main>
