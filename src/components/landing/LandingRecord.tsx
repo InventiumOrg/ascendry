@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
+import PreviewMap from './PreviewMap';
 import { PublicFooter, PublicHeader, type NavItem } from './PublicChrome';
 
 /**
@@ -15,6 +16,10 @@ import { PublicFooter, PublicHeader, type NavItem } from './PublicChrome';
  * shape of a real one — a plate, a fix with its age and source, a rental's
  * event chain — and the preview is labelled as sample throughout, because a
  * page that invents a customer is worse than a page with no numbers on it.
+ *
+ * One thing on it is not sample at all, and that is the point of issue #10:
+ * the preview's map is the console's own map, on real Đà Lạt tiles. The page
+ * shows a place before it explains anything.
  *
  * Every word of it comes from `messages/*.json` under `landing`, including the
  * sample readings: a delta reads "Overdue 1h 42m" in English and "Trễ 1g 42p"
@@ -66,23 +71,17 @@ const MACHINES: Machine[] = [
   { id: 'm5', plate: '59K2-660.14', model: 'Honda Air Blade', state: 'out', pct: 38 },
 ];
 
-const TONE: Record<Machine['state'], { bar: string; text: string; pin: string }> = {
-  overdue: { bar: 'bg-error-500', text: 'text-error-600 dark:text-error-400', pin: '#dc2626' },
-  due: { bar: 'bg-warning-500', text: 'text-warning-600 dark:text-warning-400', pin: '#d97706' },
-  out: { bar: 'bg-brand-500', text: 'text-brand-600 dark:text-brand-400', pin: '#5a5fe0' },
-  free: { bar: 'bg-success-500', text: 'text-success-600 dark:text-success-400', pin: '#16a34a' },
+/**
+ * A row's colour in the list. The pins that used to take their colour from
+ * here are now drawn by `LocationMap`, which carries the same four: a machine
+ * free to rent is green on both surfaces, one out is indigo, one overdue red.
+ */
+const TONE: Record<Machine['state'], { bar: string; text: string }> = {
+  overdue: { bar: 'bg-error-500', text: 'text-error-600 dark:text-error-400' },
+  due: { bar: 'bg-warning-500', text: 'text-warning-600 dark:text-warning-400' },
+  out: { bar: 'bg-brand-500', text: 'text-brand-600 dark:text-brand-400' },
+  free: { bar: 'bg-success-500', text: 'text-success-600 dark:text-success-400' },
 };
-
-const PINS = [
-  { x: 24, y: 30, s: 'overdue' as const },
-  { x: 52, y: 46, s: 'overdue' as const },
-  { x: 38, y: 64, s: 'due' as const },
-  { x: 67, y: 33, s: 'out' as const },
-  { x: 58, y: 72, s: 'out' as const },
-  { x: 78, y: 55, s: 'out' as const },
-  { x: 18, y: 52, s: 'free' as const },
-  { x: 73, y: 76, s: 'free' as const },
-];
 
 function Stat({ n, label, tone }: { n: string; label: string; tone: string }) {
   return (
@@ -113,45 +112,9 @@ async function ConsolePreview() {
       </div>
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_300px]">
-        {/* The map area. A grid field rather than a tiled basemap: this is a
-            preview on a marketing page, and a fake city is a lie. */}
-        <div
-          className="relative min-h-[232px] bg-gray-100 bg-[image:linear-gradient(rgba(0,0,0,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,.05)_1px,transparent_1px)] bg-[length:44px_44px] dark:bg-gray-950/60 dark:bg-[image:linear-gradient(rgba(255,255,255,.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.055)_1px,transparent_1px)]"
-        >
-          <svg
-            className="absolute inset-0 h-full w-full"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <polyline
-              points="24,30 33,37 44,41 52,46"
-              fill="none"
-              stroke="#5a5fe0"
-              strokeOpacity=".45"
-              strokeWidth=".7"
-              vectorEffect="non-scaling-stroke"
-            />
-            <polyline
-              points="67,33 71,43 76,49 78,55"
-              fill="none"
-              stroke="#5a5fe0"
-              strokeOpacity=".45"
-              strokeWidth=".7"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          {PINS.map((p, i) => (
-            <span
-              key={i}
-              className="absolute block h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white dark:ring-gray-dark"
-              style={{ left: `${p.x}%`, top: `${p.y}%`, background: TONE[p.s].pin }}
-            />
-          ))}
-          <figcaption className="absolute bottom-3 left-3 rounded-md bg-white/95 px-2.5 py-1.5 text-[12px] text-gray-600 shadow-theme-sm dark:bg-gray-dark/95 dark:text-gray-400">
-            {t('mapNote')}
-          </figcaption>
-        </div>
+        {/* The map area: the console's own map, on Đà Lạt, with the five
+            machines the list beside it names. A drawn grid stood here once. */}
+        <PreviewMap note={t('mapNote')} />
 
         <ul className="divide-y divide-gray-200 border-t border-gray-200 lg:border-t-0 lg:border-l dark:divide-gray-800 dark:border-gray-800">
           {MACHINES.map((machine) => (

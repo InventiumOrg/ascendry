@@ -1178,7 +1178,7 @@
       "onRoad": "Đang chạy",
       "overdueNow": "Đang trễ hẹn",
       "inShop": "Đang sửa",
-      "mapNote": "Đội xe mẫu · mỗi ghim mang theo lần định vị gần nhất của nó",
+      "mapNote": "Đội xe mẫu trên bản đồ thật của Đà Lạt · mỗi ghim mang theo lần định vị gần nhất của nó",
       "machineLine": "{model} · {renter}",
       "lastFix": "Định vị gần nhất {fix}",
       "rows": {
