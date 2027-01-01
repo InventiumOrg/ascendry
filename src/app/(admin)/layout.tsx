@@ -75,6 +75,9 @@ export default async function AdminLayout({
         // header says that out loud.
         name: tenant?.name ?? 'Unknown business',
         role: principal.role,
+        // The shop's public address. Empty rather than a guessed slug: a link
+        // to `/s/` with nothing after it is a 404 handed to a customer.
+        slug: tenant?.slug ?? '',
       }}
     >
       <NextIntlClientProvider locale={locale} messages={messages}>

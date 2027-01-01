@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { Money } from '@/components/common/Money';
 import { Empty, Panel, Readout } from '@/components/common/Panel';
+import ShopLink from '@/components/common/ShopLink';
 import { VehicleStatusChip } from '@/components/common/StatusChip';
 import { When, describeGap } from '@/components/common/When';
 import { LevelBar } from '@/components/trace/EnvelopeTrace';
@@ -72,6 +73,13 @@ export default async function FleetDashboard() {
           {t('readAt')} <When at={now} className="font-mono" />.
         </p>
       </header>
+
+      {/*
+        Above the fleet reading on purpose. A shop with no customers has no
+        fleet reading worth looking at, and this is the only screen that says
+        where customers come from.
+      */}
+      <ShopLink />
 
       <FreeTracePanel traces={free} days={TRACE_DAYS} />
 
