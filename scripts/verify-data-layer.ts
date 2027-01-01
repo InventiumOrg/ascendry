@@ -27,7 +27,7 @@ import {
   vehicles,
 } from '../src/db/schema';
 import type { Principal, Role } from '../src/lib/roles';
-import { availabilityByType } from '../src/server/availability';
+import { availabilityByType, freeVehicles } from '../src/server/availability';
 import { downtime, utilisation, utilisationTotals } from '../src/server/capacity';
 import { listJobs } from '../src/server/jobs';
 import { listPartners } from '../src/server/partners';
@@ -348,6 +348,25 @@ async function main() {
   );
   const nonsense = await rentalByReference('ZZZZZZ');
   check('a reference nobody owns returns nothing', nonsense === null);
+
+  // A raw `sql` fragment carries no column, so Drizzle has nothing to read a
+  // Date off and hands back the string the driver sent. `freeVehicles` declared
+  // `lastMovedAt: Date | null` and returned a string, which the typechecker and
+  // the build both believed; the confirm form called `.toISOString()` on it and
+  // every requested rental's page died in the browser. Only a row catches this.
+  const waiting = (await listRentals(admin, { status: 'requested', limit: 1 }))[0];
+  if (waiting) {
+    const free = await freeVehicles(
+      admin,
+      { startAt: waiting.startAt, dueAt: waiting.dueAt },
+      { stationId: waiting.stationId, vehicleTypeId: waiting.vehicleTypeId },
+    );
+    check(
+      'freeVehicles gives lastMovedAt as a Date, not the driver string',
+      free.every((v) => v.lastMovedAt === null || v.lastMovedAt instanceof Date),
+      `${free.length} free for ${waiting.reference}`,
+    );
+  }
 
   console.log(
     `\n${checks - failures}/${checks} checks passed${failures ? ` — ${failures} FAILED` : ''}\n`,
