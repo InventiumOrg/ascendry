@@ -33,7 +33,13 @@ import { PRECISION_WORD, type Place } from '@/lib/places';
  * this product cannot afford.
  */
 
-export type PinState = 'available' | 'reserved' | 'rented' | 'maintenance' | 'other';
+export type PinState =
+  | 'available'
+  | 'reserved'
+  | 'rented'
+  | 'overdue'
+  | 'maintenance'
+  | 'other';
 
 export type Pin = {
   id: string;
@@ -56,6 +62,10 @@ const STYLE = {
   // is infrastructure, not a machine with a state.
   station: { radius: 9, color: '#3d41b0', fillColor: '#3d41b0', fillOpacity: 0.85 },
   rented: { radius: 6, color: '#4a4fd0', fillColor: '#5a5fe0', fillOpacity: 0.9 },
+  // Out and past its due time. The same red a late rental carries in a list,
+  // because a machine nobody has brought back is the one thing on this map
+  // somebody is supposed to act on today.
+  overdue: { radius: 6, color: '#dc2626', fillColor: '#dc2626', fillOpacity: 0.9 },
   available: { radius: 5, color: '#16a34a', fillColor: '#ffffff', fillOpacity: 0.95 },
   reserved: { radius: 5, color: '#d97706', fillColor: '#fcf3e0', fillOpacity: 0.95 },
   maintenance: { radius: 6, color: '#dc2626', fillColor: '#dc2626', fillOpacity: 0.55 },
@@ -71,6 +81,7 @@ export default function LocationMap({
   pins,
   trail,
   height = 380,
+  popups = true,
 }: {
   pins: Pin[];
   /**
@@ -79,7 +90,21 @@ export default function LocationMap({
    * points and a route drawn between them would be invention.
    */
   trail?: [number, number][];
-  height?: number;
+  /**
+   * Pixels, or any CSS length. `'100%'` lets the map fill a box something else
+   * has sized — a grid cell whose height is set by the list beside it, say.
+   */
+  height?: number | string;
+  /**
+   * Whether a pin opens a popup when it is clicked.
+   *
+   * On every console screen it does: the popup is where a pin admits how it was
+   * placed. The landing page turns it off, because the popup's own words
+   * (`PRECISION_WORD`, "Pin at …") are English literals in this file, and a
+   * page that is translated end to end cannot open an English card on click.
+   * A map whose pins are labelled sample has no provenance to confess anyway.
+   */
+  popups?: boolean;
 }) {
   /**
    * The frame is fitted to the pins, so one city of stations fills the map and
@@ -133,19 +158,21 @@ export default function LocationMap({
               <Tooltip direction="top" offset={[0, -6]}>
                 {pin.name}
               </Tooltip>
-              <Popup>
-                <span className="block text-[13px] font-semibold">{pin.name}</span>
-                {pin.address && (
-                  <span className="mt-0.5 block text-[12px] text-gray-600">
-                    {pin.address}
+              {popups && (
+                <Popup>
+                  <span className="block text-[13px] font-semibold">{pin.name}</span>
+                  {pin.address && (
+                    <span className="mt-0.5 block text-[12px] text-gray-600">
+                      {pin.address}
+                    </span>
+                  )}
+                  {/* The pin's honesty, on the pin. */}
+                  <span className="mt-1 block text-[11px] text-gray-500">
+                    Pin at {PRECISION_WORD[pin.place.as]}
+                    {pin.provenance ? ` · ${pin.provenance}` : ''}
                   </span>
-                )}
-                {/* The pin's honesty, on the pin. */}
-                <span className="mt-1 block text-[11px] text-gray-500">
-                  Pin at {PRECISION_WORD[pin.place.as]}
-                  {pin.provenance ? ` · ${pin.provenance}` : ''}
-                </span>
-              </Popup>
+                </Popup>
+              )}
             </CircleMarker>
           );
         })}
