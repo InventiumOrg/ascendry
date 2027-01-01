@@ -132,6 +132,14 @@
       "freeAltNoPar": "chưa có — chưa đặt mức",
       "rowAlt": "{station}: {free} xe sẵn sàng trên {fleet}, {days} ngày"
     },
+    "shopLink": {
+      "title": "Liên kết cửa hàng của bạn",
+      "note": "Gửi cho khách. Khách đặt xe mà không cần tài khoản.",
+      "copy": "Sao chép liên kết",
+      "copied": "Đã sao chép",
+      "open": "Mở thử",
+      "copyFailed": "Trình duyệt chặn sao chép. Hãy bôi đen liên kết rồi tự sao chép."
+    },
     "dashboard": {
       "fleet": {
         "heading": "Đội xe",

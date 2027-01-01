@@ -9,6 +9,15 @@ export type TenantView = {
   name: string;
   /** The signed-in person's role in that tenant. */
   role: Role;
+  /**
+   * The storefront slug: the shop is public at `/s/<slug>` and nowhere else.
+   *
+   * It rides along here because the layout already fetches the tenant row for
+   * the name, and that row carries the slug — so naming the shop's own address
+   * on screen costs no second query. Empty when the row is missing, which is
+   * the one state `ShopLink` refuses to render.
+   */
+  slug: string;
 };
 
 const TenantContext = createContext<TenantView | undefined>(undefined);

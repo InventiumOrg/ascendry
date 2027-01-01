@@ -132,6 +132,14 @@
       "freeAltNoPar": "nothing — no par set",
       "rowAlt": "{station}: {free} free of {fleet}, {days} days"
     },
+    "shopLink": {
+      "title": "Your shop link",
+      "note": "Send it to customers. They can book with no account.",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "open": "Open it",
+      "copyFailed": "Copying is blocked here. Select the link and copy it by hand."
+    },
     "dashboard": {
       "fleet": {
         "heading": "Fleet",
