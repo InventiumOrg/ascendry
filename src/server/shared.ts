@@ -77,3 +77,30 @@ export function pct(value: number | null | undefined): number | null {
   if (value == null || !Number.isFinite(value)) return null;
   return Math.min(100, Math.max(0, Math.round(value)));
 }
+
+/**
+ * The decoder a raw `sql` fragment holding a timestamp has to carry.
+ *
+ * Drizzle turns a driver value into a `Date` from the **column's** type, and a
+ * raw fragment has no column — so `sql<Date>` on a `max(recorded_at)` or a
+ * `coalesce(...)` is a promise TypeScript believes and the driver does not
+ * keep: what arrives is the string Postgres sent. The lie survives the server,
+ * the typechecker and the build, and lands as `toISOString is not a function`
+ * in somebody's browser.
+ *
+ * The same trap as the numeric fragments all over this file's callers, which
+ * is why they all carry `.mapWith(Number)`. Timestamps need one too:
+ *
+ * ```ts
+ * const lastMoved = sql<Date | null>`(select max(...))`.mapWith(asDate);
+ * ```
+ *
+ * Null passes through, because "never moved" is a real answer and `new
+ * Date(null)` is the epoch, which would read as 1970 on screen.
+ */
+export function asDate(value: unknown): Date | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) return value;
+  const at = new Date(value as string);
+  return Number.isNaN(at.getTime()) ? null : at;
+}

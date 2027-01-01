@@ -21,7 +21,7 @@ import {
 } from '@/db/schema';
 import { distanceM, exactPlace, placeOf } from '@/lib/places';
 import { stationScope, type Principal } from '@/lib/roles';
-import { DAY_MS, HOUR_MS } from './shared';
+import { DAY_MS, HOUR_MS, asDate } from './shared';
 
 /* ----------------------------- 1. utilisation ----------------------------- */
 
@@ -768,7 +768,14 @@ export async function freeOverTime(
     .select({
       stationId: rentals.stationId,
       startAt: rentals.startAt,
-      endAt: sql<Date>`coalesce(${rentals.returnedAt}, ${rentals.dueAt})`,
+      // Same trap as `lastMovedAt` in availability.ts: a raw fragment has no
+      // column for Drizzle to read a Date off, so without this it is a string.
+      // The reader below already defended itself with `new Date(...)`, which
+      // is how this one stayed hidden.
+      endAt: sql<Date>`coalesce(${rentals.returnedAt}, ${rentals.dueAt})`.mapWith(
+        // `due_at` is NOT NULL, so the coalesce always has one of the two.
+        (value) => asDate(value) as Date,
+      ),
     })
     .from(rentals)
     .where(

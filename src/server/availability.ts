@@ -29,6 +29,8 @@ import {
 } from '@/db/schema';
 import { stationScope, type Principal } from '@/lib/roles';
 
+import { asDate } from './shared';
+
 export type Window = { startAt: Date; dueAt: Date };
 
 /** Why a particular machine could not be offered. For the operator, not the renter. */
@@ -177,9 +179,13 @@ export async function freeVehicles(
   const allowed = stationScope(p);
   if (allowed !== null && !allowed.includes(filter.stationId)) return [];
 
+  // `.mapWith(asDate)` is not decoration: without it this fragment arrives as
+  // the string Postgres sent, and the confirm form calls `.toISOString()` on
+  // it in the browser. Drizzle reads a `Date` off a column's type, and a raw
+  // fragment has no column.
   const lastMoved = sql<Date | null>`(
     select max(p.recorded_at) from vehicle_positions p where p.vehicle_id = ${vehicles.id}
-  )`;
+  )`.mapWith(asDate);
 
   return db
     .select({ id: vehicles.id, plate: vehicles.plate, lastMovedAt: lastMoved })
