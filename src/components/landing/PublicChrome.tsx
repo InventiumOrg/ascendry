@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
+import AscendryMark from '@/components/brand/AscendryMark';
 import LanguageToggleButton from '@/components/common/LanguageToggleButton';
 
 /**
@@ -44,7 +45,7 @@ export async function PublicHeader({
           href="/"
           className="flex items-center gap-2.5 text-[20px] leading-none font-bold tracking-tight text-gray-900 dark:text-gray-100"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-brand-500 text-white"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><path d="M12 4.5V7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="M18.5 15.5 16.2 14.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="M5.5 15.5 7.8 14.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></span>
+          <AscendryMark tileClassName="h-7 w-7" glyphSize={17} />
           Ascendry
         </Link>
         <nav aria-label={navLabel} className="hidden gap-6 lg:flex">

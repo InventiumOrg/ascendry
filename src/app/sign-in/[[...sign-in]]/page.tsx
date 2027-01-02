@@ -1,4 +1,5 @@
 import SignInForm from "@/components/auth/SignInForm";
+import AscendryMark from "@/components/brand/AscendryMark";
 import ThemeTogglerTwo from "@/components/common/ThemeTogglerTwo";
 import { ThemeProvider } from "@/context/ThemeContext";
 import Link from "next/link";
@@ -19,7 +20,7 @@ export default function SignIn() {
             <div className="relative z-1 mx-auto max-w-sm px-10">
               <Link href="/" className="block">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-500 text-white"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><path d="M12 4.5V7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="M18.5 15.5 16.2 14.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="M5.5 15.5 7.8 14.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></span>
+                  <AscendryMark tileClassName="h-9 w-9" glyphSize={21} />
                   <span className="text-[26px] leading-none font-bold tracking-tight text-white">
                     Ascendry
                   </span>
