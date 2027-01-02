@@ -1747,6 +1747,7 @@
     "yourBooking": "Your booking",
     "bookingReference": "Booking {reference}",
     "bookAnother": "Book another",
+    "print": "Print this",
     "requestedHead": "Asked for, not confirmed yet",
     "requestedBody": "The station has your request and will confirm a machine for it. Nothing is held for you until they do.",
     "confirmedHead": "Confirmed — a machine is held for you",

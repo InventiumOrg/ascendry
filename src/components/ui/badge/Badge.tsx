@@ -71,8 +71,12 @@ const Badge: React.FC<BadgeProps> = ({
   const sizeClass = sizeStyles[size];
   const colorStyles = variants[variant][color];
 
+  // `data-chip` carries nothing on screen. It is a hook for print: a printer
+  // drops background colours, and a pill whose whole signal is its tinted wash
+  // comes out as a bare word. The rule that gives it an outline instead lives
+  // in globals.css under `@media print`.
   return (
-    <span className={`${baseStyles} ${sizeClass} ${colorStyles}`}>
+    <span data-chip className={`${baseStyles} ${sizeClass} ${colorStyles}`}>
       {startIcon && <span className="mr-1">{startIcon}</span>}
       {children}
       {endIcon && <span className="ml-1">{endIcon}</span>}

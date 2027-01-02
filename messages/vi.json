@@ -1747,6 +1747,7 @@
     "yourBooking": "Đơn đặt của bạn",
     "bookingReference": "Đơn {reference}",
     "bookAnother": "Đặt thêm",
+    "print": "In trang này",
     "requestedHead": "Đã gửi yêu cầu, chưa xác nhận",
     "requestedBody": "Trạm đã nhận yêu cầu và sẽ xác nhận một chiếc xe. Chưa có xe nào được giữ cho bạn cho đến khi họ xác nhận.",
     "confirmedHead": "Đã xác nhận — một chiếc xe đang được giữ cho bạn",

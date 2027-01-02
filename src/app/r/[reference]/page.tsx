@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 
 import CurrencyBoundary from '@/components/common/CurrencyBoundary';
 import { Money } from '@/components/common/Money';
+import PrintButton from '@/components/common/PrintButton';
 import RateNote from '@/components/common/RateNote';
 import { Panel, Readout } from '@/components/common/Panel';
 import { FlowChip, RentalStatusChip } from '@/components/common/StatusChip';
@@ -75,7 +76,7 @@ export default async function BookingPage({
 
   return (
     <CurrencyBoundary>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="print-record min-h-screen bg-gray-50 dark:bg-gray-950">
       <header className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
@@ -86,14 +87,21 @@ export default async function BookingPage({
               {t('bookingReference', { reference: rental.reference })}
             </span>
           </div>
-          {operator?.slug && (
-            <Link
-              href={`/s/${operator.slug}`}
-              className="label-cap-sm border border-gray-300 px-4 py-2.5 font-medium hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-white/5"
-            >
-              {t('bookAnother')}
-            </Link>
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Only a confirmed booking is worth carrying: a request has no
+                machine held against it, and anything past `out` is a receipt
+                for something already collected. The paper exists for one
+                moment — the counter, at pickup. */}
+            {rental.status === 'confirmed' && <PrintButton label={t('print')} />}
+            {operator?.slug && (
+              <Link
+                href={`/s/${operator.slug}`}
+                className="print-hide label-cap-sm border border-gray-300 px-4 py-2.5 font-medium hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-white/5"
+              >
+                {t('bookAnother')}
+              </Link>
+            )}
+          </div>
         </div>
       </header>
 
@@ -150,22 +158,29 @@ export default async function BookingPage({
               }
               state={live && gap.late ? 'breach' : 'neutral'}
             />
-            <Readout
-              label={t('clock')}
-              value={
-                <span className="text-theme-xl">
-                  {rental.returnedAt ? '—' : gap.text}
-                </span>
-              }
-              against={
-                rental.returnedAt
-                  ? t('nothingRunning')
-                  : gap.late
-                    ? t('pastReturn')
-                    : t('untilDue')
-              }
-              state={live && gap.late ? 'breach' : 'neutral'}
-            />
+            {/* The one reading on this page that is true only while you are
+                looking at it. "2 days until it is due back" is wrong the
+                morning after it is printed, and a renter at the counter with
+                stale paper argues from it. The dates either side of it are
+                fixed, so the paper keeps those and drops this. */}
+            <div className="print-hide min-w-0">
+              <Readout
+                label={t('clock')}
+                value={
+                  <span className="text-theme-xl">
+                    {rental.returnedAt ? '—' : gap.text}
+                  </span>
+                }
+                against={
+                  rental.returnedAt
+                    ? t('nothingRunning')
+                    : gap.late
+                      ? t('pastReturn')
+                      : t('untilDue')
+                }
+                state={live && gap.late ? 'breach' : 'neutral'}
+              />
+            </div>
           </div>
         </Panel>
 
