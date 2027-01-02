@@ -604,3 +604,100 @@
     animation: none;
   }
 }
+
+
+/* ───────────────────────────────────────────────────────────────────────────
+   The printed booking.
+
+   A confirmed booking is checked by hand at the counter, so `/r/<reference>`
+   has to survive leaving the screen. `.print-record` marks the page that may
+   be printed and `.print-hide` marks what must not be on the paper — a
+   control, or a reading that is only true while you are looking at it.
+
+   Everything else here exists because a browser prints *text* colours and
+   drops *background* colours (`print-color-adjust: economy` is the default).
+   A theme built as a light/dark pair therefore prints white-on-white the
+   moment the reader's browser is in dark mode: white panel text, no panel.
+   So the ink is forced back to black rather than trusted, and the surfaces
+   are dropped to nothing. The result is one record on white paper in either
+   theme, which is the only outcome worth printing.
+   ─────────────────────────────────────────────────────────────────────────── */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  /* The page ground is painted on <body> by the theme layer, outside the
+     record itself. A reader who has asked the print dialog for background
+     graphics — the setting that makes a coloured header survive — would
+     otherwise get the whole sheet laid in near-black. */
+  html:has(.print-record),
+  body:has(.print-record) {
+    background: #ffffff !important;
+  }
+
+  .print-record,
+  .print-record * {
+    color: #111827 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    /* `min-h-screen` on the page root pushes a second, empty sheet out of the
+       printer; on paper the record is as long as it is. */
+    min-height: 0 !important;
+  }
+
+  /* The semantic tones — a late return in red, a settled balance in green —
+     are the one thing worth keeping in colour, and they are carried by text,
+     which prints. Asking for them explicitly also means a reader who prints
+     in greyscale still gets the figure, just without the hue. */
+  .print-record .text-error-600,
+  .print-record .text-error-400 {
+    color: #b91c1c !important;
+  }
+  .print-record .text-warning-600,
+  .print-record .text-warning-400 {
+    color: #a16207 !important;
+  }
+  .print-record .text-success-600,
+  .print-record .text-success-400 {
+    color: #15803d !important;
+  }
+
+  /* Panels carry no border on screen — a shadow separates them. The shadow is
+     gone on paper, so a hairline takes over the same job. */
+  .print-record .card-surface {
+    border: 1px solid #d1d5db !important;
+    break-inside: avoid;
+  }
+
+  /* A status chip is a filled pill on screen. With the fill dropped it needs
+     an outline, or "Confirmed" reads as a stray word above the heading. */
+  .print-record [data-chip] {
+    border: 1px solid #9ca3af !important;
+  }
+
+  /* One sheet, not one and a bit. The screen's breathing room is what pushes
+     the last panel onto a second page, and a counter handed two sheets reads
+     neither. The panels keep their own padding — only the air between them
+     goes. */
+  .print-record header > div {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .print-record main {
+    padding-top: 8px !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* `space-y-5` sets a bottom margin on every child but the last, so the rule
+     that tightens it has to be the same shape — a `* + *` top margin loses to
+     it and the record keeps its second page. */
+  .print-record main > :not(:last-child) {
+    margin-bottom: 10px !important;
+  }
+}
