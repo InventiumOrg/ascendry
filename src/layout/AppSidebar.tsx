@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
+import AscendryMark from "../components/brand/AscendryMark";
 import {
   BoltIcon,
   ChevronDownIcon,
@@ -144,26 +145,6 @@ async function readCounts(): Promise<Counts> {
   );
 
   return out;
-}
-
-/**
- * The product mark: a wheel with a tracked position on its rim.
- *
- * Drawn rather than set, because a letterform in a box is a placeholder and an
- * emoji is not an icon system. One stroke weight, matching the nav icons.
- */
-function AscendryMark() {
-  return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-500 text-white shadow-[0_2px_6px_0_rgba(90,95,224,0.35)]">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.8" />
-        <circle cx="12" cy="12" r="1.9" fill="currentColor" />
-        <path d="M12 4.5V7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M18.5 15.5 16.2 14.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M5.5 15.5 7.8 14.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    </span>
-  );
 }
 
 const AppSidebar: React.FC = () => {

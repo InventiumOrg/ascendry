@@ -36,6 +36,13 @@ const nextConfig: NextConfig = {
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/,
+      // An SVG imported by a component becomes a React component. An SVG that
+      // *is* metadata — `src/app/icon.svg`, and anything else Next picks up
+      // from the app directory — has to stay a file, because Next reads its
+      // size and serves it. Next marks those imports with
+      // `?__next_metadata__`, so the two cases are told apart by the query
+      // rather than by a path this rule would have to keep in step with.
+      resourceQuery: { not: [/__next_metadata__/] },
       use: ["@svgr/webpack"],
     });
     return config;
